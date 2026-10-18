@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import { db } from "./db.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "client", "dist");
@@ -44,8 +45,13 @@ export function createApp() {
   app.disable("x-powered-by");
   app.use(express.json({ limit: "100kb" }));
 
-  app.get("/api/health", (_req, res) => {
-    res.json({ data: { ok: true } });
+  app.get("/api/health", async (_req, res) => {
+    try {
+      await db.raw("select 1");
+      res.json({ data: { ok: true, db: "up" } });
+    } catch {
+      res.status(503).json({ error: { code: "DB_UNAVAILABLE", message: "La base no responde" } });
+    }
   });
 
   // Routers de la API: se montan aquí, antes del 404 JSON de /api.

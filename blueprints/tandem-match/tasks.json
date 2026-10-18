@@ -98,7 +98,7 @@
       "server/app.js",
       "server/test/db.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T4",
