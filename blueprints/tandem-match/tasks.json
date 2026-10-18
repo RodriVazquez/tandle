@@ -27,7 +27,7 @@
       "client/src/main.jsx",
       "server/test/health.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T2",

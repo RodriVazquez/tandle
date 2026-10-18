@@ -1,0 +1,65 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import express from "express";
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const distDir = path.join(rootDir, "client", "dist");
+
+const STATUS_CODES = {
+  400: "BAD_REQUEST",
+  401: "UNAUTHENTICATED",
+  403: "FORBIDDEN",
+  404: "NOT_FOUND",
+  413: "PAYLOAD_TOO_LARGE",
+  415: "UNSUPPORTED_MEDIA",
+  422: "VALIDATION_ERROR",
+  429: "RATE_LIMITED",
+};
+
+function notFound(_req, _res, next) {
+  const error = new Error("Ruta no encontrada");
+  error.status = 404;
+  error.code = "NOT_FOUND";
+  next(error);
+}
+
+function errorHandler(err, _req, res, _next) {
+  const status = Number.isInteger(err.status) ? err.status : 500;
+  const hasCode = typeof err.code === "string" && /^[A-Z_]+$/.test(err.code);
+  const code = hasCode && status !== 500 ? err.code : (STATUS_CODES[status] ?? "INTERNAL");
+  const message = status === 500 ? "Error interno del servidor" : err.message;
+  if (status === 500) {
+    console.error(err);
+  }
+  const body = { error: { code, message } };
+  if (err.details) {
+    body.error.details = err.details;
+  }
+  res.status(status).json(body);
+}
+
+export function createApp() {
+  const app = express();
+  app.disable("x-powered-by");
+  app.use(express.json({ limit: "100kb" }));
+
+  app.get("/api/health", (_req, res) => {
+    res.json({ data: { ok: true } });
+  });
+
+  // Routers de la API: se montan aquí, antes del 404 JSON de /api.
+
+  app.use("/api", notFound);
+
+  if (existsSync(distDir)) {
+    app.use(express.static(distDir, { index: false }));
+    app.get("/{*splat}", (_req, res) => {
+      res.set("Cache-Control", "no-cache");
+      res.sendFile(path.join(distDir, "index.html"));
+    });
+  }
+
+  app.use(errorHandler);
+  return app;
+}
