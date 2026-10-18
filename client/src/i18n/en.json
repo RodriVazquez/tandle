@@ -1,0 +1,18 @@
+{
+  "app.name": "Tandem Match",
+  "landing.title": "Language exchange, person to person",
+  "landing.subtitle": "Practice with native speakers who are learning your language.",
+  "landing.register": "Create account",
+  "landing.login": "Log in",
+  "nav.label": "Main navigation",
+  "nav.discover": "Discover",
+  "nav.friends": "Friends",
+  "nav.practice": "Practice",
+  "nav.profile": "Profile",
+  "common.skip": "Skip to content",
+  "common.loading": "Loading…",
+  "common.error": "Something went wrong. Please try again.",
+  "common.retry": "Retry",
+  "common.comingSoon": "Coming soon",
+  "common.notFound": "Page not found"
+}
