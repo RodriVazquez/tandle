@@ -1,0 +1,36 @@
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    include: ["server/test/**/*.test.js", "client/test/**/*.test.js"],
+    exclude: ["**/node_modules/**", "blueprints/**", "e2e/**", "client/dist/**", "tmp/**"],
+    environment: "node",
+    setupFiles: ["server/test/setup.js"],
+    pool: "forks",
+    fileParallelism: false,
+    testTimeout: 20000,
+    hookTimeout: 30000,
+    env: {
+      NODE_ENV: "test",
+      APP_URL: "http://localhost:3100",
+      BCRYPT_COST: "4",
+      AUTH_RATE_LIMIT_MAX: "1000",
+      MAIL_TRANSPORT: "file",
+      MAIL_DIR: "tmp/mail-test",
+      UPLOAD_DIR: "tmp/uploads-test",
+      SESSION_DURATION_SEC: "6",
+      INVITE_TTL_SEC: "2",
+      RECONNECT_GRACE_SEC: "2",
+      EXTENSION_WINDOW_SEC: "2",
+      SUGGESTION_IDLE_SEC: "2",
+      AI_SESSION_MAX_SEC: "60",
+      AI_SESSION_MAX_USER_MSGS: "3",
+      AI_DAILY_SESSIONS_FREE: "2",
+      AI_DAILY_SESSIONS_PLUS: "10",
+      AI_GLOBAL_DAILY_SESSION_CAP: "150",
+      STREAK_MIN_PEER_SESSION_SEC: "4",
+      STREAK_MIN_AI_USER_MSGS: "5",
+      STREAK_MIN_FLASHCARD_REVIEWS: "10",
+    },
+  },
+});

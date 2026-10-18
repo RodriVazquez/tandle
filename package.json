@@ -1,0 +1,62 @@
+{
+  "name": "tandem-match",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,client \"node --watch server/index.js\" \"vite\"",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "smoke": "node scripts/smoke.js",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d --wait",
+    "db:migrate": "knex migrate:latest",
+    "db:rollback": "knex migrate:rollback --all",
+    "db:seed": "knex seed:run",
+    "db:seed:demo": "node scripts/seed-demo.js",
+    "db:test:prepare": "node scripts/db-test-prepare.js",
+    "admin:promote": "node scripts/admin-promote.js",
+    "ci": "biome ci . && npm run build && npm run db:test:prepare && vitest run && playwright test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.133.0",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
+    "@tailwindcss/vite": "4.3.3",
+    "@tanstack/react-query": "5.104.2",
+    "@vitejs/plugin-react": "6.1.2",
+    "bcryptjs": "3.0.3",
+    "connect-pg-simple": "10.0.0",
+    "dotenv": "18.0.7",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.1",
+    "express-session": "1.19.0",
+    "helmet": "8.3.0",
+    "knex": "3.3.0",
+    "multer": "2.4.0",
+    "nodemailer": "10.1.0",
+    "pg": "8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-router": "7.18.4",
+    "socket.io": "4.8.4",
+    "socket.io-client": "4.8.4",
+    "tailwindcss": "4.3.3",
+    "vite": "8.3.4",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@playwright/test": "1.64.0",
+    "concurrently": "10.0.6",
+    "supertest": "7.3.1",
+    "vitest": "5.0.3"
+  }
+}

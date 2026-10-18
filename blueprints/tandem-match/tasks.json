@@ -1,0 +1,1679 @@
+[
+  {
+    "id": "E1-T1",
+    "title": "Esqueleto, health y SPA servido por Express",
+    "epic": "01-base",
+    "dependencies": [],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN se ejecuta `npm run lint` THE SYSTEM SHALL salir con código 0, con Biome revisando todo el proyecto y omitiendo `blueprints/`.",
+      "WHEN `GET /api/health` llega a `createApp()` vía supertest THE SYSTEM SHALL responder 200 con `data.ok` igual a `true`.",
+      "WHEN `GET /api/no-existe` llega a `createApp()` THE SYSTEM SHALL responder 404 en JSON con `error.code` igual a `\"NOT_FOUND\"`, nunca el HTML del SPA.",
+      "WHEN se ejecuta `npm run build` THE SYSTEM SHALL salir con 0 y escribir `client/dist/index.html`.",
+      "WHEN se ejecuta `npm run smoke` THE SYSTEM SHALL arrancar `node server/index.js`, recibir 200 de `/api/health` y HTML 200 con `<div id=\"root\">` en `/` y en `/descubrir`, detener el servidor y salir con 0."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm test -- server/test/health.test.js",
+      "npm run build",
+      "test -f client/dist/index.html",
+      "npm run smoke"
+    ],
+    "checkpoint": "step-01-scaffold",
+    "files": [
+      "server/config.js",
+      "server/app.js",
+      "server/index.js",
+      "client/src/main.jsx",
+      "server/test/health.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T2",
+    "title": "Tema sin parpadeo, i18n, landing y registro de rutas",
+    "epic": "01-base",
+    "dependencies": [
+      "E1-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN se pide `GET /` THE SYSTEM SHALL devolver HTML cuyo script inline que lee `tandem.theme` aparece antes de `<body`.",
+      "WHEN el navegador prefiere modo oscuro y no hay `tandem.theme` guardado THE SYSTEM SHALL poner `data-theme=\"dark\"` en `<html>`, y con `tandem.theme` igual a `light` SHALL poner `data-theme=\"light\"`.",
+      "WHEN el locale del navegador es `en-US` THE SYSTEM SHALL poner `<html lang=\"en\">` y mostrar el link \"Create account\"; con `es-AR` SHALL mostrar \"Crear cuenta\" y \"Entrar\" con `lang=\"es\"`.",
+      "WHEN la landing se muestra a 375px de ancho THE SYSTEM SHALL tener 0 px de scroll horizontal, exactamente un `h1` y los dos links de acción con 44px de alto o más.",
+      "WHEN la landing se muestra a 1280px de ancho THE SYSTEM SHALL mantener `<main>` en 480px de ancho o menos.",
+      "WHEN se ejecutan `npm run lint` y `npm run build` THE SYSTEM SHALL salir con 0 en ambos."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run build",
+      "npm run test:e2e -- e2e/shell.spec.js"
+    ],
+    "checkpoint": "step-02-shell-theme-i18n",
+    "files": [
+      "client/src/main.jsx",
+      "client/src/i18n/index.jsx",
+      "client/src/components/AppShell.jsx",
+      "client/src/pages/LandingPage.jsx",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T3",
+    "title": "Esquema completo, seeds de catálogo y health con base",
+    "epic": "01-base",
+    "dependencies": [
+      "E1-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `npm run db:migrate`, `npm run db:rollback` y de nuevo `npm run db:migrate` se ejecutan contra la base de `DATABASE_URL` THE SYSTEM SHALL salir con 0 en los tres comandos.",
+      "WHEN corre `server/test/db.test.js` THE SYSTEM SHALL encontrar en la base de test cada tabla que crea `db/migrations/001_schema.js`, una por una, y rechazar un usuario con el mismo idioma nativo y de aprendizaje por la restricción `users_languages_differ`.",
+      "WHEN el seed de catálogo corre dos veces THE SYSTEM SHALL dejar exactamente los idiomas `es` y `en`, 12 intereses y 12 avatares, con nombres en español e inglés no vacíos.",
+      "WHEN la base usada no tiene codificación `UTF8` THE SYSTEM SHALL abortar el seed de catálogo con un mensaje que nombra la codificación encontrada y pide recrearla con `ENCODING 'UTF8'`, y `server/test/db.test.js` SHALL fallar en el caso que comprueba `pg_encoding_to_char(encoding) = 'UTF8'`.",
+      "WHEN `npm run db:test:prepare` se ejecuta dos veces seguidas THE SYSTEM SHALL salir con 0 ambas veces, creando la base `tandem_test` en UTF8 sólo si falta y sin usar `psql`.",
+      "WHEN `GET /api/health` corre con la base disponible THE SYSTEM SHALL responder 200 con `data` igual a `{ ok: true, db: \"up\" }`, y `npm run smoke` SHALL salir con 0."
+    ],
+    "verify": [
+      "npm run db:migrate",
+      "npm run db:rollback",
+      "npm run db:migrate",
+      "npm run db:seed",
+      "npm run db:seed",
+      "npm run db:test:prepare",
+      "npm run db:test:prepare",
+      "npm test -- server/test/db.test.js",
+      "npm test",
+      "npm run lint",
+      "npm run build && npm run smoke"
+    ],
+    "checkpoint": "step-03-database",
+    "files": [
+      "db/migrations/001_schema.js",
+      "db/seeds/01_catalog.js",
+      "server/db.js",
+      "server/app.js",
+      "server/test/db.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T4",
+    "title": "Errores, validación, CSRF, mailer y sesiones",
+    "epic": "01-base",
+    "dependencies": [
+      "E1-T3"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN una request `POST` a `/api` llega sin `X-Tandem-Client: 1` THE SYSTEM SHALL responder 403 con `error.code` `\"CSRF_HEADER_MISSING\"`, y con el header a una ruta inexistente SHALL responder 404 `\"NOT_FOUND\"` en JSON.",
+      "WHEN `validate(schema, input)` recibe datos inválidos THE SYSTEM SHALL lanzar un `AppError` con `status` 422, `code` `\"VALIDATION_ERROR\"` y `details` con los errores por campo.",
+      "WHEN `sendMail` corre con `MAIL_TRANSPORT=file` THE SYSTEM SHALL escribir en `MAIL_DIR` un archivo `.json` con exactamente las claves `to`, `subject`, `text`, `html` y `sentAt`.",
+      "WHEN se construye `createApp()` THE SYSTEM SHALL exponer `app.locals.sessionMiddleware` como función, y `npm test` completo SHALL seguir saliendo con 0."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/foundation.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-04-server-foundation",
+    "files": [
+      "server/lib/http.js",
+      "server/lib/mailer.js",
+      "server/auth/session.js",
+      "server/app.js",
+      "server/test/foundation.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T5",
+    "title": "API de registro 18+, login, verificación y reset",
+    "epic": "01-base",
+    "dependencies": [
+      "E1-T4"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `POST /api/auth/register` recibe un cuerpo válido de una persona de 18 años o más THE SYSTEM SHALL responder 201, guardar un hash bcrypt (nunca la contraseña en claro) y escribir un mail en `MAIL_DIR` con un enlace que contiene `token=`.",
+      "WHEN `POST /api/auth/register` recibe un `birthDate` de menos de 18 años THE SYSTEM SHALL responder 422 con `error.code` `\"UNDERAGE\"` y no insertar ninguna fila en `users`.",
+      "WHEN un token de verificación o de reset se usa por segunda vez o después de `expires_at` THE SYSTEM SHALL responder 400 con `error.code` `\"TOKEN_INVALID\"`.",
+      "WHEN el login es correcto THE SYSTEM SHALL poner la cookie HttpOnly `tandem.sid` respaldada por una fila de la tabla `session`, y tras `POST /api/auth/logout` SHALL responder 401 a `GET /api/auth/me`.",
+      "WHEN se completa un reset de contraseña THE SYSTEM SHALL rechazar la contraseña anterior con 401 e invalidar todas las demás sesiones de ese usuario.",
+      "WHEN se supera `AUTH_RATE_LIMIT_MAX` intentos de auth desde una IP en 15 minutos THE SYSTEM SHALL responder 429 con `error.code` `\"RATE_LIMITED\"`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/auth.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-05-auth-api",
+    "files": [
+      "server/auth/tokens.js",
+      "server/auth/guards.js",
+      "server/auth/routes.js",
+      "server/app.js",
+      "server/test/auth.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T6",
+    "title": "Cliente HTTP del SPA y página de login",
+    "epic": "01-base",
+    "dependencies": [
+      "E1-T5",
+      "E1-T2"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `client/test/api.test.js` llama `post` de `createApi` con un `fetch` falso THE SYSTEM SHALL enviar `X-Tandem-Client: 1` y `Content-Type: application/json`, y devolver el contenido de `data`.",
+      "WHEN `get` se llama con el mismo `fetch` falso THE SYSTEM SHALL no enviar el header `X-Tandem-Client`.",
+      "WHEN el servidor responde un estado 4xx con `{ error: { code, message, details } }` THE SYSTEM SHALL lanzar un `ApiError` con ese `code`, ese `status` y esos `details`, y una respuesta 204 SHALL devolver `null`.",
+      "WHEN se ejecutan `npm run lint` y `npm run build` con `LoginPage.jsx` exportando `route` para `/entrar` THE SYSTEM SHALL salir con 0 en ambos."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm test -- client/test/api.test.js",
+      "npm run build"
+    ],
+    "checkpoint": "step-06-auth-client-login",
+    "files": [
+      "client/src/lib/api.js",
+      "client/test/api.test.js",
+      "client/src/pages/auth/LoginPage.jsx",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T7",
+    "title": "Guarda de rutas y raíz de tiempo real",
+    "epic": "01-base",
+    "dependencies": [
+      "E1-T6"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un visitante anónimo abre `/descubrir` THE SYSTEM SHALL redirigirlo a `/entrar?next=%2Fdescubrir`.",
+      "WHEN un usuario verificado, con onboarding y test inicia sesión en `/entrar` THE SYSTEM SHALL llevarlo a `/descubrir` con la navegación \"Navegación principal\" visible.",
+      "WHEN un usuario verificado sin onboarding inicia sesión en `/entrar` THE SYSTEM SHALL llevarlo a `/bienvenida`.",
+      "WHEN un usuario sin verificar inicia sesión en `/entrar` THE SYSTEM SHALL llevarlo a `/verifica-tu-email`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/auth.spec.js"
+    ],
+    "checkpoint": "step-07-auth-client-register",
+    "files": [
+      "client/src/components/RequireAuth.jsx",
+      "client/src/components/RealtimeRoot.jsx",
+      "client/src/main.jsx",
+      "e2e/auth.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T8",
+    "title": "Registro y verificación de email",
+    "epic": "01-base",
+    "dependencies": [
+      "E1-T7"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN alguien se registra desde `/registro` con datos válidos y 18 años o más THE SYSTEM SHALL llevarlo a `/verifica-tu-email`.",
+      "WHEN la fecha de nacimiento del registro indica menos de 18 años THE SYSTEM SHALL mostrar \"Tenés que ser mayor de 18 años\" y quedarse en `/registro`.",
+      "WHEN alguien recién registrado abre el enlace `/verificar?token=<token>` de su mail THE SYSTEM SHALL fijar su `email_verified_at` y llevarlo a `/bienvenida`.",
+      "WHEN se abre un enlace de verificación ya usado THE SYSTEM SHALL mostrar \"El enlace no es válido o venció\".",
+      "WHEN en `/verifica-tu-email` se pulsa \"Reenviar\" THE SYSTEM SHALL escribir un mail nuevo para esa dirección y mostrar \"Te enviamos un mail nuevo\"."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/verify-email.spec.js"
+    ],
+    "checkpoint": "step-08-auth-client-verify",
+    "files": [
+      "client/src/pages/auth/RegisterPage.jsx",
+      "client/src/pages/auth/CheckEmailPage.jsx",
+      "client/src/pages/auth/VerifyEmailPage.jsx",
+      "e2e/verify-email.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T9",
+    "title": "Pantallas de recuperación de contraseña",
+    "epic": "01-base",
+    "dependencies": [
+      "E1-T8"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN se envía el formulario de `/olvide` con un email, exista o no THE SYSTEM SHALL mostrar \"Si el email existe, te enviamos un enlace\".",
+      "WHEN se abre el enlace de reset del mail y se guarda una contraseña nueva THE SYSTEM SHALL llevar a `/entrar` y aceptar el login con la contraseña nueva.",
+      "WHEN se vuelve a usar el mismo enlace de reset THE SYSTEM SHALL mostrar \"El enlace no es válido o venció\"."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/password-reset.spec.js"
+    ],
+    "checkpoint": "step-09-auth-client-reset",
+    "files": [
+      "client/src/pages/auth/ForgotPasswordPage.jsx",
+      "client/src/pages/auth/ResetPasswordPage.jsx",
+      "e2e/password-reset.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T1",
+    "title": "API de perfil, onboarding y avatar",
+    "epic": "02-perfil",
+    "dependencies": [
+      "E1-T5"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `PATCH /api/me/profile` fija nativo `es`, aprendizaje `en`, entre 3 y 8 intereses, un avatar predefinido y una zona IANA válida THE SYSTEM SHALL responder 200 con `onboardingCompleted: true` y fijar `users.onboarding_completed_at`.",
+      "WHEN `PATCH /api/me/profile` envía idiomas iguales, menos de 3 o más de 8 intereses, una bio de más de 160 caracteres o una zona horaria desconocida THE SYSTEM SHALL responder 422 `\"VALIDATION_ERROR\"` sin cambiar la fila.",
+      "WHEN `POST /api/me/avatar` sube un PNG de 2 MB o menos THE SYSTEM SHALL guardarlo bajo `UPLOAD_DIR/avatars/`, y `GET /api/users/:id/avatar` SHALL responder 200 `image/png` a un usuario logueado y 401 a uno anónimo.",
+      "WHEN la subida supera 2 MB o sus bytes no son jpeg/png/webp THE SYSTEM SHALL responder 413 `\"PAYLOAD_TOO_LARGE\"` o 415 `\"UNSUPPORTED_MEDIA\"` sin guardar ningún archivo."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/profile.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-10-profile-api",
+    "files": [
+      "server/lib/uploads.js",
+      "server/profile/routes.js",
+      "server/app.js",
+      "server/test/profile.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T2",
+    "title": "Asistente de onboarding y avatares",
+    "epic": "02-perfil",
+    "dependencies": [
+      "E2-T1",
+      "E1-T7"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un usuario verificado sin onboarding completa los 4 pasos del asistente (idiomas es → en, 3 intereses, avatar Zorro) THE SYSTEM SHALL guardar el perfil con `onboarding_completed_at` y llevarlo a `/nivel`.",
+      "WHEN en el paso de intereses hay menos de 3 elegidos THE SYSTEM SHALL mantener deshabilitado \"Siguiente\" y mostrar \"Elegí entre 3 y 8 intereses\".",
+      "WHEN el asistente se muestra a 375px de ancho THE SYSTEM SHALL tener exactamente un `h1` por paso y 0 px de scroll horizontal."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/onboarding.spec.js"
+    ],
+    "checkpoint": "step-11-onboarding-client",
+    "files": [
+      "client/src/components/Avatar.jsx",
+      "client/src/pages/onboarding/OnboardingPage.jsx",
+      "e2e/onboarding.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T3",
+    "title": "Página de perfil con tema e idioma persistidos",
+    "epic": "02-perfil",
+    "dependencies": [
+      "E2-T2"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un usuario listo abre `/perfil` THE SYSTEM SHALL mostrar la navegación con 4 links (Descubrir, Amigos, Practicar, Perfil) de 44px de alto o más.",
+      "WHEN elige \"Oscuro\" y recarga THE SYSTEM SHALL mantener `data-theme=\"dark\"` en `<html>` y guardar `users.theme = 'dark'`.",
+      "WHEN cambia \"Idioma de la interfaz\" a English THE SYSTEM SHALL mostrar los links \"Discover\", \"Friends\", \"Practice\" y \"Profile\" y poner `lang=\"en\"` en `<html>`.",
+      "WHEN pulsa cerrar sesión THE SYSTEM SHALL llevarlo a `/` y `GET /api/auth/me` SHALL responder 401."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/profile.spec.js"
+    ],
+    "checkpoint": "step-12-profile-client",
+    "files": [
+      "client/src/lib/theme.js",
+      "client/src/pages/profile/ProfilePage.jsx",
+      "e2e/profile.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T4",
+    "title": "Seed de contenido: test de nivel y logros",
+    "epic": "02-perfil",
+    "dependencies": [
+      "E1-T3"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `npm run db:seed` corre dos veces THE SYSTEM SHALL dejar los mismos conteos en `placement_questions` y `achievements` (upsert por `key`).",
+      "WHEN corre `server/test/content.test.js` THE SYSTEM SHALL encontrar exactamente una pregunta de nivel por dificultad 1..10 en cada idioma, cada una con 4 opciones y `correct_index` entre 0 y 3, y las 8 claves de logros con nombre en ambos idiomas.",
+      "WHEN falta alguno de los archivos de `db/content/` THE SYSTEM SHALL sembrar los demás sin error."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:seed",
+      "npm run db:seed",
+      "npm run db:test:prepare",
+      "npm test -- server/test/content.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-13-content-core",
+    "files": [
+      "db/content/placement.json",
+      "db/content/achievements.json",
+      "db/seeds/02_content.js",
+      "server/test/content.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T5",
+    "title": "Banco de 360 preguntas y tarjetas",
+    "epic": "02-perfil",
+    "dependencies": [
+      "E2-T4"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN corre `server/test/content.test.js` THE SYSTEM SHALL encontrar 5 o más `topic_questions` en cada combinación interés × idioma × nivel, con un assert por combinación.",
+      "WHEN corre `server/test/content.test.js` THE SYSTEM SHALL encontrar 80 o más tarjetas por idioma, 25 o más por nivel en cada idioma, todas con `word`, `translation` y `example` no vacíos.",
+      "WHEN `npm run db:seed` corre dos veces THE SYSTEM SHALL dejar los mismos conteos en `topic_questions` y `flashcards`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:seed",
+      "npm run db:seed",
+      "npm run db:test:prepare",
+      "npm test -- server/test/content.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-14-content-topics-flashcards",
+    "files": [
+      "db/content/topic-questions.json",
+      "db/content/flashcards.json",
+      "server/test/content.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T6",
+    "title": "API del test de nivel y eventos de dominio",
+    "epic": "02-perfil",
+    "dependencies": [
+      "E2-T4",
+      "E1-T5"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un usuario con onboarding pide `GET /api/placement` THE SYSTEM SHALL devolver 10 preguntas del idioma que aprende, ordenadas por dificultad de 1 a 10 y sin el índice de la respuesta correcta.",
+      "WHEN `POST /api/placement` suma 0–4, 5–7 u 8–10 aciertos THE SYSTEM SHALL fijar `users.level` en `beginner`, `intermediate` o `advanced` respectivamente y fijar `placement_completed_at`.",
+      "WHEN `POST /api/placement` recibe una cantidad de respuestas distinta de 10 THE SYSTEM SHALL responder 422 `\"VALIDATION_ERROR\"`.",
+      "WHEN el test se repite THE SYSTEM SHALL recalcular y sobrescribir `users.level` e insertar una nueva fila en `placement_attempts`.",
+      "WHEN el test se completa THE SYSTEM SHALL emitir el evento de dominio `placement.completed` con `{ userId, level }`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/placement.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-15-placement-api",
+    "files": [
+      "server/lib/events.js",
+      "server/placement/scoring.js",
+      "server/placement/routes.js",
+      "server/app.js",
+      "server/test/placement.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T7",
+    "title": "Pantalla del test de nivel",
+    "epic": "02-perfil",
+    "dependencies": [
+      "E2-T6",
+      "E2-T3"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un usuario con onboarding y sin test abre `/descubrir` THE SYSTEM SHALL llevarlo a `/nivel`.",
+      "WHEN responde correctamente las 10 preguntas THE SYSTEM SHALL mostrar el nivel \"Avanzado\", y el botón \"Ir a Descubrir\" SHALL llevarlo a `/descubrir`.",
+      "WHEN en `/perfil` pulsa \"Repetir test de nivel\" THE SYSTEM SHALL llevarlo a `/nivel` mostrando \"Pregunta 1 de 10\".",
+      "WHEN corre `npm run test:e2e` completo al cerrar la épica THE SYSTEM SHALL salir con 0 (regresión de todos los specs anteriores)."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/placement.spec.js",
+      "npm run db:test:prepare",
+      "npm run test:e2e"
+    ],
+    "checkpoint": "step-16-placement-client",
+    "files": [
+      "client/src/pages/placement/PlacementPage.jsx",
+      "client/src/pages/profile/ProfilePage.jsx",
+      "e2e/placement.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T1",
+    "title": "API del feed, like/pass y match idempotente",
+    "epic": "03-social",
+    "dependencies": [
+      "E2-T6"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un usuario U pide `GET /api/discover` THE SYSTEM SHALL devolver sólo usuarios cuyo idioma nativo es el que U aprende y que aprenden el nativo de U, que comparten al menos un interés, verificados, con test hecho, en estado `active`, sin bloqueo en ningún sentido y sin like/pass/match previo de U.",
+      "WHEN dos candidatos comparten 2 y 1 intereses con U THE SYSTEM SHALL listar primero al que comparte 2.",
+      "WHEN U hace pass sobre un candidato THE SYSTEM SHALL no volver a mostrarlo nunca, y un like posterior sobre él SHALL responder 409 `\"ALREADY_DECIDED\"`.",
+      "WHEN A y B se dan like mutuamente THE SYSTEM SHALL responder `matched: true` al segundo like, crear exactamente una fila en `matches` y emitir `match.created` una sola vez, también cuando los dos likes se envían a la vez.",
+      "WHEN un usuario sin test de nivel pide `GET /api/discover` THE SYSTEM SHALL responder 403 `\"PLACEMENT_REQUIRED\"`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/discover.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-17-discover-api",
+    "files": [
+      "server/safety/visibility.js",
+      "server/matching/discover.js",
+      "server/matching/routes.js",
+      "server/app.js",
+      "server/test/discover.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T2",
+    "title": "Seed de 6 usuarios demo",
+    "epic": "03-social",
+    "dependencies": [
+      "E3-T1"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `seedDemo(db, password)` de `scripts/seed-demo.js` corre dos veces THE SYSTEM SHALL dejar exactamente 6 usuarios `@tandem.demo` verificados, con onboarding y test hechos, 3 nativos de `es` y 3 de `en`.",
+      "WHEN `scripts/seed-demo.js` se ejecuta con `DEMO_PASSWORD` vacía THE SYSTEM SHALL salir con código 1 e imprimir \"Falta DEMO_PASSWORD\" sin conectarse a la base.",
+      "WHEN se ejecuta `npm run db:seed:demo` con el `.env` local THE SYSTEM SHALL salir con 0 e imprimir \"6 usuarios demo listos\"."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/seed-demo.test.js",
+      "npm run db:seed:demo"
+    ],
+    "checkpoint": "step-18-demo-seed",
+    "files": [
+      "scripts/seed-demo.js",
+      "server/test/seed-demo.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T3",
+    "title": "Pantalla de descubrimiento y modal de match",
+    "epic": "03-social",
+    "dependencies": [
+      "E3-T1",
+      "E2-T7"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un usuario listo abre `/descubrir` con un candidato compatible THE SYSTEM SHALL mostrar su tarjeta con nombre, edad, banderas, nivel e intereses compartidos.",
+      "WHEN pulsa \"Pasar\" THE SYSTEM SHALL sacar la tarjeta y no volver a mostrarla tras recargar.",
+      "WHEN A y B se dan \"Me gusta\" THE SYSTEM SHALL mostrar a quien da el segundo like el diálogo \"¡Nuevo match!\".",
+      "WHEN no quedan candidatos THE SYSTEM SHALL mostrar \"No hay más personas por ahora\"."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/discover.spec.js"
+    ],
+    "checkpoint": "step-19-discover-client",
+    "files": [
+      "client/src/pages/discover/DiscoverPage.jsx",
+      "client/src/components/MatchModal.jsx",
+      "e2e/discover.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T4",
+    "title": "Socket.IO con sesión compartida y presencia",
+    "epic": "03-social",
+    "dependencies": [
+      "E3-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un socket se conecta sin una sesión `tandem.sid` válida THE SYSTEM SHALL rechazarlo con `connect_error` cuyo mensaje es `\"UNAUTHENTICATED\"`.",
+      "WHEN un amigo tiene al menos un socket conectado y no está en sesión ni marcado No disponible THE SYSTEM SHALL informarlo `available`; WHEN marca No disponible o está en sesión THE SYSTEM SHALL informarlo `busy`; WHEN se cierra su último socket THE SYSTEM SHALL informarlo `offline`.",
+      "WHEN un usuario con dos pestañas abiertas cierra una THE SYSTEM SHALL mantener su estado sin cambios para sus amigos.",
+      "WHEN la cuenta de un amigo está en estado `hidden` THE SYSTEM SHALL informarlo `offline` a todos sus amigos.",
+      "WHEN un like mutuo crea un match THE SYSTEM SHALL emitir `match:new` a los sockets conectados de ambos usuarios."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run build && npm run smoke",
+      "npm run db:test:prepare",
+      "npm test -- server/test/presence.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-20-realtime-presence",
+    "files": [
+      "server/realtime/presence.js",
+      "server/realtime/io.js",
+      "server/index.js",
+      "server/test/presence.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T5",
+    "title": "API de la lista de amigos con presencia",
+    "epic": "03-social",
+    "dependencies": [
+      "E3-T4"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un usuario pide `GET /api/friends` THE SYSTEM SHALL devolver sólo sus matches vigentes sin bloqueo, con perfil público sin `email` y `status` de presencia (`offline` si el amigo no está conectado).",
+      "WHEN un amigo tiene la cuenta `deleted` o el match tiene `unmatched_at` THE SYSTEM SHALL excluirlo de la lista.",
+      "WHEN el amigo tiene un socket conectado al servidor realtime THE SYSTEM SHALL informarlo `available` en `GET /api/friends`.",
+      "WHEN un usuario sin onboarding pide `GET /api/friends` THE SYSTEM SHALL responder 403 `\"ONBOARDING_REQUIRED\"`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/friends.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-21-friends-api",
+    "files": [
+      "server/friends/routes.js",
+      "server/app.js",
+      "server/test/friends.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T6",
+    "title": "Cliente realtime y lista de amigos en vivo",
+    "epic": "03-social",
+    "dependencies": [
+      "E3-T5",
+      "E3-T3"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN corre `e2e/presence.spec.js` con dos contextos de navegador THE SYSTEM SHALL mostrar el punto de estado del amigo pasando de `available` a `busy` y a `offline` a medida que el segundo usuario se conecta, marca No disponible y cierra su contexto.",
+      "WHEN un like mutuo se completa mientras la otra persona está en `/amigos` THE SYSTEM SHALL mostrarle el diálogo \"¡Nuevo match!\" y el nuevo amigo en la lista sin recargar.",
+      "WHEN la respuesta del like con `matched: true` y el evento `match:new` llegan para el mismo `matchId` THE SYSTEM SHALL mostrar exactamente un diálogo \"¡Nuevo match!\" y seguir mostrando uno solo después de procesar ambas señales.",
+      "WHEN un usuario sin amigos abre `/amigos` THE SYSTEM SHALL mostrar \"Todavía no tenés amigos\".",
+      "WHEN corre `npm run test:e2e` completo al cerrar la épica THE SYSTEM SHALL salir con 0 (regresión de todos los specs anteriores)."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/presence.spec.js",
+      "npm run db:test:prepare",
+      "npm run test:e2e"
+    ],
+    "checkpoint": "step-22-friends-client",
+    "files": [
+      "client/src/lib/socket.js",
+      "client/src/components/RealtimeRoot.jsx",
+      "client/src/pages/friends/FriendsPage.jsx",
+      "e2e/presence.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T1",
+    "title": "Invitaciones en memoria y creación de sesión",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E3-T4"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN A envía `invite:send` a su amigo B y ambos están `available` THE SYSTEM SHALL emitir `invite:received` a B con `expiresAt` igual a ahora más `INVITE_TTL_SEC`.",
+      "WHEN alguno de los dos está `busy` u `offline`, o el par ya tiene una invitación pendiente THE SYSTEM SHALL responder el ack con `ok: false` y código `\"NOT_AVAILABLE\"` o `\"INVITE_PENDING\"`, sin emitir nada a B.",
+      "WHEN B rechaza THE SYSTEM SHALL emitir `invite:declined` a A, y WHEN nadie responde durante `INVITE_TTL_SEC` THE SYSTEM SHALL emitir `invite:expired` a ambos y responder `\"INVITE_EXPIRED\"` a una aceptación posterior.",
+      "WHEN B acepta THE SYSTEM SHALL insertar una fila en `tandem_sessions`, emitir `session:started` con su id a ambos e informar a los dos como `busy`.",
+      "WHEN se invita a un usuario que ya está en una sesión THE SYSTEM SHALL responder el ack con `\"NOT_AVAILABLE\"`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/invites.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-23-invites-server",
+    "files": [
+      "server/realtime/invites.js",
+      "server/realtime/sessions.js",
+      "server/realtime/io.js",
+      "server/test/invites.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T2",
+    "title": "Invitar desde amigos y responder en un diálogo",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T1",
+      "E3-T6"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN ambos amigos están disponibles THE SYSTEM SHALL habilitar \"Invitar a practicar\", y WHEN alguno está ocupado o desconectado THE SYSTEM SHALL deshabilitarlo.",
+      "WHEN A invita a B THE SYSTEM SHALL mostrar a B un diálogo con el nombre de A y los botones \"Aceptar\" y \"Rechazar\".",
+      "WHEN B rechaza THE SYSTEM SHALL mostrar a A \"Tu invitación fue rechazada\".",
+      "WHEN B acepta THE SYSTEM SHALL llevar a ambos a `/sesion/<id>`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/invite.spec.js"
+    ],
+    "checkpoint": "step-24-invites-client",
+    "files": [
+      "client/src/pages/friends/FriendsPage.jsx",
+      "client/src/components/overlays/InviteModal.jsx",
+      "e2e/invite.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T3",
+    "title": "Motor de sesión: reloj, fases, chat y reconexión",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN B acepta la invitación de A THE SYSTEM SHALL guardar `started_at`, `phase_switch_at` igual a `started_at` más la mitad de `SESSION_DURATION_SEC` y `scheduled_end_at` igual a `started_at` más `SESSION_DURATION_SEC`, con `first_language` igual al idioma que aprende B.",
+      "WHEN un participante envía `session:message` de 1 a 1000 caracteres THE SYSTEM SHALL insertar una fila en `session_messages` y entregarlo a ambos participantes; WHEN supera 1000 caracteres THE SYSTEM SHALL responder el ack con `\"VALIDATION_ERROR\"` sin insertar nada.",
+      "WHEN pasa `phase_switch_at` THE SYSTEM SHALL emitir `session:phase` con el segundo idioma a ambos participantes.",
+      "WHEN se cae el último socket de un participante THE SYSTEM SHALL emitir `session:partner-disconnected` con `graceEndsAt` al otro; WHEN reconecta dentro de `RECONNECT_GRACE_SEC` THE SYSTEM SHALL enviarle `session:state` con todos los mensajes y los timestamps del servidor; si no, SHALL terminar la sesión con `end_reason = 'partner_disconnected'`.",
+      "WHEN un participante emite `session:leave` THE SYSTEM SHALL terminar la sesión con `end_reason = 'left'`, fijar `ended_at` y volver a informar a ambos como `available` si siguen conectados y no marcaron No disponible.",
+      "WHEN pasa `scheduled_end_at` sin extensión THE SYSTEM SHALL terminar la sesión con `end_reason = 'completed'` dentro de `SESSION_DURATION_SEC + EXTENSION_WINDOW_SEC + 2` segundos desde `started_at`, y ningún archivo de `server/realtime/` SHALL llamar a `setTimeout` o `setInterval` con un número literal como demora."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run build && npm run smoke",
+      "npm run db:test:prepare",
+      "npm test -- server/test/session-engine.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-25-session-engine",
+    "files": [
+      "server/realtime/sessions.js",
+      "server/realtime/io.js",
+      "server/index.js",
+      "server/test/session-engine.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T4",
+    "title": "API de lectura de sesiones e historial",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T3"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un participante pide `GET /api/sessions/:id` THE SYSTEM SHALL devolver la sesión y sus mensajes en orden con `senderName`, y SHALL responder 404 a cualquier otro usuario.",
+      "WHEN un usuario pide `GET /api/friends/:userId/sessions` de alguien con quien tiene match THE SYSTEM SHALL devolver sólo las sesiones terminadas entre ambos, de la más nueva a la más vieja, con sus mensajes.",
+      "WHEN no hay match entre los dos usuarios THE SYSTEM SHALL responder 404 a `GET /api/friends/:userId/sessions`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/sessions-api.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-26-sessions-api",
+    "files": [
+      "server/sessions/routes.js",
+      "server/app.js",
+      "server/test/sessions-api.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T5",
+    "title": "Pantalla de la sesión tándem",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T4",
+      "E4-T2"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN B acepta la invitación de A THE SYSTEM SHALL mostrar a ambos el banner `session-language` con `data-language` igual al idioma que aprende B y la cuenta regresiva en formato `MM:SS`.",
+      "WHEN A envía \"Hola, ¿cómo estás?\" THE SYSTEM SHALL mostrarlo a B sin recargar.",
+      "WHEN pasa la mitad de la sesión THE SYSTEM SHALL cambiar `data-language` al otro idioma en ambos.",
+      "WHEN B recarga la página dentro de la gracia de reconexión THE SYSTEM SHALL volver a mostrarle el mensaje anterior.",
+      "WHEN A pulsa \"Salir\" THE SYSTEM SHALL mostrar a ambos `session-ended` con `data-reason=\"left\"`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/session.spec.js"
+    ],
+    "checkpoint": "step-27-session-client",
+    "files": [
+      "client/src/pages/session/SessionPage.jsx",
+      "e2e/session.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T6",
+    "title": "Perfil del amigo con historial de sesiones",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T5"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN un usuario pulsa el nombre de un amigo en `/amigos` THE SYSTEM SHALL llevarlo a `/amigos/<id>`.",
+      "WHEN el amigo tiene una sesión terminada con mensajes THE SYSTEM SHALL mostrar esos mensajes sin ningún campo para escribir.",
+      "WHEN no practicaron juntos THE SYSTEM SHALL mostrar \"Todavía no practicaron juntos.\"."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/friend-history.spec.js"
+    ],
+    "checkpoint": "step-28-friend-history-client",
+    "files": [
+      "client/src/pages/friends/FriendProfilePage.jsx",
+      "client/src/pages/friends/FriendsPage.jsx",
+      "e2e/friend-history.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T7",
+    "title": "Sugerencias para el nativo del idioma activo",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T3",
+      "E2-T5"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN una sesión empieza y WHEN cambia de fase THE SYSTEM SHALL emitir un `session:suggestion` sólo al helper (el nativo del idioma activo) y nada al aprendiz.",
+      "WHEN se elige una sugerencia THE SYSTEM SHALL tomar una fila de `topic_questions` del idioma activo, del `users.level` del aprendiz y de un interés que ambos participantes comparten.",
+      "WHEN al par le quedan preguntas sin usar en ese filtro THE SYSTEM SHALL no repetir ninguna pregunta ya registrada en `session_suggestions` para ese `match_id`, y WHEN están todas usadas THE SYSTEM SHALL devolver la de uso más antiguo.",
+      "WHEN no se envía ningún mensaje durante `SUGGESTION_IDLE_SEC` THE SYSTEM SHALL emitir una nueva sugerencia al helper.",
+      "WHEN el aprendiz emite `session:suggest` THE SYSTEM SHALL responder el ack con `ok: false` y código `\"NOT_HELPER\"`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/suggestions.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-29-suggestions-server",
+    "files": [
+      "server/realtime/suggestions.js",
+      "server/realtime/sessions.js",
+      "server/test/suggestions.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T8",
+    "title": "Tarjeta de sugerencias en la sesión",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T7",
+      "E4-T5"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN empieza una sesión THE SYSTEM SHALL mostrar la tarjeta `suggestion` sólo al nativo del idioma activo y no al aprendiz.",
+      "WHEN el helper pulsa \"Sugerime algo\" THE SYSTEM SHALL reemplazar el texto de la tarjeta por otra pregunta.",
+      "WHEN cambia la fase THE SYSTEM SHALL mostrar la tarjeta al nuevo helper y ocultarla al anterior."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/suggestions.spec.js"
+    ],
+    "checkpoint": "step-30-suggestions-client",
+    "files": [
+      "client/src/pages/session/SessionPage.jsx",
+      "client/src/pages/session/SuggestionCard.jsx",
+      "e2e/suggestions.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T9",
+    "title": "Extensión de la sesión por acuerdo mutuo",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T7"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN llega `scheduled_end_at` con ambos participantes conectados THE SYSTEM SHALL emitir a los dos `session:extend-prompt` con un `deadline` `EXTENSION_WINDOW_SEC` segundos más tarde.",
+      "WHEN ambos aceptan antes del `deadline` THE SYSTEM SHALL fijar `extended = true`, emitir `session:extended` y mantener la sesión abierta sin temporizador de fin.",
+      "WHEN alguno rechaza o vence el `deadline` THE SYSTEM SHALL terminar la sesión con `end_reason = 'completed'`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/extension.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-31-extension-server",
+    "files": [
+      "server/realtime/sessions.js",
+      "server/test/extension.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T10",
+    "title": "API de notas de voz en sesiones extendidas",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T9",
+      "E4-T4",
+      "E2-T1"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN un participante sube `POST /api/sessions/:id/voice` con `audio/webm`, `audio/ogg` o `audio/mp4`, de 2 MB o menos y `durationMs` de 60000 o menos, en una sesión extendida y abierta THE SYSTEM SHALL responder 201, guardar un mensaje `kind = 'voice'` y emitirlo a ambos.",
+      "WHEN se pide el audio de esa nota THE SYSTEM SHALL responder 200 a los participantes y 403 a cualquier otro usuario.",
+      "WHEN la sesión no está extendida, o el archivo es de otro tipo, supera 2 MB o dura más de 60 s THE SYSTEM SHALL responder 403 `\"VOICE_LOCKED\"`, 415 `\"UNSUPPORTED_MEDIA\"`, 413 `\"PAYLOAD_TOO_LARGE\"` o 422 `\"VALIDATION_ERROR\"` respectivamente, sin guardar nada."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/voice.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-32-voice-api",
+    "files": [
+      "server/lib/uploads.js",
+      "server/sessions/routes.js",
+      "server/test/voice.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T11",
+    "title": "Extensión y notas de voz en la pantalla de sesión",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T10",
+      "E4-T8"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN corre `e2e/extension.spec.js` con dos contextos THE SYSTEM SHALL mostrar el botón \"Grabar nota de voz\" sólo después de que ambos pulsan \"Extender\" en el diálogo \"¿Extender la sesión?\".",
+      "WHEN un participante sube una nota de voz en la sesión extendida THE SYSTEM SHALL mostrarla como elemento `<audio>` a los dos sin recargar."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/extension.spec.js"
+    ],
+    "checkpoint": "step-33-extension-voice-client",
+    "files": [
+      "client/src/pages/session/ExtendModal.jsx",
+      "client/src/pages/session/SessionPage.jsx",
+      "client/src/pages/session/VoiceRecorder.jsx",
+      "e2e/extension.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T12",
+    "title": "Videollamada: migración, propuesta y señalización",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T9"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `npm run db:migrate` corre después de la migración 001 THE SYSTEM SHALL crear la tabla `video_calls` y aceptar `recorded_without_consent` como motivo en `reports`, sin modificar `db/migrations/001_schema.js`.",
+      "WHEN un participante de una sesión abierta emite `call:propose` THE SYSTEM SHALL insertar una fila `pending` en `video_calls` y emitir `call:proposed` sólo al otro participante.",
+      "WHEN alguien que no es participante de esa sesión emite cualquier evento `call:*` THE SYSTEM SHALL responder el ack con `\"NOT_PARTICIPANT\"` y no reenviar nada, y WHEN ya hay una llamada pendiente o activa en la sesión o la última propuesta fue hace menos de 10 segundos THE SYSTEM SHALL responder `\"CALL_BUSY\"` o `\"CALL_RATE_LIMITED\"` respectivamente.",
+      "WHEN nadie responde durante `VIDEO_INVITE_TTL_SEC` THE SYSTEM SHALL marcar la fila `expired` y emitir `call:expired` a ambos, y WHEN el invitado rechaza o quien propuso cancela THE SYSTEM SHALL marcarla `rejected` o `cancelled`.",
+      "WHEN el invitado acepta THE SYSTEM SHALL poner la fila `active` con `started_at` y emitir `call:accepted` a ambos, y WHEN la llamada está activa THE SYSTEM SHALL reenviar el `call:ready` del invitado sólo a quien propuso y `call:offer`, `call:answer` y `call:ice` sólo al otro participante, y WHEN alguien cuelga o la sesión termina THE SYSTEM SHALL marcar la fila `ended` con `end_reason` `hangup` o `session_ended` y emitir `call:ended` a ambos.",
+      "WHEN `endBetween(A, B, \"reported\")` corre sobre una fila `video_calls` abierta insertada por SQL en una sesión abierta del par THE SYSTEM SHALL marcarla `ended` con `end_reason = 'reported'` y emitir `call:ended`, y WHEN se crea el motor de llamadas THE SYSTEM SHALL cerrar las filas `pending` y `active` con `end_reason = 'session_ended'`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:migrate",
+      "npm run db:test:prepare",
+      "npm test -- server/test/video-calls.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-34-video-calls-server",
+    "files": [
+      "db/migrations/002_video_calls.js",
+      "server/calls/config.js",
+      "server/realtime/calls.js",
+      "server/realtime/sessions.js",
+      "server/test/video-calls.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T13",
+    "title": "Servidores ICE: TURN de Cloudflare o STUN",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T12"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN hay credenciales de TURN y Cloudflare responde 201 con `iceServers` THE SYSTEM SHALL devolver esos `iceServers` tal cual, habiendo llamado `POST .../credentials/generate-ice-servers` con `Authorization: Bearer <token>` y body `{\"ttl\":86400}`, y SHALL reutilizarlos desde la caché en la llamada siguiente.",
+      "WHEN faltan las credenciales o Cloudflare responde con un estado que no es 2xx THE SYSTEM SHALL devolver sólo `[{ urls: \"stun:stun.cloudflare.com:3478\" }]` sin escribir el token en ningún log.",
+      "WHEN un usuario sin una sesión tándem abierta pide `GET /api/calls/ice-servers` THE SYSTEM SHALL responder 403 `\"FORBIDDEN\"`, y 401 si es anónimo.",
+      "WHEN un participante de una sesión abierta pide `GET /api/calls/ice-servers` THE SYSTEM SHALL responder 200 con `{ data: { iceServers } }`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/ice-servers.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-35-ice-servers-api",
+    "files": [
+      "server/calls/ice.js",
+      "server/calls/routes.js",
+      "server/app.js",
+      "server/test/ice-servers.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T14",
+    "title": "Motor de llamada WebRTC y calidad adaptativa",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T13",
+      "E4-T5"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `nextTier` recibe dos últimas muestras con pérdida mayor al 5 % o bitrate disponible menor al 80 % del `maxBitrate` del tier actual THE SYSTEM SHALL bajar exactamente un tier, sin bajar de `480p`.",
+      "WHEN `nextTier` recibe 5 muestras seguidas con pérdida menor al 2 % y bitrate disponible de al menos el 120 % del `maxBitrate` del tier inmediatamente mejor THE SYSTEM SHALL subir exactamente un tier, nunca dos, y con menos muestras SHALL quedarse igual.",
+      "WHEN se piden los parámetros de `1080p`, `720p` y `480p` THE SYSTEM SHALL devolver `scaleResolutionDownBy` 1, 1.5 y 2.25 y `maxBitrate` 3500000, 1800000 y 800000 respectivamente.",
+      "WHEN `statsToSample` recibe un `remote-inbound-rtp` de video y un `candidate-pair` nominado THE SYSTEM SHALL devolver su `fractionLost` como `lossRatio` y su `availableOutgoingBitrate` como `availableBitrate`.",
+      "WHEN se recorre `client/src/` THE SYSTEM SHALL no encontrar escalas ni bitrates de los tiers fuera de `client/src/call/quality.js`, y `npm run build` SHALL salir con 0."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm test -- client/test/quality.test.js",
+      "npm run build"
+    ],
+    "checkpoint": "step-36-call-engine-client",
+    "files": [
+      "client/src/call/quality.js",
+      "client/src/call/useVideoCall.js",
+      "client/test/quality.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E4-T15",
+    "title": "Videollamada en la pantalla de sesión",
+    "epic": "04-sesion-tandem",
+    "dependencies": [
+      "E4-T14",
+      "E4-T11"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN un participante pulsa \"Videollamada\" o recibe una propuesta THE SYSTEM SHALL mostrar el aviso \"Grabar o capturar sin consentimiento está prohibido y es motivo de suspensión.\" y unirlo sólo después de pulsar \"Acepto y llamar\" o \"Acepto y me uno\".",
+      "WHEN ambos aceptan con los dispositivos falsos de Chromium THE SYSTEM SHALL mostrar en los dos un `remote-video` con `videoWidth` mayor que 0 antes de 15 s y la insignia `call-quality` con \"HD 1080p\", \"HD 720p\" o \"SD 480p\".",
+      "WHEN un participante pulsa \"Micrófono\" o \"Cámara\" THE SYSTEM SHALL poner su `aria-pressed` en `false`, y WHEN pulsa \"Colgar\" THE SYSTEM SHALL quitar `remote-video` en ambos y mostrar \"La videollamada terminó\".",
+      "WHEN el invitado pulsa \"Rechazar\" THE SYSTEM SHALL mostrar a quien llamó \"Rechazó la videollamada\".",
+      "WHEN la sesión termina con una llamada activa THE SYSTEM SHALL terminar la llamada en ambos y mostrar `session-ended`.",
+      "WHEN corre `npm run test:e2e` completo al cerrar la épica THE SYSTEM SHALL salir con 0 (regresión de todos los specs anteriores)."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/video-call.spec.js",
+      "npm run db:test:prepare",
+      "npm run test:e2e"
+    ],
+    "checkpoint": "step-37-call-panel-client",
+    "files": [
+      "client/src/pages/session/CallNoticeDialog.jsx",
+      "client/src/pages/session/CallPanel.jsx",
+      "client/src/pages/session/SessionPage.jsx",
+      "e2e/video-call.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E5-T1",
+    "title": "API de bloqueo, unmatch y reporte",
+    "epic": "05-seguridad",
+    "dependencies": [
+      "E3-T5",
+      "E4-T1",
+      "E4-T12"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN A bloquea a B THE SYSTEM SHALL insertar una fila en `blocks`, fijar `matches.unmatched_at` del par y sacar a cada uno de `GET /api/friends` y de `GET /api/discover` del otro.",
+      "WHEN A deshace el match con B THE SYSTEM SHALL fijar `matches.unmatched_at` y sacar a cada uno de la lista de amigos del otro sin crear un bloqueo.",
+      "WHEN A reporta a B con un motivo de {spam, harassment, inappropriate, underage, recorded_without_consent, other} THE SYSTEM SHALL insertar un reporte `open` y pasar `users.status` de B a `hidden` en ese primer reporte.",
+      "WHEN B está `hidden` THE SYSTEM SHALL excluirlo del feed de cualquier usuario compatible y mostrarlo `offline` en `GET /api/friends` de sus amigos.",
+      "WHEN un reporte usa un motivo desconocido o detalles de más de 500 caracteres, o un usuario se reporta o bloquea a sí mismo THE SYSTEM SHALL responder 422 `\"VALIDATION_ERROR\"`.",
+      "WHEN A reporta a B mientras tienen una videollamada activa THE SYSTEM SHALL terminar la llamada con `end_reason = 'reported'`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/safety.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-38-safety-api",
+    "files": [
+      "server/safety/visibility.js",
+      "server/safety/routes.js",
+      "server/friends/routes.js",
+      "server/app.js",
+      "server/test/safety.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E5-T2",
+    "title": "Bloqueos y cuentas ocultas en tiempo real",
+    "epic": "05-seguridad",
+    "dependencies": [
+      "E5-T1"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN A bloquea a B con ambos conectados THE SYSTEM SHALL emitir `friend:removed` a los sockets de ambos y responder `\"NOT_FRIENDS\"` a cualquier invitación posterior entre ellos.",
+      "WHEN el par tenía una invitación pendiente al bloquearse THE SYSTEM SHALL cancelarla y emitir `invite:expired` a ambos.",
+      "WHEN B pasa a `hidden` THE SYSTEM SHALL informar `offline` a sus amigos conectados y responder `\"NOT_AVAILABLE\"` a las invitaciones dirigidas a B."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/safety-realtime.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-39-safety-realtime",
+    "files": [
+      "server/realtime/io.js",
+      "server/realtime/invites.js",
+      "server/test/safety-realtime.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E5-T3",
+    "title": "Menú de seguridad en perfil de amigo y sesión",
+    "epic": "05-seguridad",
+    "dependencies": [
+      "E5-T2",
+      "E4-T6",
+      "E4-T15"
+    ],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN A elige \"Bloquear\" en el perfil de B y confirma THE SYSTEM SHALL llevar a A a `/amigos` sin B, y B SHALL dejar de ver a A en su lista sin recargar.",
+      "WHEN A reporta a C con el motivo \"Spam\" THE SYSTEM SHALL mostrar \"Gracias, revisaremos el reporte\" y dejar a C con `users.status = 'hidden'`.",
+      "WHEN A elige \"Dejar de ser amigos\" con D THE SYSTEM SHALL sacar a D de la lista de A.",
+      "WHEN A reporta durante una videollamada con el motivo \"Grabó o capturó sin mi consentimiento\" THE SYSTEM SHALL cortar la llamada en ambos y dejar al reportado con `users.status = 'hidden'`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/safety.spec.js"
+    ],
+    "checkpoint": "step-40-safety-client",
+    "files": [
+      "client/src/components/SafetyMenu.jsx",
+      "client/src/pages/friends/FriendProfilePage.jsx",
+      "client/src/pages/session/SessionPage.jsx",
+      "e2e/safety.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E5-T4",
+    "title": "Promoción de admins por CLI",
+    "epic": "05-seguridad",
+    "dependencies": [
+      "E1-T3"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `promoteAdmin(db, email)` recibe el email de un usuario existente THE SYSTEM SHALL fijar `role = 'admin'` y devolver `true`, y con un email inexistente SHALL devolver `false` sin cambiar filas.",
+      "WHEN `node scripts/admin-promote.js` corre con un email inexistente THE SYSTEM SHALL salir con código 1 e imprimir \"No existe un usuario con el email\" seguido del email.",
+      "WHEN `node scripts/admin-promote.js` corre sin argumento THE SYSTEM SHALL salir con código 2 e imprimir \"Uso: npm run admin:promote -- email\"."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/admin-promote.test.js"
+    ],
+    "checkpoint": "step-41-admin-cli",
+    "files": [
+      "scripts/admin-promote.js",
+      "server/test/admin-promote.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E5-T5",
+    "title": "API del panel de administración",
+    "epic": "05-seguridad",
+    "dependencies": [
+      "E5-T1"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN un usuario que no es admin llama a cualquier ruta `/api/admin/*` THE SYSTEM SHALL responder 403 `\"FORBIDDEN\"`, y 401 si es anónimo.",
+      "WHEN un admin abre un reporte THE SYSTEM SHALL devolver el perfil del reportado y como máximo los últimos 20 mensajes entre reportante y reportado.",
+      "WHEN un admin aplica `restore` THE SYSTEM SHALL pasar al reportado a `active` y resolver sus reportes abiertos; WHEN aplica `suspend` THE SYSTEM SHALL pasarlo a `suspended`, borrar sus sesiones y responder 403 `\"ACCOUNT_SUSPENDED\"` a su siguiente login.",
+      "WHEN un admin fija el plan en `plus` o `free` THE SYSTEM SHALL guardarlo en `users.plan`.",
+      "WHEN un admin abre un reporte THE SYSTEM SHALL indicar con `hadVideoCall` si el par llegó a tener una videollamada."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/admin.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-42-admin-api",
+    "files": [
+      "server/admin/routes.js",
+      "server/app.js",
+      "server/test/admin.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E5-T6",
+    "title": "API de borrado de cuenta con anonimización",
+    "epic": "05-seguridad",
+    "dependencies": [
+      "E2-T1",
+      "E2-T6"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN un usuario pide `DELETE /api/me` con una contraseña incorrecta THE SYSTEM SHALL responder 401 `\"INVALID_CREDENTIALS\"` sin cambiar nada.",
+      "WHEN un usuario borra su cuenta con la contraseña correcta THE SYSTEM SHALL anonimizar email, nombre (`\"Usuario eliminado\"`), bio y avatar, marcar `status = 'deleted'` y conservar sus `session_messages`.",
+      "WHEN alguien intenta iniciar sesión con los datos de una cuenta borrada THE SYSTEM SHALL responder 401 `\"INVALID_CREDENTIALS\"`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/account-deletion.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-43-account-deletion-api",
+    "files": [
+      "server/profile/routes.js",
+      "server/test/account-deletion.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E5-T7",
+    "title": "Panel admin y borrado de cuenta en la UI",
+    "epic": "05-seguridad",
+    "dependencies": [
+      "E5-T5",
+      "E5-T6",
+      "E5-T3"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN un admin abre `/admin` con un reporte abierto THE SYSTEM SHALL listarlo con el nombre del reportado, y tras \"Suspender\" y confirmar SHALL sacarlo de la lista y dejar al usuario `suspended`.",
+      "WHEN un usuario común abre `/admin` THE SYSTEM SHALL llevarlo a `/descubrir`.",
+      "WHEN un usuario elimina su cuenta desde `/perfil` con su contraseña THE SYSTEM SHALL llevarlo a `/` y su login posterior con los mismos datos SHALL fallar.",
+      "WHEN corre `npm run test:e2e` completo al cerrar la épica THE SYSTEM SHALL salir con 0 (regresión de todos los specs anteriores)."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/admin.spec.js",
+      "npm run db:test:prepare",
+      "npm run test:e2e"
+    ],
+    "checkpoint": "step-44-admin-client",
+    "files": [
+      "client/src/pages/admin/AdminPage.jsx",
+      "client/src/pages/profile/ProfilePage.jsx",
+      "e2e/admin.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T1",
+    "title": "API de tarjetas con SM-2 y día local",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E2-T5",
+      "E2-T6"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `review(state, grade)` aplica `again`, `hard`, `good` o `easy` (calidad 1, 3, 4 o 5) THE SYSTEM SHALL calcular ease' = max(1.3, ease + 0.1 − (5 − q) × (0.08 + (5 − q) × 0.02)), reiniciar repeticiones con intervalo de 1 día si q < 3, y si no usar intervalos 1, 6 y luego round(intervalo × ease').",
+      "WHEN corre `GET /api/flashcards/queue` THE SYSTEM SHALL devolver primero las tarjetas vencidas (`due_at` ≤ ahora) y después nuevas hasta 10 menos las introducidas hoy en la zona horaria del usuario, sólo del idioma que aprende.",
+      "WHEN `POST /api/flashcards/:cardId/review` recibe una calificación válida THE SYSTEM SHALL actualizar o crear la fila de `flashcard_states`, insertar una fila en `flashcard_reviews`, emitir `flashcard.reviewed` y devolver el próximo `due_at`.",
+      "WHEN un usuario ya introdujo 10 tarjetas nuevas en su día local THE SYSTEM SHALL no devolver tarjetas nuevas hasta el día local siguiente.",
+      "WHEN la calificación no es una de las cuatro válidas THE SYSTEM SHALL responder 422 `\"VALIDATION_ERROR\"`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/flashcards.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-45-flashcards-api",
+    "files": [
+      "server/lib/time.js",
+      "server/flashcards/sm2.js",
+      "server/flashcards/routes.js",
+      "server/app.js",
+      "server/test/flashcards.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T2",
+    "title": "Pestaña Practicar y pantalla de tarjetas",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E6-T1",
+      "E2-T7"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN un usuario abre `/practicar` THE SYSTEM SHALL mostrar las entradas \"Tarjetas\" y \"Tutor IA\".",
+      "WHEN un usuario nuevo abre `/practicar/tarjetas` THE SYSTEM SHALL mostrar una tarjeta del idioma que aprende y, tras \"Mostrar respuesta\", la traducción y los botones \"Otra vez\", \"Difícil\", \"Bien\" y \"Fácil\".",
+      "WHEN califica las 10 tarjetas nuevas del día THE SYSTEM SHALL mostrar \"¡Listo por hoy! Volvé mañana.\"."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/flashcards.spec.js"
+    ],
+    "checkpoint": "step-46-flashcards-client",
+    "files": [
+      "client/src/pages/practice/PracticePage.jsx",
+      "client/src/pages/practice/FlashcardsPage.jsx",
+      "e2e/flashcards.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T3",
+    "title": "Logs JSON con request id y errores sin filtraciones",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E6-T2"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN se sirve cualquier respuesta THE SYSTEM SHALL incluir un header `X-Request-Id` (repitiendo uno entrante válido) y loguear una línea JSON con ese id, el método, la ruta, el estado y la duración.",
+      "WHEN se loguea un objeto con la clave `password` THE SYSTEM SHALL escribir `\"[redactado]\"` en su lugar.",
+      "WHEN una ruta lanza un error inesperado THE SYSTEM SHALL responder 500 con `{ error: { code: \"INTERNAL\", requestId } }` sin stack ni el mensaje interno."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run build && npm run smoke",
+      "npm run db:test:prepare",
+      "npm test -- server/test/logging.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-47-logging-errors",
+    "files": [
+      "server/lib/logger.js",
+      "server/app.js",
+      "server/index.js",
+      "server/test/logging.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T4",
+    "title": "Headers de seguridad, CSP, Permissions-Policy y config",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E6-T3"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN se sirve `GET /` THE SYSTEM SHALL enviar un `Content-Security-Policy` cuyo `script-src` contiene `'self'` y el hash `sha256-` del script de tema de `client/dist/index.html`, sin `'unsafe-inline'` en `script-src`.",
+      "WHEN se sirve cualquier respuesta THE SYSTEM SHALL incluir `Permissions-Policy: camera=(self), microphone=(self), geolocation=()` y una CSP cuyo `media-src` contiene `'self'` y `blob:`.",
+      "WHEN `server/config.js` carga con `NODE_ENV=production` y faltan `SESSION_SECRET`, `DATABASE_URL` o `ANTHROPIC_API_KEY` THE SYSTEM SHALL salir con código 1 nombrando cada variable faltante.",
+      "WHEN corre `npm run test:e2e` completo con la CSP activa THE SYSTEM SHALL salir con 0."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run build && npm run smoke",
+      "npm run db:test:prepare",
+      "npm test -- server/test/security.test.js",
+      "npm run db:test:prepare",
+      "npm run test:e2e"
+    ],
+    "checkpoint": "step-48-security-headers",
+    "files": [
+      "server/lib/security.js",
+      "server/app.js",
+      "server/test/security.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T5",
+    "title": "Chequeos automáticos de accesibilidad",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E6-T4"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN corre `e2e/a11y.spec.js` THE SYSTEM SHALL encontrar en cada ruta cubierta exactamente un `h1`, un `main`, un nombre accesible en cada campo de formulario visible y `lang` en `<html>`.",
+      "WHEN el primer link de la navegación recibe el foco por teclado THE SYSTEM SHALL mostrar un `outline` visible (`outline-style` distinto de `none`)."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/a11y.spec.js"
+    ],
+    "checkpoint": "step-49-a11y",
+    "files": [
+      "e2e/a11y.spec.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T6",
+    "title": "CI y notas de despliegue en Railway",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E6-T5"
+    ],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN corre `npm run ci` THE SYSTEM SHALL salir con 0 (Biome CI, build, preparación de la base de test, toda la suite de Vitest y toda la de Playwright).",
+      "WHEN se lee `.github/workflows/ci.yml` THE SYSTEM SHALL contener la imagen `postgres:18-alpine` y el comando `npm run ci`.",
+      "WHEN se lee `docs/deploy-railway.md` THE SYSTEM SHALL contener el comando previo al deploy `npm run db:migrate` y la línea literal `replicas: 1`."
+    ],
+    "verify": [
+      "grep -q \"postgres:18-alpine\" .github/workflows/ci.yml",
+      "grep -q \"npm run ci\" .github/workflows/ci.yml",
+      "grep -q \"npm run db:migrate\" docs/deploy-railway.md",
+      "grep -q \"replicas: 1\" docs/deploy-railway.md",
+      "npm run ci"
+    ],
+    "checkpoint": "step-50-ci-deploy",
+    "files": [
+      ".github/workflows/ci.yml",
+      "docs/deploy-railway.md"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T7",
+    "title": "Rachas y logros en el servidor",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E6-T1",
+      "E4-T9",
+      "E6-T6"
+    ],
+    "priority": "p2",
+    "acceptance": [
+      "WHEN termina una sesión tándem que duró `STREAK_MIN_PEER_SESSION_SEC` o más (600 por defecto) o fue extendida, termina una sesión de tutor con 5 o más mensajes del usuario, o se guarda el décimo repaso de tarjetas del día local THE SYSTEM SHALL insertar una fila en `activity_days` para el día local de ese usuario.",
+      "WHEN corre `computeStreaks(days, today)` THE SYSTEM SHALL devolver como `current` la corrida de días consecutivos que termina hoy o ayer y como `best` la corrida más larga.",
+      "WHEN un evento que califica ocurre por primera vez THE SYSTEM SHALL insertar exactamente una fila en `user_achievements` para la clave correspondiente de las 8 y emitir `achievement.unlocked`; repetir el evento SHALL no insertar nada.",
+      "WHEN corre `GET /api/me/progress` THE SYSTEM SHALL devolver `currentStreak`, `bestStreak` y los 8 logros con `unlockedAt` (null si está bloqueado)."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/progress.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-51-progress-server",
+    "files": [
+      "server/progress/streaks.js",
+      "server/progress/achievements.js",
+      "server/progress/routes.js",
+      "server/app.js",
+      "server/test/progress.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T8",
+    "title": "Aviso de logros por Socket.IO",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E6-T7",
+      "E3-T4"
+    ],
+    "priority": "p2",
+    "acceptance": [
+      "WHEN se emite `achievement.unlocked` para un usuario conectado THE SYSTEM SHALL enviar `achievement:unlocked` con su `key` a todos sus sockets y a ningún otro usuario.",
+      "WHEN el servidor realtime se cierra THE SYSTEM SHALL dejar el número de listeners de `achievement.unlocked` igual al que había antes de arrancarlo."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/achievements-realtime.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-52-achievements-realtime",
+    "files": [
+      "server/realtime/io.js",
+      "server/test/achievements-realtime.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T9",
+    "title": "Racha y logros en la UI",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E6-T8",
+      "E5-T7"
+    ],
+    "priority": "p2",
+    "acceptance": [
+      "WHEN un usuario con actividad hoy, ayer y anteayer abre `/perfil` THE SYSTEM SHALL mostrar \"Racha actual\" 3 y el indicador `streak` con 3.",
+      "WHEN un usuario abre `/perfil` THE SYSTEM SHALL listar los 8 logros con los bloqueados marcados \"Bloqueado\".",
+      "WHEN un usuario completa el test de nivel por primera vez en `/nivel` (página sin `AppShell`) THE SYSTEM SHALL mostrar el aviso \"¡Logro desbloqueado: Nivel definido!\" en una región `role=\"status\"`.",
+      "WHEN corre `npm run ci` al terminar este paso THE SYSTEM SHALL salir con 0.",
+      "WHEN se abre `/perfil` con las rachas construidas THE SYSTEM SHALL tener exactamente un `h1` y la lista de logros como `role=\"list\"` con un `listitem` por logro."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/progress.spec.js",
+      "npm run ci"
+    ],
+    "checkpoint": "step-53-progress-client",
+    "files": [
+      "client/src/components/overlays/AchievementToast.jsx",
+      "client/src/components/AppShell.jsx",
+      "client/src/pages/profile/ProfilePage.jsx",
+      "e2e/progress.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T10",
+    "title": "Gateway de IA y prompt del tutor",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E1-T4",
+      "E6-T6"
+    ],
+    "priority": "p2",
+    "acceptance": [
+      "WHEN `generateTutorReply` llama a un cliente falso THE SYSTEM SHALL pasar `model` igual a `\"claude-haiku-5-5\"`, `max_tokens` 1024 y `output_config` igual a `{ effort: \"low\" }`, sin `thinking`, y devolver `text`, `stopReason` y los tokens de `usage`.",
+      "WHEN el cliente lanza un error del proveedor THE SYSTEM SHALL lanzar un `AppError` 503 `\"AI_UNAVAILABLE\"`.",
+      "WHEN se buscan importaciones de `@anthropic-ai/sdk` en `server` y `client/src` THE SYSTEM SHALL encontrar únicamente `server/ai/gateway.js`."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm test -- server/test/ai-gateway.test.js",
+      "test \"$(grep -rl '@anthropic-ai/sdk' server client/src)\" = \"server/ai/gateway.js\""
+    ],
+    "checkpoint": "step-54-ai-gateway",
+    "files": [
+      "server/ai/gateway.js",
+      "server/ai/prompts/tutor-system.txt",
+      "server/test/ai-gateway.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T11",
+    "title": "API del tutor IA con límites",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E6-T10",
+      "E6-T1"
+    ],
+    "priority": "p2",
+    "acceptance": [
+      "WHEN se inicia una sesión de tutor y se envía un mensaje con un cliente falso inyectado THE SYSTEM SHALL mandar un `system` que nombra el idioma que aprende, el nivel y los intereses, con el último mensaje de rol `user`, y SHALL guardar ambos mensajes con sus tokens.",
+      "WHEN un usuario free ya inició 2 sesiones de tutor en su día local (plus: 10) THE SYSTEM SHALL responder al siguiente `POST /api/ai/sessions` con 429 `\"LIMIT_REACHED\"` y un `resetAt` igual a su próxima medianoche local, sin llamar al cliente.",
+      "WHEN ya existen `AI_GLOBAL_DAILY_SESSION_CAP` sesiones de tutor iniciadas en el día UTC actual THE SYSTEM SHALL responder 429 `\"LIMIT_REACHED\"` a cualquier usuario.",
+      "WHEN una sesión llega a `AI_SESSION_MAX_USER_MSGS` mensajes del usuario o a `AI_SESSION_MAX_SEC` segundos THE SYSTEM SHALL cerrarla y responder 409 `\"AI_SESSION_CLOSED\"` a los mensajes siguientes.",
+      "WHEN el cliente devuelve `stop_reason` igual a `\"refusal\"` THE SYSTEM SHALL guardar y devolver el texto fijo amable de `ai.refusal` en lugar de contenido vacío.",
+      "WHEN no hay cliente de IA configurado THE SYSTEM SHALL responder 503 `\"AI_UNAVAILABLE\"` a `POST /api/ai/sessions` antes de evaluar los límites, también para un usuario que ya llegó a su tope diario."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm test -- server/test/ai-tutor.test.js",
+      "npm test"
+    ],
+    "checkpoint": "step-55-ai-tutor-api",
+    "files": [
+      "server/ai/tutor.js",
+      "server/ai/routes.js",
+      "server/app.js",
+      "server/test/ai-tutor.test.js"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E6-T12",
+    "title": "Pantalla del tutor IA",
+    "epic": "06-practica-gamificacion",
+    "dependencies": [
+      "E6-T11",
+      "E6-T2"
+    ],
+    "priority": "p2",
+    "acceptance": [
+      "WHEN un usuario free abre `/practicar/tutor` sin sesiones hoy THE SYSTEM SHALL mostrar \"Sesiones de hoy: 2 de 2\".",
+      "WHEN pulsa \"Empezar\" sin `ANTHROPIC_API_KEY` configurada en el servidor THE SYSTEM SHALL mostrar \"El tutor no está disponible\".",
+      "WHEN ya usó sus 2 sesiones del día local THE SYSTEM SHALL mostrar \"Volvé mañana a las HH:MM\" con la hora local de `resetAt` y no mostrar \"Empezar\".",
+      "WHEN corre `npm run ci` al terminar este paso THE SYSTEM SHALL salir con 0.",
+      "WHEN se abre `/practicar/tutor` THE SYSTEM SHALL tener exactamente un `h1`, un `main` y un nombre accesible en el campo de mensaje."
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run db:test:prepare",
+      "npm run test:e2e -- e2e/tutor.spec.js",
+      "npm run ci"
+    ],
+    "checkpoint": "step-56-tutor-client",
+    "files": [
+      "client/src/pages/practice/TutorPage.jsx",
+      "client/src/pages/practice/PracticePage.jsx",
+      "e2e/tutor.spec.js",
+      "client/src/i18n/es.json",
+      "client/src/i18n/en.json"
+    ],
+    "status": "pending"
+  }
+]

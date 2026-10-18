@@ -1,0 +1,22 @@
+# Postgres local para Tandem Match. Las credenciales son las de .env.example (solo desarrollo).
+# Alternativa sin Docker: un Postgres nativo escuchando en localhost:5432 con el usuario
+# tandem/tandem (con permiso CREATEDB) y la base tandem creada.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: tandem
+      POSTGRES_PASSWORD: tandem
+      POSTGRES_DB: tandem
+    ports:
+      - "5432:5432"
+    volumes:
+      - tandem-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tandem -d tandem"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  tandem-pgdata:

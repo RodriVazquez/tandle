@@ -1,0 +1,62 @@
+import { expect, test } from "@playwright/test";
+
+// Contrato del paso 2: landing publica, tema sin parpadeo, idioma y layout movil.
+test("el HTML inicial aplica el tema antes del body", async ({ request }) => {
+  const res = await request.get("/");
+  expect(res.status()).toBe(200);
+  const html = await res.text();
+  const themeScript = html.indexOf("tandem.theme");
+  expect(themeScript).toBeGreaterThan(-1);
+  expect(themeScript).toBeLessThan(html.indexOf("<body"));
+});
+
+test.describe("con el sistema en modo oscuro", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("sin preferencia guardada aplica data-theme dark", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  });
+
+  test("la preferencia guardada light gana sobre el sistema", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("tandem.theme", "light");
+    });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  });
+});
+
+test.describe("con el navegador en ingles", () => {
+  test.use({ locale: "en-US" });
+
+  test("muestra la landing en ingles", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    const register = page.getByRole("link", { name: "Create account", exact: true });
+    await expect(register).toBeVisible();
+  });
+});
+
+test("a 375px no hay scroll horizontal y los CTA miden 44px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  const overflow = await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth - root.clientWidth;
+  });
+  expect(overflow).toBe(0);
+  for (const name of ["Crear cuenta", "Entrar"]) {
+    const box = await page.getByRole("link", { name, exact: true }).boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("en escritorio el contenido principal mide 480px o menos", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const box = await page.locator("main").boundingBox();
+  expect(box?.width ?? 9999).toBeLessThanOrEqual(480);
+});

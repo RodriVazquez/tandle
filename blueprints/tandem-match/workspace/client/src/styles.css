@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* Tokens de diseno de Tandem Match. Unica fuente de colores, radios y sombras. */
+:root {
+  --tm-bg: #f6f7f9;
+  --tm-surface: #ffffff;
+  --tm-text: #1a1d23;
+  --tm-text-muted: #5f6673;
+  --tm-primary: #0e9384;
+  --tm-primary-strong: #0b7a6e;
+  --tm-on-primary: #ffffff;
+  --tm-accent: #f26b4f;
+  --tm-border: #e3e6eb;
+  --tm-danger: #b42318;
+  --tm-success: #067647;
+  --tm-status-available: #22c55e;
+  --tm-status-busy: #ef4444;
+  --tm-status-offline: #9ca3af;
+  --tm-shadow-card: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.1);
+  --tm-shadow-modal: 0 12px 32px rgb(16 24 40 / 0.18);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --tm-bg: #0f1216;
+  --tm-surface: #181c22;
+  --tm-text: #e8eaed;
+  --tm-text-muted: #9aa3af;
+  --tm-primary: #2bc4b0;
+  --tm-primary-strong: #2bc4b0;
+  --tm-on-primary: #0f1216;
+  --tm-accent: #ff8a70;
+  --tm-border: #2a3038;
+  --tm-danger: #f87171;
+  --tm-success: #4ade80;
+  --tm-status-available: #22c55e;
+  --tm-status-busy: #f87171;
+  --tm-status-offline: #6b7280;
+  --tm-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --tm-shadow-modal: 0 12px 32px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme {
+  --color-bg: var(--tm-bg);
+  --color-surface: var(--tm-surface);
+  --color-text: var(--tm-text);
+  --color-text-muted: var(--tm-text-muted);
+  --color-primary: var(--tm-primary);
+  --color-primary-strong: var(--tm-primary-strong);
+  --color-on-primary: var(--tm-on-primary);
+  --color-accent: var(--tm-accent);
+  --color-border: var(--tm-border);
+  --color-danger: var(--tm-danger);
+  --color-success: var(--tm-success);
+  --color-status-available: var(--tm-status-available);
+  --color-status-busy: var(--tm-status-busy);
+  --color-status-offline: var(--tm-status-offline);
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 16px;
+  --radius-input: 12px;
+  --shadow-card: var(--tm-shadow-card);
+  --shadow-modal: var(--tm-shadow-modal);
+}
+
+@layer base {
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--tm-bg);
+    color: var(--tm-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--tm-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

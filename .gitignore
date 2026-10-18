@@ -1,0 +1,20 @@
+# Dependencias y salidas de build
+node_modules/
+client/dist/
+dist/
+coverage/
+
+# Archivos generados en tiempo de ejecucion (mails de dev/test, uploads, reportes de tests)
+tmp/
+test-results/
+playwright-report/
+
+# Entorno: .env real nunca se commitea; la plantilla si
+.env
+.env.*
+!.env.example
+
+# Config local de agentes y del sistema
+.claude/settings.local.json
+*.log
+.DS_Store

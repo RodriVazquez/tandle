@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Tandem Match: intercambio de idiomas espanol-ingles con personas reales." />
+    <title>Tandem Match</title>
+    <script>
+      (function () {
+        var theme = "light";
+        try {
+          var pref = window.localStorage.getItem("tandem.theme") || "system";
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (pref === "dark" || (pref === "system" && prefersDark)) {
+            theme = "dark";
+          }
+        } catch (error) {
+          theme = "light";
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
