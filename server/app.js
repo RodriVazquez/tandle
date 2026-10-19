@@ -2,7 +2,10 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import { createSessionMiddleware } from "./auth/session.js";
+import { config } from "./config.js";
 import { db } from "./db.js";
+import { requireClientHeader } from "./lib/http.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "client", "dist");
@@ -40,10 +43,19 @@ function errorHandler(err, _req, res, _next) {
   res.status(status).json(body);
 }
 
-export function createApp() {
+export function createApp(deps = {}) {
   const app = express();
+  app.locals.deps = deps;
   app.disable("x-powered-by");
+  if (config.isProduction) {
+    app.set("trust proxy", 1);
+  }
   app.use(express.json({ limit: "100kb" }));
+
+  const sessionMiddleware = createSessionMiddleware();
+  app.locals.sessionMiddleware = sessionMiddleware;
+  app.use(sessionMiddleware);
+  app.use(requireClientHeader);
 
   app.get("/api/health", async (_req, res) => {
     try {
