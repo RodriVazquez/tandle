@@ -87,5 +87,16 @@
   "profile.theme.system": "Sistema",
   "profile.theme.light": "Claro",
   "profile.theme.dark": "Oscuro",
-  "profile.uiLanguage": "Idioma de la interfaz"
+  "profile.uiLanguage": "Idioma de la interfaz",
+  "profile.level": "Nivel:",
+  "profile.retakePlacement": "Repetir test de nivel",
+  "placement.title": "Test de nivel",
+  "placement.progress": "Pregunta {current} de {total}",
+  "placement.seeResult": "Ver resultado",
+  "placement.resultTitle": "Tu nivel",
+  "placement.score": "Acertaste {score} de {total} preguntas.",
+  "placement.goDiscover": "Ir a Descubrir",
+  "level.beginner": "Principiante",
+  "level.intermediate": "Intermedio",
+  "level.advanced": "Avanzado"
 }

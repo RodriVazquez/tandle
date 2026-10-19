@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import Avatar from "../../components/Avatar.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
@@ -30,6 +30,17 @@ function ProfileSummary({ user, catalog, onEdit }) {
         </div>
       </div>
       {user.bio && <p>{user.bio}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {user.level && (
+          <p>
+            <span className="text-text-muted">{t("profile.level")} </span>
+            <span className="font-semibold">{t(`level.${user.level}`)}</span>
+          </p>
+        )}
+        <Link to="/nivel" className="inline-flex min-h-11 items-center text-primary underline">
+          {t("profile.retakePlacement")}
+        </Link>
+      </div>
       <ul className="flex flex-wrap gap-2" aria-label={t("profile.interests")}>
         {interests.map((interest) => (
           <li
