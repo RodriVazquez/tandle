@@ -1,0 +1,2522 @@
+[
+  {
+    "key": "tq-en-music-beginner-01",
+    "language": "en",
+    "interest": "music",
+    "level": "beginner",
+    "text": "What music do you listen to every day?"
+  },
+  {
+    "key": "tq-en-music-beginner-02",
+    "language": "en",
+    "interest": "music",
+    "level": "beginner",
+    "text": "Who is your favorite singer?"
+  },
+  {
+    "key": "tq-en-music-beginner-03",
+    "language": "en",
+    "interest": "music",
+    "level": "beginner",
+    "text": "Do you play a musical instrument?"
+  },
+  {
+    "key": "tq-en-music-beginner-04",
+    "language": "en",
+    "interest": "music",
+    "level": "beginner",
+    "text": "Where do you usually listen to music?"
+  },
+  {
+    "key": "tq-en-music-beginner-05",
+    "language": "en",
+    "interest": "music",
+    "level": "beginner",
+    "text": "What song do you like to sing?"
+  },
+  {
+    "key": "tq-en-music-intermediate-01",
+    "language": "en",
+    "interest": "music",
+    "level": "intermediate",
+    "text": "What was the first concert you went to, and what was it like?"
+  },
+  {
+    "key": "tq-en-music-intermediate-02",
+    "language": "en",
+    "interest": "music",
+    "level": "intermediate",
+    "text": "How has your taste in music changed over the years?"
+  },
+  {
+    "key": "tq-en-music-intermediate-03",
+    "language": "en",
+    "interest": "music",
+    "level": "intermediate",
+    "text": "Which song reminds you of an important moment in your life?"
+  },
+  {
+    "key": "tq-en-music-intermediate-04",
+    "language": "en",
+    "interest": "music",
+    "level": "intermediate",
+    "text": "Do you prefer listening to albums or to playlists? Why?"
+  },
+  {
+    "key": "tq-en-music-intermediate-05",
+    "language": "en",
+    "interest": "music",
+    "level": "intermediate",
+    "text": "What kind of music is popular in your country right now?"
+  },
+  {
+    "key": "tq-en-music-advanced-01",
+    "language": "en",
+    "interest": "music",
+    "level": "advanced",
+    "text": "If you could have dinner with any musician, living or dead, who would it be and why?"
+  },
+  {
+    "key": "tq-en-music-advanced-02",
+    "language": "en",
+    "interest": "music",
+    "level": "advanced",
+    "text": "Do you think streaming platforms have been good or bad for artists?"
+  },
+  {
+    "key": "tq-en-music-advanced-03",
+    "language": "en",
+    "interest": "music",
+    "level": "advanced",
+    "text": "Should schools give music the same importance as math or science?"
+  },
+  {
+    "key": "tq-en-music-advanced-04",
+    "language": "en",
+    "interest": "music",
+    "level": "advanced",
+    "text": "How would your daily life change if music suddenly disappeared?"
+  },
+  {
+    "key": "tq-en-music-advanced-05",
+    "language": "en",
+    "interest": "music",
+    "level": "advanced",
+    "text": "Can a song written by artificial intelligence be considered real art?"
+  },
+  {
+    "key": "tq-es-music-beginner-01",
+    "language": "es",
+    "interest": "music",
+    "level": "beginner",
+    "text": "¿Qué música escuchas todos los días?"
+  },
+  {
+    "key": "tq-es-music-beginner-02",
+    "language": "es",
+    "interest": "music",
+    "level": "beginner",
+    "text": "¿Quién es tu cantante favorito?"
+  },
+  {
+    "key": "tq-es-music-beginner-03",
+    "language": "es",
+    "interest": "music",
+    "level": "beginner",
+    "text": "¿Tocas algún instrumento musical?"
+  },
+  {
+    "key": "tq-es-music-beginner-04",
+    "language": "es",
+    "interest": "music",
+    "level": "beginner",
+    "text": "¿Dónde escuchas música normalmente?"
+  },
+  {
+    "key": "tq-es-music-beginner-05",
+    "language": "es",
+    "interest": "music",
+    "level": "beginner",
+    "text": "¿Qué canción te gusta cantar?"
+  },
+  {
+    "key": "tq-es-music-intermediate-01",
+    "language": "es",
+    "interest": "music",
+    "level": "intermediate",
+    "text": "¿Cuál fue el primer concierto al que fuiste y cómo fue?"
+  },
+  {
+    "key": "tq-es-music-intermediate-02",
+    "language": "es",
+    "interest": "music",
+    "level": "intermediate",
+    "text": "¿Cómo cambió tu gusto musical con los años?"
+  },
+  {
+    "key": "tq-es-music-intermediate-03",
+    "language": "es",
+    "interest": "music",
+    "level": "intermediate",
+    "text": "¿Qué canción te recuerda un momento importante de tu vida?"
+  },
+  {
+    "key": "tq-es-music-intermediate-04",
+    "language": "es",
+    "interest": "music",
+    "level": "intermediate",
+    "text": "¿Prefieres escuchar discos completos o listas de reproducción? ¿Por qué?"
+  },
+  {
+    "key": "tq-es-music-intermediate-05",
+    "language": "es",
+    "interest": "music",
+    "level": "intermediate",
+    "text": "¿Qué tipo de música está de moda ahora en tu país?"
+  },
+  {
+    "key": "tq-es-music-advanced-01",
+    "language": "es",
+    "interest": "music",
+    "level": "advanced",
+    "text": "Si pudieras cenar con cualquier músico, vivo o muerto, ¿a quién elegirías y por qué?"
+  },
+  {
+    "key": "tq-es-music-advanced-02",
+    "language": "es",
+    "interest": "music",
+    "level": "advanced",
+    "text": "¿Crees que las plataformas de streaming han sido buenas o malas para los artistas?"
+  },
+  {
+    "key": "tq-es-music-advanced-03",
+    "language": "es",
+    "interest": "music",
+    "level": "advanced",
+    "text": "¿Deberían las escuelas darle a la música la misma importancia que a las matemáticas?"
+  },
+  {
+    "key": "tq-es-music-advanced-04",
+    "language": "es",
+    "interest": "music",
+    "level": "advanced",
+    "text": "¿Cómo cambiaría tu vida diaria si la música desapareciera de repente?"
+  },
+  {
+    "key": "tq-es-music-advanced-05",
+    "language": "es",
+    "interest": "music",
+    "level": "advanced",
+    "text": "¿Puede una canción escrita por inteligencia artificial considerarse arte de verdad?"
+  },
+  {
+    "key": "tq-en-movies-beginner-01",
+    "language": "en",
+    "interest": "movies",
+    "level": "beginner",
+    "text": "What is your favorite movie?"
+  },
+  {
+    "key": "tq-en-movies-beginner-02",
+    "language": "en",
+    "interest": "movies",
+    "level": "beginner",
+    "text": "Do you watch movies at home or at the cinema?"
+  },
+  {
+    "key": "tq-en-movies-beginner-03",
+    "language": "en",
+    "interest": "movies",
+    "level": "beginner",
+    "text": "What TV series are you watching now?"
+  },
+  {
+    "key": "tq-en-movies-beginner-04",
+    "language": "en",
+    "interest": "movies",
+    "level": "beginner",
+    "text": "Who is your favorite actor or actress?"
+  },
+  {
+    "key": "tq-en-movies-beginner-05",
+    "language": "en",
+    "interest": "movies",
+    "level": "beginner",
+    "text": "Do you like comedies or horror movies?"
+  },
+  {
+    "key": "tq-en-movies-intermediate-01",
+    "language": "en",
+    "interest": "movies",
+    "level": "intermediate",
+    "text": "What is the last movie you saw, and would you recommend it?"
+  },
+  {
+    "key": "tq-en-movies-intermediate-02",
+    "language": "en",
+    "interest": "movies",
+    "level": "intermediate",
+    "text": "Which movie have you watched more than three times?"
+  },
+  {
+    "key": "tq-en-movies-intermediate-03",
+    "language": "en",
+    "interest": "movies",
+    "level": "intermediate",
+    "text": "Have you ever cried during a film? Which one?"
+  },
+  {
+    "key": "tq-en-movies-intermediate-04",
+    "language": "en",
+    "interest": "movies",
+    "level": "intermediate",
+    "text": "Do you prefer watching movies with subtitles or dubbed? Why?"
+  },
+  {
+    "key": "tq-en-movies-intermediate-05",
+    "language": "en",
+    "interest": "movies",
+    "level": "intermediate",
+    "text": "What series did you binge-watch most recently?"
+  },
+  {
+    "key": "tq-en-movies-advanced-01",
+    "language": "en",
+    "interest": "movies",
+    "level": "advanced",
+    "text": "If your life were a movie, what genre would it be and who would play you?"
+  },
+  {
+    "key": "tq-en-movies-advanced-02",
+    "language": "en",
+    "interest": "movies",
+    "level": "advanced",
+    "text": "Do remakes add something new, or are they just a lack of creativity?"
+  },
+  {
+    "key": "tq-en-movies-advanced-03",
+    "language": "en",
+    "interest": "movies",
+    "level": "advanced",
+    "text": "Should movies be rated for violence more strictly than they are now?"
+  },
+  {
+    "key": "tq-en-movies-advanced-04",
+    "language": "en",
+    "interest": "movies",
+    "level": "advanced",
+    "text": "Will cinemas still exist in twenty years, or will everyone watch at home?"
+  },
+  {
+    "key": "tq-en-movies-advanced-05",
+    "language": "en",
+    "interest": "movies",
+    "level": "advanced",
+    "text": "How much responsibility do films have in shaping how we see other cultures?"
+  },
+  {
+    "key": "tq-es-movies-beginner-01",
+    "language": "es",
+    "interest": "movies",
+    "level": "beginner",
+    "text": "¿Cuál es tu película favorita?"
+  },
+  {
+    "key": "tq-es-movies-beginner-02",
+    "language": "es",
+    "interest": "movies",
+    "level": "beginner",
+    "text": "¿Ves películas en casa o en el cine?"
+  },
+  {
+    "key": "tq-es-movies-beginner-03",
+    "language": "es",
+    "interest": "movies",
+    "level": "beginner",
+    "text": "¿Qué serie estás viendo ahora?"
+  },
+  {
+    "key": "tq-es-movies-beginner-04",
+    "language": "es",
+    "interest": "movies",
+    "level": "beginner",
+    "text": "¿Quién es tu actor o actriz favorito?"
+  },
+  {
+    "key": "tq-es-movies-beginner-05",
+    "language": "es",
+    "interest": "movies",
+    "level": "beginner",
+    "text": "¿Te gustan las comedias o las películas de terror?"
+  },
+  {
+    "key": "tq-es-movies-intermediate-01",
+    "language": "es",
+    "interest": "movies",
+    "level": "intermediate",
+    "text": "¿Cuál fue la última película que viste y la recomendarías?"
+  },
+  {
+    "key": "tq-es-movies-intermediate-02",
+    "language": "es",
+    "interest": "movies",
+    "level": "intermediate",
+    "text": "¿Qué película viste más de tres veces?"
+  },
+  {
+    "key": "tq-es-movies-intermediate-03",
+    "language": "es",
+    "interest": "movies",
+    "level": "intermediate",
+    "text": "¿Alguna vez lloraste viendo una película? ¿Cuál?"
+  },
+  {
+    "key": "tq-es-movies-intermediate-04",
+    "language": "es",
+    "interest": "movies",
+    "level": "intermediate",
+    "text": "¿Prefieres ver películas con subtítulos o dobladas? ¿Por qué?"
+  },
+  {
+    "key": "tq-es-movies-intermediate-05",
+    "language": "es",
+    "interest": "movies",
+    "level": "intermediate",
+    "text": "¿Qué serie viste de un tirón hace poco?"
+  },
+  {
+    "key": "tq-es-movies-advanced-01",
+    "language": "es",
+    "interest": "movies",
+    "level": "advanced",
+    "text": "Si tu vida fuera una película, ¿de qué género sería y quién te interpretaría?"
+  },
+  {
+    "key": "tq-es-movies-advanced-02",
+    "language": "es",
+    "interest": "movies",
+    "level": "advanced",
+    "text": "¿Las nuevas versiones de películas aportan algo o muestran falta de creatividad?"
+  },
+  {
+    "key": "tq-es-movies-advanced-03",
+    "language": "es",
+    "interest": "movies",
+    "level": "advanced",
+    "text": "¿Deberían clasificarse las películas por su violencia de forma más estricta?"
+  },
+  {
+    "key": "tq-es-movies-advanced-04",
+    "language": "es",
+    "interest": "movies",
+    "level": "advanced",
+    "text": "¿Seguirán existiendo los cines dentro de veinte años o todos veremos películas en casa?"
+  },
+  {
+    "key": "tq-es-movies-advanced-05",
+    "language": "es",
+    "interest": "movies",
+    "level": "advanced",
+    "text": "¿Qué responsabilidad tiene el cine en la imagen que tenemos de otras culturas?"
+  },
+  {
+    "key": "tq-en-travel-beginner-01",
+    "language": "en",
+    "interest": "travel",
+    "level": "beginner",
+    "text": "Do you like to travel?"
+  },
+  {
+    "key": "tq-en-travel-beginner-02",
+    "language": "en",
+    "interest": "travel",
+    "level": "beginner",
+    "text": "What city do you want to visit?"
+  },
+  {
+    "key": "tq-en-travel-beginner-03",
+    "language": "en",
+    "interest": "travel",
+    "level": "beginner",
+    "text": "Do you prefer the beach or the mountains?"
+  },
+  {
+    "key": "tq-en-travel-beginner-04",
+    "language": "en",
+    "interest": "travel",
+    "level": "beginner",
+    "text": "How do you usually travel: by car, bus, train or plane?"
+  },
+  {
+    "key": "tq-en-travel-beginner-05",
+    "language": "en",
+    "interest": "travel",
+    "level": "beginner",
+    "text": "What do you always pack in your suitcase?"
+  },
+  {
+    "key": "tq-en-travel-intermediate-01",
+    "language": "en",
+    "interest": "travel",
+    "level": "intermediate",
+    "text": "What is the best trip you have ever taken?"
+  },
+  {
+    "key": "tq-en-travel-intermediate-02",
+    "language": "en",
+    "interest": "travel",
+    "level": "intermediate",
+    "text": "Have you ever had a problem while traveling? What happened?"
+  },
+  {
+    "key": "tq-en-travel-intermediate-03",
+    "language": "en",
+    "interest": "travel",
+    "level": "intermediate",
+    "text": "What place surprised you the most when you visited it?"
+  },
+  {
+    "key": "tq-en-travel-intermediate-04",
+    "language": "en",
+    "interest": "travel",
+    "level": "intermediate",
+    "text": "Do you prefer to plan every detail of a trip or to improvise?"
+  },
+  {
+    "key": "tq-en-travel-intermediate-05",
+    "language": "en",
+    "interest": "travel",
+    "level": "intermediate",
+    "text": "What is a dish you tried abroad and still remember?"
+  },
+  {
+    "key": "tq-en-travel-advanced-01",
+    "language": "en",
+    "interest": "travel",
+    "level": "advanced",
+    "text": "If you could live in another country for a year, where would you go and why?"
+  },
+  {
+    "key": "tq-en-travel-advanced-02",
+    "language": "en",
+    "interest": "travel",
+    "level": "advanced",
+    "text": "Does tourism help local communities more than it harms them?"
+  },
+  {
+    "key": "tq-en-travel-advanced-03",
+    "language": "en",
+    "interest": "travel",
+    "level": "advanced",
+    "text": "Should governments limit the number of tourists in popular cities?"
+  },
+  {
+    "key": "tq-en-travel-advanced-04",
+    "language": "en",
+    "interest": "travel",
+    "level": "advanced",
+    "text": "Would you travel to space if you had the chance? What would worry you?"
+  },
+  {
+    "key": "tq-en-travel-advanced-05",
+    "language": "en",
+    "interest": "travel",
+    "level": "advanced",
+    "text": "Is it possible to really know a culture without speaking its language?"
+  },
+  {
+    "key": "tq-es-travel-beginner-01",
+    "language": "es",
+    "interest": "travel",
+    "level": "beginner",
+    "text": "¿Te gusta viajar?"
+  },
+  {
+    "key": "tq-es-travel-beginner-02",
+    "language": "es",
+    "interest": "travel",
+    "level": "beginner",
+    "text": "¿Qué ciudad quieres visitar?"
+  },
+  {
+    "key": "tq-es-travel-beginner-03",
+    "language": "es",
+    "interest": "travel",
+    "level": "beginner",
+    "text": "¿Prefieres la playa o la montaña?"
+  },
+  {
+    "key": "tq-es-travel-beginner-04",
+    "language": "es",
+    "interest": "travel",
+    "level": "beginner",
+    "text": "¿Cómo viajas normalmente: en auto, autobús, tren o avión?"
+  },
+  {
+    "key": "tq-es-travel-beginner-05",
+    "language": "es",
+    "interest": "travel",
+    "level": "beginner",
+    "text": "¿Qué pones siempre en tu maleta?"
+  },
+  {
+    "key": "tq-es-travel-intermediate-01",
+    "language": "es",
+    "interest": "travel",
+    "level": "intermediate",
+    "text": "¿Cuál es el mejor viaje que hiciste?"
+  },
+  {
+    "key": "tq-es-travel-intermediate-02",
+    "language": "es",
+    "interest": "travel",
+    "level": "intermediate",
+    "text": "¿Alguna vez tuviste un problema durante un viaje? ¿Qué pasó?"
+  },
+  {
+    "key": "tq-es-travel-intermediate-03",
+    "language": "es",
+    "interest": "travel",
+    "level": "intermediate",
+    "text": "¿Qué lugar te sorprendió más cuando lo visitaste?"
+  },
+  {
+    "key": "tq-es-travel-intermediate-04",
+    "language": "es",
+    "interest": "travel",
+    "level": "intermediate",
+    "text": "¿Prefieres planear cada detalle de un viaje o improvisar?"
+  },
+  {
+    "key": "tq-es-travel-intermediate-05",
+    "language": "es",
+    "interest": "travel",
+    "level": "intermediate",
+    "text": "¿Qué comida probaste en otro país y todavía recuerdas?"
+  },
+  {
+    "key": "tq-es-travel-advanced-01",
+    "language": "es",
+    "interest": "travel",
+    "level": "advanced",
+    "text": "Si pudieras vivir un año en otro país, ¿adónde irías y por qué?"
+  },
+  {
+    "key": "tq-es-travel-advanced-02",
+    "language": "es",
+    "interest": "travel",
+    "level": "advanced",
+    "text": "¿El turismo ayuda a las comunidades locales más de lo que las perjudica?"
+  },
+  {
+    "key": "tq-es-travel-advanced-03",
+    "language": "es",
+    "interest": "travel",
+    "level": "advanced",
+    "text": "¿Deberían los gobiernos limitar la cantidad de turistas en las ciudades populares?"
+  },
+  {
+    "key": "tq-es-travel-advanced-04",
+    "language": "es",
+    "interest": "travel",
+    "level": "advanced",
+    "text": "¿Viajarías al espacio si tuvieras la oportunidad? ¿Qué te preocuparía?"
+  },
+  {
+    "key": "tq-es-travel-advanced-05",
+    "language": "es",
+    "interest": "travel",
+    "level": "advanced",
+    "text": "¿Es posible conocer de verdad una cultura sin hablar su idioma?"
+  },
+  {
+    "key": "tq-en-sports-beginner-01",
+    "language": "en",
+    "interest": "sports",
+    "level": "beginner",
+    "text": "What sport do you like?"
+  },
+  {
+    "key": "tq-en-sports-beginner-02",
+    "language": "en",
+    "interest": "sports",
+    "level": "beginner",
+    "text": "Do you play any sport on weekends?"
+  },
+  {
+    "key": "tq-en-sports-beginner-03",
+    "language": "en",
+    "interest": "sports",
+    "level": "beginner",
+    "text": "What is your favorite team?"
+  },
+  {
+    "key": "tq-en-sports-beginner-04",
+    "language": "en",
+    "interest": "sports",
+    "level": "beginner",
+    "text": "Do you go to the gym?"
+  },
+  {
+    "key": "tq-en-sports-beginner-05",
+    "language": "en",
+    "interest": "sports",
+    "level": "beginner",
+    "text": "Do you watch sports on TV?"
+  },
+  {
+    "key": "tq-en-sports-intermediate-01",
+    "language": "en",
+    "interest": "sports",
+    "level": "intermediate",
+    "text": "What is the most exciting game or match you have ever watched?"
+  },
+  {
+    "key": "tq-en-sports-intermediate-02",
+    "language": "en",
+    "interest": "sports",
+    "level": "intermediate",
+    "text": "Have you ever been part of a team? What did you learn from it?"
+  },
+  {
+    "key": "tq-en-sports-intermediate-03",
+    "language": "en",
+    "interest": "sports",
+    "level": "intermediate",
+    "text": "Which sport would you like to try that you have never played?"
+  },
+  {
+    "key": "tq-en-sports-intermediate-04",
+    "language": "en",
+    "interest": "sports",
+    "level": "intermediate",
+    "text": "How do you stay active during a busy week?"
+  },
+  {
+    "key": "tq-en-sports-intermediate-05",
+    "language": "en",
+    "interest": "sports",
+    "level": "intermediate",
+    "text": "Do you think professional athletes earn too much money?"
+  },
+  {
+    "key": "tq-en-sports-advanced-01",
+    "language": "en",
+    "interest": "sports",
+    "level": "advanced",
+    "text": "If you could be a professional athlete in any sport, which would you choose and why?"
+  },
+  {
+    "key": "tq-en-sports-advanced-02",
+    "language": "en",
+    "interest": "sports",
+    "level": "advanced",
+    "text": "Should countries spend public money to host big events like the Olympics?"
+  },
+  {
+    "key": "tq-en-sports-advanced-03",
+    "language": "en",
+    "interest": "sports",
+    "level": "advanced",
+    "text": "Is technology like video review making sports fairer or less exciting?"
+  },
+  {
+    "key": "tq-en-sports-advanced-04",
+    "language": "en",
+    "interest": "sports",
+    "level": "advanced",
+    "text": "Would you accept a world where e-sports are considered real sports?"
+  },
+  {
+    "key": "tq-en-sports-advanced-05",
+    "language": "en",
+    "interest": "sports",
+    "level": "advanced",
+    "text": "How should sports organizations deal with athletes who break the rules?"
+  },
+  {
+    "key": "tq-es-sports-beginner-01",
+    "language": "es",
+    "interest": "sports",
+    "level": "beginner",
+    "text": "¿Qué deporte te gusta?"
+  },
+  {
+    "key": "tq-es-sports-beginner-02",
+    "language": "es",
+    "interest": "sports",
+    "level": "beginner",
+    "text": "¿Practicas algún deporte los fines de semana?"
+  },
+  {
+    "key": "tq-es-sports-beginner-03",
+    "language": "es",
+    "interest": "sports",
+    "level": "beginner",
+    "text": "¿Cuál es tu equipo favorito?"
+  },
+  {
+    "key": "tq-es-sports-beginner-04",
+    "language": "es",
+    "interest": "sports",
+    "level": "beginner",
+    "text": "¿Vas al gimnasio?"
+  },
+  {
+    "key": "tq-es-sports-beginner-05",
+    "language": "es",
+    "interest": "sports",
+    "level": "beginner",
+    "text": "¿Miras deportes en la televisión?"
+  },
+  {
+    "key": "tq-es-sports-intermediate-01",
+    "language": "es",
+    "interest": "sports",
+    "level": "intermediate",
+    "text": "¿Cuál es el partido más emocionante que viste?"
+  },
+  {
+    "key": "tq-es-sports-intermediate-02",
+    "language": "es",
+    "interest": "sports",
+    "level": "intermediate",
+    "text": "¿Alguna vez formaste parte de un equipo? ¿Qué aprendiste?"
+  },
+  {
+    "key": "tq-es-sports-intermediate-03",
+    "language": "es",
+    "interest": "sports",
+    "level": "intermediate",
+    "text": "¿Qué deporte te gustaría probar que nunca practicaste?"
+  },
+  {
+    "key": "tq-es-sports-intermediate-04",
+    "language": "es",
+    "interest": "sports",
+    "level": "intermediate",
+    "text": "¿Cómo te mantienes activo durante una semana con mucho trabajo?"
+  },
+  {
+    "key": "tq-es-sports-intermediate-05",
+    "language": "es",
+    "interest": "sports",
+    "level": "intermediate",
+    "text": "¿Crees que los deportistas profesionales ganan demasiado dinero?"
+  },
+  {
+    "key": "tq-es-sports-advanced-01",
+    "language": "es",
+    "interest": "sports",
+    "level": "advanced",
+    "text": "Si pudieras ser deportista profesional, ¿qué deporte elegirías y por qué?"
+  },
+  {
+    "key": "tq-es-sports-advanced-02",
+    "language": "es",
+    "interest": "sports",
+    "level": "advanced",
+    "text": "¿Deberían los países gastar dinero público en organizar eventos como los Juegos Olímpicos?"
+  },
+  {
+    "key": "tq-es-sports-advanced-03",
+    "language": "es",
+    "interest": "sports",
+    "level": "advanced",
+    "text": "¿La tecnología como el videoarbitraje hace el deporte más justo o menos emocionante?"
+  },
+  {
+    "key": "tq-es-sports-advanced-04",
+    "language": "es",
+    "interest": "sports",
+    "level": "advanced",
+    "text": "¿Aceptarías que los deportes electrónicos se consideren deportes de verdad?"
+  },
+  {
+    "key": "tq-es-sports-advanced-05",
+    "language": "es",
+    "interest": "sports",
+    "level": "advanced",
+    "text": "¿Cómo deberían actuar las organizaciones deportivas con los atletas que rompen las reglas?"
+  },
+  {
+    "key": "tq-en-food-beginner-01",
+    "language": "en",
+    "interest": "food",
+    "level": "beginner",
+    "text": "What do you eat for breakfast?"
+  },
+  {
+    "key": "tq-en-food-beginner-02",
+    "language": "en",
+    "interest": "food",
+    "level": "beginner",
+    "text": "What is your favorite food?"
+  },
+  {
+    "key": "tq-en-food-beginner-03",
+    "language": "en",
+    "interest": "food",
+    "level": "beginner",
+    "text": "Do you cook at home?"
+  },
+  {
+    "key": "tq-en-food-beginner-04",
+    "language": "en",
+    "interest": "food",
+    "level": "beginner",
+    "text": "Do you like spicy food?"
+  },
+  {
+    "key": "tq-en-food-beginner-05",
+    "language": "en",
+    "interest": "food",
+    "level": "beginner",
+    "text": "What fruit do you eat most often?"
+  },
+  {
+    "key": "tq-en-food-intermediate-01",
+    "language": "en",
+    "interest": "food",
+    "level": "intermediate",
+    "text": "What is a typical dish from your country that you would recommend?"
+  },
+  {
+    "key": "tq-en-food-intermediate-02",
+    "language": "en",
+    "interest": "food",
+    "level": "intermediate",
+    "text": "What is the best meal you have ever had in a restaurant?"
+  },
+  {
+    "key": "tq-en-food-intermediate-03",
+    "language": "en",
+    "interest": "food",
+    "level": "intermediate",
+    "text": "Have you ever tried to cook something difficult? How did it go?"
+  },
+  {
+    "key": "tq-en-food-intermediate-04",
+    "language": "en",
+    "interest": "food",
+    "level": "intermediate",
+    "text": "Which food did you hate as a child but like now?"
+  },
+  {
+    "key": "tq-en-food-intermediate-05",
+    "language": "en",
+    "interest": "food",
+    "level": "intermediate",
+    "text": "Do you prefer eating out or cooking for friends? Why?"
+  },
+  {
+    "key": "tq-en-food-advanced-01",
+    "language": "en",
+    "interest": "food",
+    "level": "advanced",
+    "text": "If you could only eat food from one country for the rest of your life, which would you choose?"
+  },
+  {
+    "key": "tq-en-food-advanced-02",
+    "language": "en",
+    "interest": "food",
+    "level": "advanced",
+    "text": "Should fast food be taxed more to encourage healthier eating?"
+  },
+  {
+    "key": "tq-en-food-advanced-03",
+    "language": "en",
+    "interest": "food",
+    "level": "advanced",
+    "text": "Do you think lab-grown meat will replace traditional meat one day?"
+  },
+  {
+    "key": "tq-en-food-advanced-04",
+    "language": "en",
+    "interest": "food",
+    "level": "advanced",
+    "text": "How would you convince someone to try a dish they think is strange?"
+  },
+  {
+    "key": "tq-en-food-advanced-05",
+    "language": "en",
+    "interest": "food",
+    "level": "advanced",
+    "text": "Is cooking at home becoming a lost skill? What could change that?"
+  },
+  {
+    "key": "tq-es-food-beginner-01",
+    "language": "es",
+    "interest": "food",
+    "level": "beginner",
+    "text": "¿Qué comes en el desayuno?"
+  },
+  {
+    "key": "tq-es-food-beginner-02",
+    "language": "es",
+    "interest": "food",
+    "level": "beginner",
+    "text": "¿Cuál es tu comida favorita?"
+  },
+  {
+    "key": "tq-es-food-beginner-03",
+    "language": "es",
+    "interest": "food",
+    "level": "beginner",
+    "text": "¿Cocinas en casa?"
+  },
+  {
+    "key": "tq-es-food-beginner-04",
+    "language": "es",
+    "interest": "food",
+    "level": "beginner",
+    "text": "¿Te gusta la comida picante?"
+  },
+  {
+    "key": "tq-es-food-beginner-05",
+    "language": "es",
+    "interest": "food",
+    "level": "beginner",
+    "text": "¿Qué fruta comes más seguido?"
+  },
+  {
+    "key": "tq-es-food-intermediate-01",
+    "language": "es",
+    "interest": "food",
+    "level": "intermediate",
+    "text": "¿Qué plato típico de tu país recomendarías?"
+  },
+  {
+    "key": "tq-es-food-intermediate-02",
+    "language": "es",
+    "interest": "food",
+    "level": "intermediate",
+    "text": "¿Cuál es la mejor comida que probaste en un restaurante?"
+  },
+  {
+    "key": "tq-es-food-intermediate-03",
+    "language": "es",
+    "interest": "food",
+    "level": "intermediate",
+    "text": "¿Alguna vez intentaste cocinar algo difícil? ¿Cómo te salió?"
+  },
+  {
+    "key": "tq-es-food-intermediate-04",
+    "language": "es",
+    "interest": "food",
+    "level": "intermediate",
+    "text": "¿Qué comida odiabas de niño y ahora te gusta?"
+  },
+  {
+    "key": "tq-es-food-intermediate-05",
+    "language": "es",
+    "interest": "food",
+    "level": "intermediate",
+    "text": "¿Prefieres comer afuera o cocinar para tus amigos? ¿Por qué?"
+  },
+  {
+    "key": "tq-es-food-advanced-01",
+    "language": "es",
+    "interest": "food",
+    "level": "advanced",
+    "text": "Si solo pudieras comer comida de un país toda tu vida, ¿cuál elegirías?"
+  },
+  {
+    "key": "tq-es-food-advanced-02",
+    "language": "es",
+    "interest": "food",
+    "level": "advanced",
+    "text": "¿Debería la comida rápida pagar más impuestos para fomentar una alimentación sana?"
+  },
+  {
+    "key": "tq-es-food-advanced-03",
+    "language": "es",
+    "interest": "food",
+    "level": "advanced",
+    "text": "¿Crees que la carne cultivada en laboratorio reemplazará algún día a la tradicional?"
+  },
+  {
+    "key": "tq-es-food-advanced-04",
+    "language": "es",
+    "interest": "food",
+    "level": "advanced",
+    "text": "¿Cómo convencerías a alguien de probar un plato que le parece raro?"
+  },
+  {
+    "key": "tq-es-food-advanced-05",
+    "language": "es",
+    "interest": "food",
+    "level": "advanced",
+    "text": "¿Cocinar en casa se está convirtiendo en una habilidad perdida? ¿Qué podría cambiarlo?"
+  },
+  {
+    "key": "tq-en-books-beginner-01",
+    "language": "en",
+    "interest": "books",
+    "level": "beginner",
+    "text": "Do you like to read?"
+  },
+  {
+    "key": "tq-en-books-beginner-02",
+    "language": "en",
+    "interest": "books",
+    "level": "beginner",
+    "text": "What book are you reading now?"
+  },
+  {
+    "key": "tq-en-books-beginner-03",
+    "language": "en",
+    "interest": "books",
+    "level": "beginner",
+    "text": "Do you read on paper or on a screen?"
+  },
+  {
+    "key": "tq-en-books-beginner-04",
+    "language": "en",
+    "interest": "books",
+    "level": "beginner",
+    "text": "Who is your favorite writer?"
+  },
+  {
+    "key": "tq-en-books-beginner-05",
+    "language": "en",
+    "interest": "books",
+    "level": "beginner",
+    "text": "When do you usually read?"
+  },
+  {
+    "key": "tq-en-books-intermediate-01",
+    "language": "en",
+    "interest": "books",
+    "level": "intermediate",
+    "text": "What book has influenced you the most, and why?"
+  },
+  {
+    "key": "tq-en-books-intermediate-02",
+    "language": "en",
+    "interest": "books",
+    "level": "intermediate",
+    "text": "Have you ever read a book that was better than its movie?"
+  },
+  {
+    "key": "tq-en-books-intermediate-03",
+    "language": "en",
+    "interest": "books",
+    "level": "intermediate",
+    "text": "Which book did you have to read at school that you actually enjoyed?"
+  },
+  {
+    "key": "tq-en-books-intermediate-04",
+    "language": "en",
+    "interest": "books",
+    "level": "intermediate",
+    "text": "Do you prefer novels or nonfiction? Why?"
+  },
+  {
+    "key": "tq-en-books-intermediate-05",
+    "language": "en",
+    "interest": "books",
+    "level": "intermediate",
+    "text": "What book would you give to a friend as a gift?"
+  },
+  {
+    "key": "tq-en-books-advanced-01",
+    "language": "en",
+    "interest": "books",
+    "level": "advanced",
+    "text": "If you could live inside any book for a week, which one would you choose?"
+  },
+  {
+    "key": "tq-en-books-advanced-02",
+    "language": "en",
+    "interest": "books",
+    "level": "advanced",
+    "text": "Should schools let students choose the books they read in class?"
+  },
+  {
+    "key": "tq-en-books-advanced-03",
+    "language": "en",
+    "interest": "books",
+    "level": "advanced",
+    "text": "Will paper books disappear in the next few decades?"
+  },
+  {
+    "key": "tq-en-books-advanced-04",
+    "language": "en",
+    "interest": "books",
+    "level": "advanced",
+    "text": "Is it ever right to ban a book? Who should decide?"
+  },
+  {
+    "key": "tq-en-books-advanced-05",
+    "language": "en",
+    "interest": "books",
+    "level": "advanced",
+    "text": "How would the world be different if nobody read fiction anymore?"
+  },
+  {
+    "key": "tq-es-books-beginner-01",
+    "language": "es",
+    "interest": "books",
+    "level": "beginner",
+    "text": "¿Te gusta leer?"
+  },
+  {
+    "key": "tq-es-books-beginner-02",
+    "language": "es",
+    "interest": "books",
+    "level": "beginner",
+    "text": "¿Qué libro estás leyendo ahora?"
+  },
+  {
+    "key": "tq-es-books-beginner-03",
+    "language": "es",
+    "interest": "books",
+    "level": "beginner",
+    "text": "¿Lees en papel o en una pantalla?"
+  },
+  {
+    "key": "tq-es-books-beginner-04",
+    "language": "es",
+    "interest": "books",
+    "level": "beginner",
+    "text": "¿Quién es tu escritor favorito?"
+  },
+  {
+    "key": "tq-es-books-beginner-05",
+    "language": "es",
+    "interest": "books",
+    "level": "beginner",
+    "text": "¿Cuándo lees normalmente?"
+  },
+  {
+    "key": "tq-es-books-intermediate-01",
+    "language": "es",
+    "interest": "books",
+    "level": "intermediate",
+    "text": "¿Qué libro te influyó más y por qué?"
+  },
+  {
+    "key": "tq-es-books-intermediate-02",
+    "language": "es",
+    "interest": "books",
+    "level": "intermediate",
+    "text": "¿Alguna vez leíste un libro que fuera mejor que su película?"
+  },
+  {
+    "key": "tq-es-books-intermediate-03",
+    "language": "es",
+    "interest": "books",
+    "level": "intermediate",
+    "text": "¿Qué libro tuviste que leer en la escuela y de verdad te gustó?"
+  },
+  {
+    "key": "tq-es-books-intermediate-04",
+    "language": "es",
+    "interest": "books",
+    "level": "intermediate",
+    "text": "¿Prefieres las novelas o los libros de no ficción? ¿Por qué?"
+  },
+  {
+    "key": "tq-es-books-intermediate-05",
+    "language": "es",
+    "interest": "books",
+    "level": "intermediate",
+    "text": "¿Qué libro le regalarías a un amigo?"
+  },
+  {
+    "key": "tq-es-books-advanced-01",
+    "language": "es",
+    "interest": "books",
+    "level": "advanced",
+    "text": "Si pudieras vivir dentro de un libro durante una semana, ¿cuál elegirías?"
+  },
+  {
+    "key": "tq-es-books-advanced-02",
+    "language": "es",
+    "interest": "books",
+    "level": "advanced",
+    "text": "¿Deberían las escuelas dejar que los alumnos elijan los libros que leen en clase?"
+  },
+  {
+    "key": "tq-es-books-advanced-03",
+    "language": "es",
+    "interest": "books",
+    "level": "advanced",
+    "text": "¿Desaparecerán los libros en papel en las próximas décadas?"
+  },
+  {
+    "key": "tq-es-books-advanced-04",
+    "language": "es",
+    "interest": "books",
+    "level": "advanced",
+    "text": "¿Está bien prohibir un libro alguna vez? ¿Quién debería decidirlo?"
+  },
+  {
+    "key": "tq-es-books-advanced-05",
+    "language": "es",
+    "interest": "books",
+    "level": "advanced",
+    "text": "¿Cómo sería el mundo si nadie leyera ficción nunca más?"
+  },
+  {
+    "key": "tq-en-technology-beginner-01",
+    "language": "en",
+    "interest": "technology",
+    "level": "beginner",
+    "text": "What apps do you use every day?"
+  },
+  {
+    "key": "tq-en-technology-beginner-02",
+    "language": "en",
+    "interest": "technology",
+    "level": "beginner",
+    "text": "Do you have a laptop or a desktop computer?"
+  },
+  {
+    "key": "tq-en-technology-beginner-03",
+    "language": "en",
+    "interest": "technology",
+    "level": "beginner",
+    "text": "How many hours a day do you use your phone?"
+  },
+  {
+    "key": "tq-en-technology-beginner-04",
+    "language": "en",
+    "interest": "technology",
+    "level": "beginner",
+    "text": "What is your favorite website?"
+  },
+  {
+    "key": "tq-en-technology-beginner-05",
+    "language": "en",
+    "interest": "technology",
+    "level": "beginner",
+    "text": "Do you like new gadgets?"
+  },
+  {
+    "key": "tq-en-technology-intermediate-01",
+    "language": "en",
+    "interest": "technology",
+    "level": "intermediate",
+    "text": "What piece of technology has changed your life the most?"
+  },
+  {
+    "key": "tq-en-technology-intermediate-02",
+    "language": "en",
+    "interest": "technology",
+    "level": "intermediate",
+    "text": "Have you ever lost important files? What did you do?"
+  },
+  {
+    "key": "tq-en-technology-intermediate-03",
+    "language": "en",
+    "interest": "technology",
+    "level": "intermediate",
+    "text": "How did you learn to use a computer for the first time?"
+  },
+  {
+    "key": "tq-en-technology-intermediate-04",
+    "language": "en",
+    "interest": "technology",
+    "level": "intermediate",
+    "text": "Do you think social media brings people closer or further apart?"
+  },
+  {
+    "key": "tq-en-technology-intermediate-05",
+    "language": "en",
+    "interest": "technology",
+    "level": "intermediate",
+    "text": "What app would you like someone to invent?"
+  },
+  {
+    "key": "tq-en-technology-advanced-01",
+    "language": "en",
+    "interest": "technology",
+    "level": "advanced",
+    "text": "If you had to live without the internet for a month, how would you manage?"
+  },
+  {
+    "key": "tq-en-technology-advanced-02",
+    "language": "en",
+    "interest": "technology",
+    "level": "advanced",
+    "text": "Should children have smartphones before they turn twelve?"
+  },
+  {
+    "key": "tq-en-technology-advanced-03",
+    "language": "en",
+    "interest": "technology",
+    "level": "advanced",
+    "text": "Will artificial intelligence create more jobs than it destroys?"
+  },
+  {
+    "key": "tq-en-technology-advanced-04",
+    "language": "en",
+    "interest": "technology",
+    "level": "advanced",
+    "text": "How much personal data are you willing to share in exchange for free services?"
+  },
+  {
+    "key": "tq-en-technology-advanced-05",
+    "language": "en",
+    "interest": "technology",
+    "level": "advanced",
+    "text": "Who should be responsible when a self-driving car causes an accident?"
+  },
+  {
+    "key": "tq-es-technology-beginner-01",
+    "language": "es",
+    "interest": "technology",
+    "level": "beginner",
+    "text": "¿Qué aplicaciones usas todos los días?"
+  },
+  {
+    "key": "tq-es-technology-beginner-02",
+    "language": "es",
+    "interest": "technology",
+    "level": "beginner",
+    "text": "¿Tienes una computadora portátil o de escritorio?"
+  },
+  {
+    "key": "tq-es-technology-beginner-03",
+    "language": "es",
+    "interest": "technology",
+    "level": "beginner",
+    "text": "¿Cuántas horas por día usas el celular?"
+  },
+  {
+    "key": "tq-es-technology-beginner-04",
+    "language": "es",
+    "interest": "technology",
+    "level": "beginner",
+    "text": "¿Cuál es tu sitio web favorito?"
+  },
+  {
+    "key": "tq-es-technology-beginner-05",
+    "language": "es",
+    "interest": "technology",
+    "level": "beginner",
+    "text": "¿Te gustan los aparatos nuevos?"
+  },
+  {
+    "key": "tq-es-technology-intermediate-01",
+    "language": "es",
+    "interest": "technology",
+    "level": "intermediate",
+    "text": "¿Qué tecnología cambió más tu vida?"
+  },
+  {
+    "key": "tq-es-technology-intermediate-02",
+    "language": "es",
+    "interest": "technology",
+    "level": "intermediate",
+    "text": "¿Alguna vez perdiste archivos importantes? ¿Qué hiciste?"
+  },
+  {
+    "key": "tq-es-technology-intermediate-03",
+    "language": "es",
+    "interest": "technology",
+    "level": "intermediate",
+    "text": "¿Cómo aprendiste a usar una computadora por primera vez?"
+  },
+  {
+    "key": "tq-es-technology-intermediate-04",
+    "language": "es",
+    "interest": "technology",
+    "level": "intermediate",
+    "text": "¿Crees que las redes sociales acercan o alejan a las personas?"
+  },
+  {
+    "key": "tq-es-technology-intermediate-05",
+    "language": "es",
+    "interest": "technology",
+    "level": "intermediate",
+    "text": "¿Qué aplicación te gustaría que alguien inventara?"
+  },
+  {
+    "key": "tq-es-technology-advanced-01",
+    "language": "es",
+    "interest": "technology",
+    "level": "advanced",
+    "text": "Si tuvieras que vivir un mes sin internet, ¿cómo te las arreglarías?"
+  },
+  {
+    "key": "tq-es-technology-advanced-02",
+    "language": "es",
+    "interest": "technology",
+    "level": "advanced",
+    "text": "¿Deberían los chicos tener celular antes de cumplir doce años?"
+  },
+  {
+    "key": "tq-es-technology-advanced-03",
+    "language": "es",
+    "interest": "technology",
+    "level": "advanced",
+    "text": "¿La inteligencia artificial creará más empleos de los que destruya?"
+  },
+  {
+    "key": "tq-es-technology-advanced-04",
+    "language": "es",
+    "interest": "technology",
+    "level": "advanced",
+    "text": "¿Cuántos datos personales estás dispuesto a compartir a cambio de servicios gratuitos?"
+  },
+  {
+    "key": "tq-es-technology-advanced-05",
+    "language": "es",
+    "interest": "technology",
+    "level": "advanced",
+    "text": "¿Quién debería ser responsable cuando un auto sin conductor causa un accidente?"
+  },
+  {
+    "key": "tq-en-gaming-beginner-01",
+    "language": "en",
+    "interest": "gaming",
+    "level": "beginner",
+    "text": "Do you play video games?"
+  },
+  {
+    "key": "tq-en-gaming-beginner-02",
+    "language": "en",
+    "interest": "gaming",
+    "level": "beginner",
+    "text": "What is your favorite game?"
+  },
+  {
+    "key": "tq-en-gaming-beginner-03",
+    "language": "en",
+    "interest": "gaming",
+    "level": "beginner",
+    "text": "Do you play on a console, a computer or a phone?"
+  },
+  {
+    "key": "tq-en-gaming-beginner-04",
+    "language": "en",
+    "interest": "gaming",
+    "level": "beginner",
+    "text": "Do you play alone or with friends?"
+  },
+  {
+    "key": "tq-en-gaming-beginner-05",
+    "language": "en",
+    "interest": "gaming",
+    "level": "beginner",
+    "text": "How often do you play games?"
+  },
+  {
+    "key": "tq-en-gaming-intermediate-01",
+    "language": "en",
+    "interest": "gaming",
+    "level": "intermediate",
+    "text": "What was the first video game you remember playing?"
+  },
+  {
+    "key": "tq-en-gaming-intermediate-02",
+    "language": "en",
+    "interest": "gaming",
+    "level": "intermediate",
+    "text": "Which game has the best story you have ever experienced?"
+  },
+  {
+    "key": "tq-en-gaming-intermediate-03",
+    "language": "en",
+    "interest": "gaming",
+    "level": "intermediate",
+    "text": "Have you ever met a good friend through an online game?"
+  },
+  {
+    "key": "tq-en-gaming-intermediate-04",
+    "language": "en",
+    "interest": "gaming",
+    "level": "intermediate",
+    "text": "Do you prefer board games or video games? Why?"
+  },
+  {
+    "key": "tq-en-gaming-intermediate-05",
+    "language": "en",
+    "interest": "gaming",
+    "level": "intermediate",
+    "text": "What game would you recommend to someone who never plays?"
+  },
+  {
+    "key": "tq-en-gaming-advanced-01",
+    "language": "en",
+    "interest": "gaming",
+    "level": "advanced",
+    "text": "If you could design your own video game, what would it be about?"
+  },
+  {
+    "key": "tq-en-gaming-advanced-02",
+    "language": "en",
+    "interest": "gaming",
+    "level": "advanced",
+    "text": "Can video games be as meaningful as books or films?"
+  },
+  {
+    "key": "tq-en-gaming-advanced-03",
+    "language": "en",
+    "interest": "gaming",
+    "level": "advanced",
+    "text": "Should games with loot boxes be regulated like gambling?"
+  },
+  {
+    "key": "tq-en-gaming-advanced-04",
+    "language": "en",
+    "interest": "gaming",
+    "level": "advanced",
+    "text": "Do violent video games affect how people behave in real life?"
+  },
+  {
+    "key": "tq-en-gaming-advanced-05",
+    "language": "en",
+    "interest": "gaming",
+    "level": "advanced",
+    "text": "Will virtual reality replace traditional gaming in the future?"
+  },
+  {
+    "key": "tq-es-gaming-beginner-01",
+    "language": "es",
+    "interest": "gaming",
+    "level": "beginner",
+    "text": "¿Juegas videojuegos?"
+  },
+  {
+    "key": "tq-es-gaming-beginner-02",
+    "language": "es",
+    "interest": "gaming",
+    "level": "beginner",
+    "text": "¿Cuál es tu juego favorito?"
+  },
+  {
+    "key": "tq-es-gaming-beginner-03",
+    "language": "es",
+    "interest": "gaming",
+    "level": "beginner",
+    "text": "¿Juegas en consola, en computadora o en el celular?"
+  },
+  {
+    "key": "tq-es-gaming-beginner-04",
+    "language": "es",
+    "interest": "gaming",
+    "level": "beginner",
+    "text": "¿Juegas solo o con amigos?"
+  },
+  {
+    "key": "tq-es-gaming-beginner-05",
+    "language": "es",
+    "interest": "gaming",
+    "level": "beginner",
+    "text": "¿Con qué frecuencia juegas?"
+  },
+  {
+    "key": "tq-es-gaming-intermediate-01",
+    "language": "es",
+    "interest": "gaming",
+    "level": "intermediate",
+    "text": "¿Cuál es el primer videojuego que recuerdas haber jugado?"
+  },
+  {
+    "key": "tq-es-gaming-intermediate-02",
+    "language": "es",
+    "interest": "gaming",
+    "level": "intermediate",
+    "text": "¿Qué juego tiene la mejor historia que conociste?"
+  },
+  {
+    "key": "tq-es-gaming-intermediate-03",
+    "language": "es",
+    "interest": "gaming",
+    "level": "intermediate",
+    "text": "¿Alguna vez hiciste un buen amigo gracias a un juego en línea?"
+  },
+  {
+    "key": "tq-es-gaming-intermediate-04",
+    "language": "es",
+    "interest": "gaming",
+    "level": "intermediate",
+    "text": "¿Prefieres los juegos de mesa o los videojuegos? ¿Por qué?"
+  },
+  {
+    "key": "tq-es-gaming-intermediate-05",
+    "language": "es",
+    "interest": "gaming",
+    "level": "intermediate",
+    "text": "¿Qué juego le recomendarías a alguien que nunca juega?"
+  },
+  {
+    "key": "tq-es-gaming-advanced-01",
+    "language": "es",
+    "interest": "gaming",
+    "level": "advanced",
+    "text": "Si pudieras diseñar tu propio videojuego, ¿de qué se trataría?"
+  },
+  {
+    "key": "tq-es-gaming-advanced-02",
+    "language": "es",
+    "interest": "gaming",
+    "level": "advanced",
+    "text": "¿Pueden los videojuegos ser tan profundos como los libros o las películas?"
+  },
+  {
+    "key": "tq-es-gaming-advanced-03",
+    "language": "es",
+    "interest": "gaming",
+    "level": "advanced",
+    "text": "¿Deberían regularse como apuestas los juegos con cajas de recompensas?"
+  },
+  {
+    "key": "tq-es-gaming-advanced-04",
+    "language": "es",
+    "interest": "gaming",
+    "level": "advanced",
+    "text": "¿Los videojuegos violentos afectan cómo se comporta la gente en la vida real?"
+  },
+  {
+    "key": "tq-es-gaming-advanced-05",
+    "language": "es",
+    "interest": "gaming",
+    "level": "advanced",
+    "text": "¿Reemplazará la realidad virtual a los videojuegos tradicionales en el futuro?"
+  },
+  {
+    "key": "tq-en-art-beginner-01",
+    "language": "en",
+    "interest": "art",
+    "level": "beginner",
+    "text": "Do you like to draw or paint?"
+  },
+  {
+    "key": "tq-en-art-beginner-02",
+    "language": "en",
+    "interest": "art",
+    "level": "beginner",
+    "text": "What is your favorite color?"
+  },
+  {
+    "key": "tq-en-art-beginner-03",
+    "language": "en",
+    "interest": "art",
+    "level": "beginner",
+    "text": "Do you go to museums?"
+  },
+  {
+    "key": "tq-en-art-beginner-04",
+    "language": "en",
+    "interest": "art",
+    "level": "beginner",
+    "text": "Do you have any art on your walls at home?"
+  },
+  {
+    "key": "tq-en-art-beginner-05",
+    "language": "en",
+    "interest": "art",
+    "level": "beginner",
+    "text": "Do you take photos with your phone?"
+  },
+  {
+    "key": "tq-en-art-intermediate-01",
+    "language": "en",
+    "interest": "art",
+    "level": "intermediate",
+    "text": "What is the most impressive work of art you have seen in person?"
+  },
+  {
+    "key": "tq-en-art-intermediate-02",
+    "language": "en",
+    "interest": "art",
+    "level": "intermediate",
+    "text": "Have you ever made something creative that you are proud of?"
+  },
+  {
+    "key": "tq-en-art-intermediate-03",
+    "language": "en",
+    "interest": "art",
+    "level": "intermediate",
+    "text": "Which artist from your country should everyone know about?"
+  },
+  {
+    "key": "tq-en-art-intermediate-04",
+    "language": "en",
+    "interest": "art",
+    "level": "intermediate",
+    "text": "Do you prefer classical art or modern art? Why?"
+  },
+  {
+    "key": "tq-en-art-intermediate-05",
+    "language": "en",
+    "interest": "art",
+    "level": "intermediate",
+    "text": "How do you feel when you visit an art gallery?"
+  },
+  {
+    "key": "tq-en-art-advanced-01",
+    "language": "en",
+    "interest": "art",
+    "level": "advanced",
+    "text": "If you could own one famous painting, which would you choose and where would you hang it?"
+  },
+  {
+    "key": "tq-en-art-advanced-02",
+    "language": "en",
+    "interest": "art",
+    "level": "advanced",
+    "text": "Is street art vandalism or a valuable form of expression?"
+  },
+  {
+    "key": "tq-en-art-advanced-03",
+    "language": "en",
+    "interest": "art",
+    "level": "advanced",
+    "text": "Should museums return works of art to the countries they were taken from?"
+  },
+  {
+    "key": "tq-en-art-advanced-04",
+    "language": "en",
+    "interest": "art",
+    "level": "advanced",
+    "text": "Does art need to be beautiful to be good?"
+  },
+  {
+    "key": "tq-en-art-advanced-05",
+    "language": "en",
+    "interest": "art",
+    "level": "advanced",
+    "text": "How should governments support artists, if at all?"
+  },
+  {
+    "key": "tq-es-art-beginner-01",
+    "language": "es",
+    "interest": "art",
+    "level": "beginner",
+    "text": "¿Te gusta dibujar o pintar?"
+  },
+  {
+    "key": "tq-es-art-beginner-02",
+    "language": "es",
+    "interest": "art",
+    "level": "beginner",
+    "text": "¿Cuál es tu color favorito?"
+  },
+  {
+    "key": "tq-es-art-beginner-03",
+    "language": "es",
+    "interest": "art",
+    "level": "beginner",
+    "text": "¿Vas a museos?"
+  },
+  {
+    "key": "tq-es-art-beginner-04",
+    "language": "es",
+    "interest": "art",
+    "level": "beginner",
+    "text": "¿Tienes algún cuadro en las paredes de tu casa?"
+  },
+  {
+    "key": "tq-es-art-beginner-05",
+    "language": "es",
+    "interest": "art",
+    "level": "beginner",
+    "text": "¿Sacas fotos con el celular?"
+  },
+  {
+    "key": "tq-es-art-intermediate-01",
+    "language": "es",
+    "interest": "art",
+    "level": "intermediate",
+    "text": "¿Cuál es la obra de arte más impresionante que viste en persona?"
+  },
+  {
+    "key": "tq-es-art-intermediate-02",
+    "language": "es",
+    "interest": "art",
+    "level": "intermediate",
+    "text": "¿Alguna vez hiciste algo creativo de lo que te sientas orgulloso?"
+  },
+  {
+    "key": "tq-es-art-intermediate-03",
+    "language": "es",
+    "interest": "art",
+    "level": "intermediate",
+    "text": "¿Qué artista de tu país debería conocer todo el mundo?"
+  },
+  {
+    "key": "tq-es-art-intermediate-04",
+    "language": "es",
+    "interest": "art",
+    "level": "intermediate",
+    "text": "¿Prefieres el arte clásico o el arte moderno? ¿Por qué?"
+  },
+  {
+    "key": "tq-es-art-intermediate-05",
+    "language": "es",
+    "interest": "art",
+    "level": "intermediate",
+    "text": "¿Cómo te sientes cuando visitas una galería de arte?"
+  },
+  {
+    "key": "tq-es-art-advanced-01",
+    "language": "es",
+    "interest": "art",
+    "level": "advanced",
+    "text": "Si pudieras tener un cuadro famoso, ¿cuál elegirías y dónde lo colgarías?"
+  },
+  {
+    "key": "tq-es-art-advanced-02",
+    "language": "es",
+    "interest": "art",
+    "level": "advanced",
+    "text": "¿El arte callejero es vandalismo o una forma valiosa de expresión?"
+  },
+  {
+    "key": "tq-es-art-advanced-03",
+    "language": "es",
+    "interest": "art",
+    "level": "advanced",
+    "text": "¿Deberían los museos devolver las obras a los países de donde fueron sacadas?"
+  },
+  {
+    "key": "tq-es-art-advanced-04",
+    "language": "es",
+    "interest": "art",
+    "level": "advanced",
+    "text": "¿El arte tiene que ser bello para ser bueno?"
+  },
+  {
+    "key": "tq-es-art-advanced-05",
+    "language": "es",
+    "interest": "art",
+    "level": "advanced",
+    "text": "¿Cómo deberían los gobiernos apoyar a los artistas, si es que deberían hacerlo?"
+  },
+  {
+    "key": "tq-en-nature-beginner-01",
+    "language": "en",
+    "interest": "nature",
+    "level": "beginner",
+    "text": "Do you like animals?"
+  },
+  {
+    "key": "tq-en-nature-beginner-02",
+    "language": "en",
+    "interest": "nature",
+    "level": "beginner",
+    "text": "Do you have any plants at home?"
+  },
+  {
+    "key": "tq-en-nature-beginner-03",
+    "language": "en",
+    "interest": "nature",
+    "level": "beginner",
+    "text": "Is there a park near your house?"
+  },
+  {
+    "key": "tq-en-nature-beginner-04",
+    "language": "en",
+    "interest": "nature",
+    "level": "beginner",
+    "text": "What is your favorite season?"
+  },
+  {
+    "key": "tq-en-nature-beginner-05",
+    "language": "en",
+    "interest": "nature",
+    "level": "beginner",
+    "text": "Do you like walking outside?"
+  },
+  {
+    "key": "tq-en-nature-intermediate-01",
+    "language": "en",
+    "interest": "nature",
+    "level": "intermediate",
+    "text": "What is the most beautiful natural place you have visited?"
+  },
+  {
+    "key": "tq-en-nature-intermediate-02",
+    "language": "en",
+    "interest": "nature",
+    "level": "intermediate",
+    "text": "Have you ever gone camping? How was the experience?"
+  },
+  {
+    "key": "tq-en-nature-intermediate-03",
+    "language": "en",
+    "interest": "nature",
+    "level": "intermediate",
+    "text": "What animal would you like to see in the wild?"
+  },
+  {
+    "key": "tq-en-nature-intermediate-04",
+    "language": "en",
+    "interest": "nature",
+    "level": "intermediate",
+    "text": "How has the weather in your city changed in recent years?"
+  },
+  {
+    "key": "tq-en-nature-intermediate-05",
+    "language": "en",
+    "interest": "nature",
+    "level": "intermediate",
+    "text": "Do you prefer spending free time in nature or in the city?"
+  },
+  {
+    "key": "tq-en-nature-advanced-01",
+    "language": "en",
+    "interest": "nature",
+    "level": "advanced",
+    "text": "If you could protect one natural place in the world forever, which would it be?"
+  },
+  {
+    "key": "tq-en-nature-advanced-02",
+    "language": "en",
+    "interest": "nature",
+    "level": "advanced",
+    "text": "Should individuals or governments do more to fight climate change?"
+  },
+  {
+    "key": "tq-en-nature-advanced-03",
+    "language": "en",
+    "interest": "nature",
+    "level": "advanced",
+    "text": "Is it right to keep wild animals in zoos?"
+  },
+  {
+    "key": "tq-en-nature-advanced-04",
+    "language": "en",
+    "interest": "nature",
+    "level": "advanced",
+    "text": "Would you give up flying to reduce your carbon footprint?"
+  },
+  {
+    "key": "tq-en-nature-advanced-05",
+    "language": "en",
+    "interest": "nature",
+    "level": "advanced",
+    "text": "How would cities look if they were designed around nature?"
+  },
+  {
+    "key": "tq-es-nature-beginner-01",
+    "language": "es",
+    "interest": "nature",
+    "level": "beginner",
+    "text": "¿Te gustan los animales?"
+  },
+  {
+    "key": "tq-es-nature-beginner-02",
+    "language": "es",
+    "interest": "nature",
+    "level": "beginner",
+    "text": "¿Tienes plantas en tu casa?"
+  },
+  {
+    "key": "tq-es-nature-beginner-03",
+    "language": "es",
+    "interest": "nature",
+    "level": "beginner",
+    "text": "¿Hay un parque cerca de tu casa?"
+  },
+  {
+    "key": "tq-es-nature-beginner-04",
+    "language": "es",
+    "interest": "nature",
+    "level": "beginner",
+    "text": "¿Cuál es tu estación del año favorita?"
+  },
+  {
+    "key": "tq-es-nature-beginner-05",
+    "language": "es",
+    "interest": "nature",
+    "level": "beginner",
+    "text": "¿Te gusta caminar al aire libre?"
+  },
+  {
+    "key": "tq-es-nature-intermediate-01",
+    "language": "es",
+    "interest": "nature",
+    "level": "intermediate",
+    "text": "¿Cuál es el lugar natural más hermoso que visitaste?"
+  },
+  {
+    "key": "tq-es-nature-intermediate-02",
+    "language": "es",
+    "interest": "nature",
+    "level": "intermediate",
+    "text": "¿Alguna vez fuiste de campamento? ¿Cómo fue la experiencia?"
+  },
+  {
+    "key": "tq-es-nature-intermediate-03",
+    "language": "es",
+    "interest": "nature",
+    "level": "intermediate",
+    "text": "¿Qué animal te gustaría ver en libertad?"
+  },
+  {
+    "key": "tq-es-nature-intermediate-04",
+    "language": "es",
+    "interest": "nature",
+    "level": "intermediate",
+    "text": "¿Cómo cambió el clima de tu ciudad en los últimos años?"
+  },
+  {
+    "key": "tq-es-nature-intermediate-05",
+    "language": "es",
+    "interest": "nature",
+    "level": "intermediate",
+    "text": "¿Prefieres pasar el tiempo libre en la naturaleza o en la ciudad?"
+  },
+  {
+    "key": "tq-es-nature-advanced-01",
+    "language": "es",
+    "interest": "nature",
+    "level": "advanced",
+    "text": "Si pudieras proteger para siempre un lugar natural del mundo, ¿cuál sería?"
+  },
+  {
+    "key": "tq-es-nature-advanced-02",
+    "language": "es",
+    "interest": "nature",
+    "level": "advanced",
+    "text": "¿Las personas o los gobiernos deberían hacer más contra el cambio climático?"
+  },
+  {
+    "key": "tq-es-nature-advanced-03",
+    "language": "es",
+    "interest": "nature",
+    "level": "advanced",
+    "text": "¿Está bien tener animales salvajes en los zoológicos?"
+  },
+  {
+    "key": "tq-es-nature-advanced-04",
+    "language": "es",
+    "interest": "nature",
+    "level": "advanced",
+    "text": "¿Dejarías de viajar en avión para reducir tu huella de carbono?"
+  },
+  {
+    "key": "tq-es-nature-advanced-05",
+    "language": "es",
+    "interest": "nature",
+    "level": "advanced",
+    "text": "¿Cómo serían las ciudades si se diseñaran pensando en la naturaleza?"
+  },
+  {
+    "key": "tq-en-science-beginner-01",
+    "language": "en",
+    "interest": "science",
+    "level": "beginner",
+    "text": "Do you like science?"
+  },
+  {
+    "key": "tq-en-science-beginner-02",
+    "language": "en",
+    "interest": "science",
+    "level": "beginner",
+    "text": "What was your favorite subject at school?"
+  },
+  {
+    "key": "tq-en-science-beginner-03",
+    "language": "en",
+    "interest": "science",
+    "level": "beginner",
+    "text": "Do you watch documentaries?"
+  },
+  {
+    "key": "tq-en-science-beginner-04",
+    "language": "en",
+    "interest": "science",
+    "level": "beginner",
+    "text": "Do you like looking at the stars?"
+  },
+  {
+    "key": "tq-en-science-beginner-05",
+    "language": "en",
+    "interest": "science",
+    "level": "beginner",
+    "text": "What do you want to know about space?"
+  },
+  {
+    "key": "tq-en-science-intermediate-01",
+    "language": "en",
+    "interest": "science",
+    "level": "intermediate",
+    "text": "What scientific discovery do you think was the most important?"
+  },
+  {
+    "key": "tq-en-science-intermediate-02",
+    "language": "en",
+    "interest": "science",
+    "level": "intermediate",
+    "text": "Have you ever done an experiment that surprised you?"
+  },
+  {
+    "key": "tq-en-science-intermediate-03",
+    "language": "en",
+    "interest": "science",
+    "level": "intermediate",
+    "text": "Which scientist do you admire, and why?"
+  },
+  {
+    "key": "tq-en-science-intermediate-04",
+    "language": "en",
+    "interest": "science",
+    "level": "intermediate",
+    "text": "How do you check if a piece of news about science is true?"
+  },
+  {
+    "key": "tq-en-science-intermediate-05",
+    "language": "en",
+    "interest": "science",
+    "level": "intermediate",
+    "text": "What did you learn recently that changed how you see something?"
+  },
+  {
+    "key": "tq-en-science-advanced-01",
+    "language": "en",
+    "interest": "science",
+    "level": "advanced",
+    "text": "If you could solve one scientific mystery, which would you choose?"
+  },
+  {
+    "key": "tq-en-science-advanced-02",
+    "language": "en",
+    "interest": "science",
+    "level": "advanced",
+    "text": "Should there be limits on what scientists are allowed to research?"
+  },
+  {
+    "key": "tq-en-science-advanced-03",
+    "language": "en",
+    "interest": "science",
+    "level": "advanced",
+    "text": "Is it worth spending billions to send people to Mars?"
+  },
+  {
+    "key": "tq-en-science-advanced-04",
+    "language": "en",
+    "interest": "science",
+    "level": "advanced",
+    "text": "Would you want to know your genetic risk of getting a disease?"
+  },
+  {
+    "key": "tq-en-science-advanced-05",
+    "language": "en",
+    "interest": "science",
+    "level": "advanced",
+    "text": "How can we make people trust science more?"
+  },
+  {
+    "key": "tq-es-science-beginner-01",
+    "language": "es",
+    "interest": "science",
+    "level": "beginner",
+    "text": "¿Te gusta la ciencia?"
+  },
+  {
+    "key": "tq-es-science-beginner-02",
+    "language": "es",
+    "interest": "science",
+    "level": "beginner",
+    "text": "¿Cuál era tu materia favorita en la escuela?"
+  },
+  {
+    "key": "tq-es-science-beginner-03",
+    "language": "es",
+    "interest": "science",
+    "level": "beginner",
+    "text": "¿Miras documentales?"
+  },
+  {
+    "key": "tq-es-science-beginner-04",
+    "language": "es",
+    "interest": "science",
+    "level": "beginner",
+    "text": "¿Te gusta mirar las estrellas?"
+  },
+  {
+    "key": "tq-es-science-beginner-05",
+    "language": "es",
+    "interest": "science",
+    "level": "beginner",
+    "text": "¿Qué quieres saber sobre el espacio?"
+  },
+  {
+    "key": "tq-es-science-intermediate-01",
+    "language": "es",
+    "interest": "science",
+    "level": "intermediate",
+    "text": "¿Qué descubrimiento científico te parece el más importante?"
+  },
+  {
+    "key": "tq-es-science-intermediate-02",
+    "language": "es",
+    "interest": "science",
+    "level": "intermediate",
+    "text": "¿Alguna vez hiciste un experimento que te sorprendió?"
+  },
+  {
+    "key": "tq-es-science-intermediate-03",
+    "language": "es",
+    "interest": "science",
+    "level": "intermediate",
+    "text": "¿Qué científico admiras y por qué?"
+  },
+  {
+    "key": "tq-es-science-intermediate-04",
+    "language": "es",
+    "interest": "science",
+    "level": "intermediate",
+    "text": "¿Cómo compruebas si una noticia sobre ciencia es verdadera?"
+  },
+  {
+    "key": "tq-es-science-intermediate-05",
+    "language": "es",
+    "interest": "science",
+    "level": "intermediate",
+    "text": "¿Qué aprendiste hace poco que cambió tu forma de ver algo?"
+  },
+  {
+    "key": "tq-es-science-advanced-01",
+    "language": "es",
+    "interest": "science",
+    "level": "advanced",
+    "text": "Si pudieras resolver un misterio científico, ¿cuál elegirías?"
+  },
+  {
+    "key": "tq-es-science-advanced-02",
+    "language": "es",
+    "interest": "science",
+    "level": "advanced",
+    "text": "¿Debería haber límites a lo que los científicos pueden investigar?"
+  },
+  {
+    "key": "tq-es-science-advanced-03",
+    "language": "es",
+    "interest": "science",
+    "level": "advanced",
+    "text": "¿Vale la pena gastar miles de millones en enviar personas a Marte?"
+  },
+  {
+    "key": "tq-es-science-advanced-04",
+    "language": "es",
+    "interest": "science",
+    "level": "advanced",
+    "text": "¿Querrías saber tu riesgo genético de tener una enfermedad?"
+  },
+  {
+    "key": "tq-es-science-advanced-05",
+    "language": "es",
+    "interest": "science",
+    "level": "advanced",
+    "text": "¿Cómo podemos lograr que la gente confíe más en la ciencia?"
+  },
+  {
+    "key": "tq-en-fashion-beginner-01",
+    "language": "en",
+    "interest": "fashion",
+    "level": "beginner",
+    "text": "What clothes do you wear on weekends?"
+  },
+  {
+    "key": "tq-en-fashion-beginner-02",
+    "language": "en",
+    "interest": "fashion",
+    "level": "beginner",
+    "text": "Do you like shopping for clothes?"
+  },
+  {
+    "key": "tq-en-fashion-beginner-03",
+    "language": "en",
+    "interest": "fashion",
+    "level": "beginner",
+    "text": "What is your favorite piece of clothing?"
+  },
+  {
+    "key": "tq-en-fashion-beginner-04",
+    "language": "en",
+    "interest": "fashion",
+    "level": "beginner",
+    "text": "Do you prefer comfortable or elegant clothes?"
+  },
+  {
+    "key": "tq-en-fashion-beginner-05",
+    "language": "en",
+    "interest": "fashion",
+    "level": "beginner",
+    "text": "What color do you wear the most?"
+  },
+  {
+    "key": "tq-en-fashion-intermediate-01",
+    "language": "en",
+    "interest": "fashion",
+    "level": "intermediate",
+    "text": "What is a fashion trend you liked in the past but would not wear now?"
+  },
+  {
+    "key": "tq-en-fashion-intermediate-02",
+    "language": "en",
+    "interest": "fashion",
+    "level": "intermediate",
+    "text": "Have you ever bought clothes you never wore? Why?"
+  },
+  {
+    "key": "tq-en-fashion-intermediate-03",
+    "language": "en",
+    "interest": "fashion",
+    "level": "intermediate",
+    "text": "How do people in your city usually dress?"
+  },
+  {
+    "key": "tq-en-fashion-intermediate-04",
+    "language": "en",
+    "interest": "fashion",
+    "level": "intermediate",
+    "text": "Do you prefer buying new clothes or second-hand ones?"
+  },
+  {
+    "key": "tq-en-fashion-intermediate-05",
+    "language": "en",
+    "interest": "fashion",
+    "level": "intermediate",
+    "text": "What do your clothes say about your personality?"
+  },
+  {
+    "key": "tq-en-fashion-advanced-01",
+    "language": "en",
+    "interest": "fashion",
+    "level": "advanced",
+    "text": "If you could design one piece of clothing, what would it look like?"
+  },
+  {
+    "key": "tq-en-fashion-advanced-02",
+    "language": "en",
+    "interest": "fashion",
+    "level": "advanced",
+    "text": "Should fast fashion brands be held responsible for their environmental impact?"
+  },
+  {
+    "key": "tq-en-fashion-advanced-03",
+    "language": "en",
+    "interest": "fashion",
+    "level": "advanced",
+    "text": "Do school uniforms help students or limit their self-expression?"
+  },
+  {
+    "key": "tq-en-fashion-advanced-04",
+    "language": "en",
+    "interest": "fashion",
+    "level": "advanced",
+    "text": "Is it possible to follow trends and still be sustainable?"
+  },
+  {
+    "key": "tq-en-fashion-advanced-05",
+    "language": "en",
+    "interest": "fashion",
+    "level": "advanced",
+    "text": "How much should appearance matter in a job interview?"
+  },
+  {
+    "key": "tq-es-fashion-beginner-01",
+    "language": "es",
+    "interest": "fashion",
+    "level": "beginner",
+    "text": "¿Qué ropa usas los fines de semana?"
+  },
+  {
+    "key": "tq-es-fashion-beginner-02",
+    "language": "es",
+    "interest": "fashion",
+    "level": "beginner",
+    "text": "¿Te gusta comprar ropa?"
+  },
+  {
+    "key": "tq-es-fashion-beginner-03",
+    "language": "es",
+    "interest": "fashion",
+    "level": "beginner",
+    "text": "¿Cuál es tu prenda favorita?"
+  },
+  {
+    "key": "tq-es-fashion-beginner-04",
+    "language": "es",
+    "interest": "fashion",
+    "level": "beginner",
+    "text": "¿Prefieres la ropa cómoda o la elegante?"
+  },
+  {
+    "key": "tq-es-fashion-beginner-05",
+    "language": "es",
+    "interest": "fashion",
+    "level": "beginner",
+    "text": "¿Qué color usas más?"
+  },
+  {
+    "key": "tq-es-fashion-intermediate-01",
+    "language": "es",
+    "interest": "fashion",
+    "level": "intermediate",
+    "text": "¿Qué moda te gustaba antes y ahora no usarías?"
+  },
+  {
+    "key": "tq-es-fashion-intermediate-02",
+    "language": "es",
+    "interest": "fashion",
+    "level": "intermediate",
+    "text": "¿Alguna vez compraste ropa que nunca te pusiste? ¿Por qué?"
+  },
+  {
+    "key": "tq-es-fashion-intermediate-03",
+    "language": "es",
+    "interest": "fashion",
+    "level": "intermediate",
+    "text": "¿Cómo se viste normalmente la gente en tu ciudad?"
+  },
+  {
+    "key": "tq-es-fashion-intermediate-04",
+    "language": "es",
+    "interest": "fashion",
+    "level": "intermediate",
+    "text": "¿Prefieres comprar ropa nueva o de segunda mano?"
+  },
+  {
+    "key": "tq-es-fashion-intermediate-05",
+    "language": "es",
+    "interest": "fashion",
+    "level": "intermediate",
+    "text": "¿Qué dice tu ropa sobre tu personalidad?"
+  },
+  {
+    "key": "tq-es-fashion-advanced-01",
+    "language": "es",
+    "interest": "fashion",
+    "level": "advanced",
+    "text": "Si pudieras diseñar una prenda, ¿cómo sería?"
+  },
+  {
+    "key": "tq-es-fashion-advanced-02",
+    "language": "es",
+    "interest": "fashion",
+    "level": "advanced",
+    "text": "¿Deberían las marcas de moda rápida responder por su impacto ambiental?"
+  },
+  {
+    "key": "tq-es-fashion-advanced-03",
+    "language": "es",
+    "interest": "fashion",
+    "level": "advanced",
+    "text": "¿Los uniformes escolares ayudan a los alumnos o limitan su forma de expresarse?"
+  },
+  {
+    "key": "tq-es-fashion-advanced-04",
+    "language": "es",
+    "interest": "fashion",
+    "level": "advanced",
+    "text": "¿Es posible seguir la moda y al mismo tiempo ser sustentable?"
+  },
+  {
+    "key": "tq-es-fashion-advanced-05",
+    "language": "es",
+    "interest": "fashion",
+    "level": "advanced",
+    "text": "¿Cuánto debería importar la apariencia en una entrevista de trabajo?"
+  }
+]

@@ -16,6 +16,29 @@ const ACHIEVEMENT_KEYS = [
   "placement_done",
 ];
 
+// Los 12 intereses del catálogo (db/seeds/01_catalog.js).
+const INTERESTS = [
+  "music",
+  "movies",
+  "travel",
+  "sports",
+  "food",
+  "books",
+  "technology",
+  "gaming",
+  "art",
+  "nature",
+  "science",
+  "fashion",
+];
+const LANGUAGES = ["en", "es"];
+const LEVELS = ["beginner", "intermediate", "advanced"];
+const MIN_QUESTIONS_PER_COMBINATION = 5;
+const MIN_CARDS_PER_LANGUAGE = 80;
+const MIN_CARDS_PER_LEVEL = 25;
+
+const SEEDED_TABLES = ["placement_questions", "achievements", "topic_questions", "flashcards"];
+
 async function count(table) {
   const row = await db(table).count({ n: "*" }).first();
   return row.n;
@@ -44,11 +67,45 @@ describe("contenido sembrado", () => {
     }
   });
 
+  // Un assert por combinación: si falta contenido, el nombre del test dice cuál.
+  describe("banco de preguntas de conversación", () => {
+    for (const interest of INTERESTS) {
+      for (const language of LANGUAGES) {
+        for (const level of LEVELS) {
+          it(`${interest} × ${language} × ${level}: al menos ${MIN_QUESTIONS_PER_COMBINATION}`, async () => {
+            const row = await db("topic_questions as q")
+              .join("interests as i", "i.id", "q.interest_id")
+              .where({ "i.key": interest, "q.language": language, "q.level": level })
+              .count({ n: "*" })
+              .first();
+            expect(row.n).toBeGreaterThanOrEqual(MIN_QUESTIONS_PER_COMBINATION);
+          });
+        }
+      }
+    }
+  });
+
+  for (const language of LANGUAGES) {
+    it(`tarjetas en ${language}: mínimos por idioma y por nivel, sin campos vacíos`, async () => {
+      const rows = await db("flashcards").where({ language });
+      expect(rows.length).toBeGreaterThanOrEqual(MIN_CARDS_PER_LANGUAGE);
+      for (const level of LEVELS) {
+        const perLevel = rows.filter((row) => row.level === level).length;
+        expect(perLevel, `${language}/${level}`).toBeGreaterThanOrEqual(MIN_CARDS_PER_LEVEL);
+      }
+      for (const row of rows) {
+        expect(row.word.trim().length, row.key).toBeGreaterThan(0);
+        expect(row.translation.trim().length, row.key).toBeGreaterThan(0);
+        expect(row.example.trim().length, row.key).toBeGreaterThan(0);
+      }
+    });
+  }
+
   it("correr el seed dos veces no cambia los conteos", async () => {
-    const before = [await count("placement_questions"), await count("achievements")];
+    const before = await Promise.all(SEEDED_TABLES.map(count));
     await seed(db);
     await seed(db);
-    const after = [await count("placement_questions"), await count("achievements")];
+    const after = await Promise.all(SEEDED_TABLES.map(count));
     expect(after).toEqual(before);
   });
 });

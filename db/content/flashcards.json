@@ -1,0 +1,1346 @@
+[
+  {
+    "key": "fc-en-0001",
+    "language": "en",
+    "word": "house",
+    "translation": "casa",
+    "example": "My house has a small garden.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0002",
+    "language": "en",
+    "word": "water",
+    "translation": "agua",
+    "example": "Can I have a glass of water, please?",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0003",
+    "language": "en",
+    "word": "friend",
+    "translation": "amigo / amiga",
+    "example": "She is my best friend.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0004",
+    "language": "en",
+    "word": "book",
+    "translation": "libro",
+    "example": "I am reading a very good book.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0005",
+    "language": "en",
+    "word": "morning",
+    "translation": "mañana",
+    "example": "I drink coffee every morning.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0006",
+    "language": "en",
+    "word": "family",
+    "translation": "familia",
+    "example": "My family lives in another city.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0007",
+    "language": "en",
+    "word": "work",
+    "translation": "trabajo",
+    "example": "I go to work by bus.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0008",
+    "language": "en",
+    "word": "city",
+    "translation": "ciudad",
+    "example": "London is a very big city.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0009",
+    "language": "en",
+    "word": "dog",
+    "translation": "perro",
+    "example": "Our dog sleeps on the sofa.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0010",
+    "language": "en",
+    "word": "food",
+    "translation": "comida",
+    "example": "The food at this restaurant is great.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0011",
+    "language": "en",
+    "word": "school",
+    "translation": "escuela",
+    "example": "The children walk to school.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0012",
+    "language": "en",
+    "word": "money",
+    "translation": "dinero",
+    "example": "I don't have much money this month.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0013",
+    "language": "en",
+    "word": "car",
+    "translation": "auto",
+    "example": "He washes his car on Sundays.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0014",
+    "language": "en",
+    "word": "table",
+    "translation": "mesa",
+    "example": "Put the keys on the table.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0015",
+    "language": "en",
+    "word": "window",
+    "translation": "ventana",
+    "example": "Please open the window.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0016",
+    "language": "en",
+    "word": "happy",
+    "translation": "feliz",
+    "example": "I am happy to see you.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0017",
+    "language": "en",
+    "word": "tired",
+    "translation": "cansado / cansada",
+    "example": "She is tired after the trip.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0018",
+    "language": "en",
+    "word": "big",
+    "translation": "grande",
+    "example": "They live in a big apartment.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0019",
+    "language": "en",
+    "word": "small",
+    "translation": "pequeño / pequeña",
+    "example": "I have a small dog.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0020",
+    "language": "en",
+    "word": "cheap",
+    "translation": "barato / barata",
+    "example": "This shirt was very cheap.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0021",
+    "language": "en",
+    "word": "to eat",
+    "translation": "comer",
+    "example": "We eat dinner at eight.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0022",
+    "language": "en",
+    "word": "to drink",
+    "translation": "beber",
+    "example": "Do you want to drink something?",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0023",
+    "language": "en",
+    "word": "to sleep",
+    "translation": "dormir",
+    "example": "I sleep eight hours a night.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0024",
+    "language": "en",
+    "word": "to buy",
+    "translation": "comprar",
+    "example": "I need to buy bread.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0025",
+    "language": "en",
+    "word": "to speak",
+    "translation": "hablar",
+    "example": "Do you speak Spanish?",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0026",
+    "language": "en",
+    "word": "to open",
+    "translation": "abrir",
+    "example": "The shop opens at nine.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0027",
+    "language": "en",
+    "word": "today",
+    "translation": "hoy",
+    "example": "Today is a sunny day.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0028",
+    "language": "en",
+    "word": "tomorrow",
+    "translation": "mañana",
+    "example": "See you tomorrow!",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-en-0029",
+    "language": "en",
+    "word": "to borrow",
+    "translation": "pedir prestado",
+    "example": "Can I borrow your pen for a minute?",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0030",
+    "language": "en",
+    "word": "to lend",
+    "translation": "prestar",
+    "example": "My brother lent me his car.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0031",
+    "language": "en",
+    "word": "to remember",
+    "translation": "recordar",
+    "example": "I don't remember her name.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0032",
+    "language": "en",
+    "word": "to improve",
+    "translation": "mejorar",
+    "example": "I want to improve my English.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0033",
+    "language": "en",
+    "word": "to achieve",
+    "translation": "lograr",
+    "example": "She achieved all her goals this year.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0034",
+    "language": "en",
+    "word": "to avoid",
+    "translation": "evitar",
+    "example": "I try to avoid sugar.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0035",
+    "language": "en",
+    "word": "to complain",
+    "translation": "quejarse",
+    "example": "He always complains about the weather.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0036",
+    "language": "en",
+    "word": "to look forward to",
+    "translation": "esperar con ganas",
+    "example": "I'm looking forward to the holidays.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0037",
+    "language": "en",
+    "word": "to get used to",
+    "translation": "acostumbrarse a",
+    "example": "I got used to waking up early.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0038",
+    "language": "en",
+    "word": "to run out of",
+    "translation": "quedarse sin",
+    "example": "We ran out of milk.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0039",
+    "language": "en",
+    "word": "to find out",
+    "translation": "averiguar / enterarse",
+    "example": "I found out the truth yesterday.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0040",
+    "language": "en",
+    "word": "to give up",
+    "translation": "rendirse / dejar",
+    "example": "Don't give up, you're almost there.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0041",
+    "language": "en",
+    "word": "appointment",
+    "translation": "turno / cita",
+    "example": "I have a doctor's appointment at three.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0042",
+    "language": "en",
+    "word": "neighborhood",
+    "translation": "barrio",
+    "example": "Our neighborhood is very quiet.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0043",
+    "language": "en",
+    "word": "skill",
+    "translation": "habilidad",
+    "example": "Cooking is a useful skill.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0044",
+    "language": "en",
+    "word": "goal",
+    "translation": "meta / objetivo",
+    "example": "My goal is to run a marathon.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0045",
+    "language": "en",
+    "word": "advice",
+    "translation": "consejo",
+    "example": "Can you give me some advice?",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0046",
+    "language": "en",
+    "word": "knowledge",
+    "translation": "conocimiento",
+    "example": "He has a lot of knowledge about history.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0047",
+    "language": "en",
+    "word": "schedule",
+    "translation": "horario",
+    "example": "My schedule is very busy this week.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0048",
+    "language": "en",
+    "word": "receipt",
+    "translation": "recibo / ticket",
+    "example": "Keep the receipt in case you return it.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0049",
+    "language": "en",
+    "word": "reliable",
+    "translation": "confiable",
+    "example": "She is a reliable colleague.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0050",
+    "language": "en",
+    "word": "worried",
+    "translation": "preocupado / preocupada",
+    "example": "I'm worried about the exam.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0051",
+    "language": "en",
+    "word": "embarrassed",
+    "translation": "avergonzado / avergonzada",
+    "example": "I was embarrassed when I fell.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0052",
+    "language": "en",
+    "word": "available",
+    "translation": "disponible",
+    "example": "Are you available on Friday?",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0053",
+    "language": "en",
+    "word": "actually",
+    "translation": "en realidad",
+    "example": "Actually, I've never been to Paris.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0054",
+    "language": "en",
+    "word": "eventually",
+    "translation": "finalmente / con el tiempo",
+    "example": "Eventually, we found the hotel.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0055",
+    "language": "en",
+    "word": "although",
+    "translation": "aunque",
+    "example": "Although it was raining, we went out.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0056",
+    "language": "en",
+    "word": "however",
+    "translation": "sin embargo",
+    "example": "The plan is good; however, it is expensive.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-en-0057",
+    "language": "en",
+    "word": "to undermine",
+    "translation": "socavar",
+    "example": "Constant criticism can undermine confidence.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0058",
+    "language": "en",
+    "word": "to overcome",
+    "translation": "superar",
+    "example": "She overcame many obstacles.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0059",
+    "language": "en",
+    "word": "to foresee",
+    "translation": "prever",
+    "example": "Nobody could foresee the crisis.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0060",
+    "language": "en",
+    "word": "to cope with",
+    "translation": "afrontar / sobrellevar",
+    "example": "It's hard to cope with so much stress.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0061",
+    "language": "en",
+    "word": "to take for granted",
+    "translation": "dar por sentado",
+    "example": "Don't take your health for granted.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0062",
+    "language": "en",
+    "word": "to come up with",
+    "translation": "ocurrírsele / idear",
+    "example": "She came up with a brilliant idea.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0063",
+    "language": "en",
+    "word": "to put off",
+    "translation": "posponer",
+    "example": "Stop putting off your homework.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0064",
+    "language": "en",
+    "word": "to turn down",
+    "translation": "rechazar",
+    "example": "He turned down the job offer.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0065",
+    "language": "en",
+    "word": "to bring about",
+    "translation": "provocar / causar",
+    "example": "The new law brought about many changes.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0066",
+    "language": "en",
+    "word": "to carry out",
+    "translation": "llevar a cabo",
+    "example": "The team carried out the research.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0067",
+    "language": "en",
+    "word": "outcome",
+    "translation": "resultado",
+    "example": "We are waiting for the outcome of the vote.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0068",
+    "language": "en",
+    "word": "drawback",
+    "translation": "desventaja",
+    "example": "The main drawback is the price.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0069",
+    "language": "en",
+    "word": "breakthrough",
+    "translation": "avance decisivo",
+    "example": "The vaccine was a major breakthrough.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0070",
+    "language": "en",
+    "word": "awareness",
+    "translation": "conciencia / concientización",
+    "example": "The campaign raised awareness about recycling.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0071",
+    "language": "en",
+    "word": "bias",
+    "translation": "sesgo / prejuicio",
+    "example": "Every study has some kind of bias.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0072",
+    "language": "en",
+    "word": "insight",
+    "translation": "comprensión profunda",
+    "example": "The book offers great insight into history.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0073",
+    "language": "en",
+    "word": "threshold",
+    "translation": "umbral",
+    "example": "We are on the threshold of a new era.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0074",
+    "language": "en",
+    "word": "trade-off",
+    "translation": "compromiso / equilibrio entre ventajas",
+    "example": "There is a trade-off between speed and quality.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0075",
+    "language": "en",
+    "word": "unprecedented",
+    "translation": "sin precedentes",
+    "example": "The storm caused unprecedented damage.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0076",
+    "language": "en",
+    "word": "thorough",
+    "translation": "minucioso / minuciosa",
+    "example": "The doctor did a thorough examination.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0077",
+    "language": "en",
+    "word": "reluctant",
+    "translation": "reacio / reacia",
+    "example": "He was reluctant to talk about it.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0078",
+    "language": "en",
+    "word": "feasible",
+    "translation": "factible",
+    "example": "Is the project feasible with this budget?",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0079",
+    "language": "en",
+    "word": "ubiquitous",
+    "translation": "omnipresente",
+    "example": "Smartphones have become ubiquitous.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0080",
+    "language": "en",
+    "word": "nevertheless",
+    "translation": "no obstante",
+    "example": "It was risky; nevertheless, they did it.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0081",
+    "language": "en",
+    "word": "whereas",
+    "translation": "mientras que",
+    "example": "I like tea, whereas my sister prefers coffee.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0082",
+    "language": "en",
+    "word": "notwithstanding",
+    "translation": "a pesar de",
+    "example": "Notwithstanding the delays, the project succeeded.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0083",
+    "language": "en",
+    "word": "to be on the fence",
+    "translation": "estar indeciso",
+    "example": "I'm still on the fence about moving abroad.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-en-0084",
+    "language": "en",
+    "word": "a blessing in disguise",
+    "translation": "no hay mal que por bien no venga",
+    "example": "Losing that job was a blessing in disguise.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0001",
+    "language": "es",
+    "word": "casa",
+    "translation": "house",
+    "example": "Mi casa tiene un jardín pequeño.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0002",
+    "language": "es",
+    "word": "agua",
+    "translation": "water",
+    "example": "¿Me das un vaso de agua, por favor?",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0003",
+    "language": "es",
+    "word": "amigo",
+    "translation": "friend",
+    "example": "Él es mi mejor amigo.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0004",
+    "language": "es",
+    "word": "libro",
+    "translation": "book",
+    "example": "Estoy leyendo un libro muy bueno.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0005",
+    "language": "es",
+    "word": "mañana",
+    "translation": "morning / tomorrow",
+    "example": "Tomo café todas las mañanas.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0006",
+    "language": "es",
+    "word": "familia",
+    "translation": "family",
+    "example": "Mi familia vive en otra ciudad.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0007",
+    "language": "es",
+    "word": "trabajo",
+    "translation": "work / job",
+    "example": "Voy al trabajo en autobús.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0008",
+    "language": "es",
+    "word": "ciudad",
+    "translation": "city",
+    "example": "Madrid es una ciudad muy grande.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0009",
+    "language": "es",
+    "word": "perro",
+    "translation": "dog",
+    "example": "Nuestro perro duerme en el sofá.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0010",
+    "language": "es",
+    "word": "comida",
+    "translation": "food",
+    "example": "La comida de este restaurante es excelente.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0011",
+    "language": "es",
+    "word": "escuela",
+    "translation": "school",
+    "example": "Los niños caminan a la escuela.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0012",
+    "language": "es",
+    "word": "dinero",
+    "translation": "money",
+    "example": "No tengo mucho dinero este mes.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0013",
+    "language": "es",
+    "word": "coche",
+    "translation": "car",
+    "example": "Él lava su coche los domingos.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0014",
+    "language": "es",
+    "word": "mesa",
+    "translation": "table",
+    "example": "Pon las llaves sobre la mesa.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0015",
+    "language": "es",
+    "word": "ventana",
+    "translation": "window",
+    "example": "Abre la ventana, por favor.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0016",
+    "language": "es",
+    "word": "feliz",
+    "translation": "happy",
+    "example": "Estoy feliz de verte.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0017",
+    "language": "es",
+    "word": "cansado",
+    "translation": "tired",
+    "example": "Ella está cansada después del viaje.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0018",
+    "language": "es",
+    "word": "grande",
+    "translation": "big",
+    "example": "Viven en un departamento grande.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0019",
+    "language": "es",
+    "word": "pequeño",
+    "translation": "small",
+    "example": "Tengo un perro pequeño.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0020",
+    "language": "es",
+    "word": "barato",
+    "translation": "cheap",
+    "example": "Esta camisa fue muy barata.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0021",
+    "language": "es",
+    "word": "comer",
+    "translation": "to eat",
+    "example": "Cenamos a las ocho.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0022",
+    "language": "es",
+    "word": "beber",
+    "translation": "to drink",
+    "example": "¿Quieres beber algo?",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0023",
+    "language": "es",
+    "word": "dormir",
+    "translation": "to sleep",
+    "example": "Duermo ocho horas por noche.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0024",
+    "language": "es",
+    "word": "comprar",
+    "translation": "to buy",
+    "example": "Necesito comprar pan.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0025",
+    "language": "es",
+    "word": "hablar",
+    "translation": "to speak / to talk",
+    "example": "¿Hablas inglés?",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0026",
+    "language": "es",
+    "word": "abrir",
+    "translation": "to open",
+    "example": "La tienda abre a las nueve.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0027",
+    "language": "es",
+    "word": "hoy",
+    "translation": "today",
+    "example": "Hoy es un día de sol.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0028",
+    "language": "es",
+    "word": "ayer",
+    "translation": "yesterday",
+    "example": "Ayer fui al cine.",
+    "level": "beginner"
+  },
+  {
+    "key": "fc-es-0029",
+    "language": "es",
+    "word": "pedir prestado",
+    "translation": "to borrow",
+    "example": "¿Puedo pedirte prestado el bolígrafo un minuto?",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0030",
+    "language": "es",
+    "word": "prestar",
+    "translation": "to lend",
+    "example": "Mi hermano me prestó su coche.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0031",
+    "language": "es",
+    "word": "recordar",
+    "translation": "to remember",
+    "example": "No recuerdo su nombre.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0032",
+    "language": "es",
+    "word": "mejorar",
+    "translation": "to improve",
+    "example": "Quiero mejorar mi español.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0033",
+    "language": "es",
+    "word": "lograr",
+    "translation": "to achieve",
+    "example": "Ella logró todas sus metas este año.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0034",
+    "language": "es",
+    "word": "evitar",
+    "translation": "to avoid",
+    "example": "Intento evitar el azúcar.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0035",
+    "language": "es",
+    "word": "quejarse",
+    "translation": "to complain",
+    "example": "Siempre se queja del clima.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0036",
+    "language": "es",
+    "word": "acostumbrarse",
+    "translation": "to get used to",
+    "example": "Me acostumbré a levantarme temprano.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0037",
+    "language": "es",
+    "word": "enterarse",
+    "translation": "to find out",
+    "example": "Me enteré de la verdad ayer.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0038",
+    "language": "es",
+    "word": "rendirse",
+    "translation": "to give up",
+    "example": "No te rindas, ya casi llegas.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0039",
+    "language": "es",
+    "word": "darse cuenta",
+    "translation": "to realize",
+    "example": "Me di cuenta de que había olvidado las llaves.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0040",
+    "language": "es",
+    "word": "soler",
+    "translation": "to usually do",
+    "example": "Suelo caminar después de cenar.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0041",
+    "language": "es",
+    "word": "cita",
+    "translation": "appointment / date",
+    "example": "Tengo una cita con el médico a las tres.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0042",
+    "language": "es",
+    "word": "barrio",
+    "translation": "neighborhood",
+    "example": "Nuestro barrio es muy tranquilo.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0043",
+    "language": "es",
+    "word": "habilidad",
+    "translation": "skill",
+    "example": "Cocinar es una habilidad útil.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0044",
+    "language": "es",
+    "word": "meta",
+    "translation": "goal",
+    "example": "Mi meta es correr una maratón.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0045",
+    "language": "es",
+    "word": "consejo",
+    "translation": "advice",
+    "example": "¿Me puedes dar un consejo?",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0046",
+    "language": "es",
+    "word": "horario",
+    "translation": "schedule",
+    "example": "Mi horario está muy ocupado esta semana.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0047",
+    "language": "es",
+    "word": "recibo",
+    "translation": "receipt",
+    "example": "Guarda el recibo por si lo devuelves.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0048",
+    "language": "es",
+    "word": "confiable",
+    "translation": "reliable",
+    "example": "Es una compañera muy confiable.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0049",
+    "language": "es",
+    "word": "preocupado",
+    "translation": "worried",
+    "example": "Estoy preocupado por el examen.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0050",
+    "language": "es",
+    "word": "avergonzado",
+    "translation": "embarrassed",
+    "example": "Me sentí avergonzado cuando me caí.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0051",
+    "language": "es",
+    "word": "disponible",
+    "translation": "available",
+    "example": "¿Estás disponible el viernes?",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0052",
+    "language": "es",
+    "word": "en realidad",
+    "translation": "actually",
+    "example": "En realidad, nunca fui a París.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0053",
+    "language": "es",
+    "word": "al final",
+    "translation": "in the end / eventually",
+    "example": "Al final, encontramos el hotel.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0054",
+    "language": "es",
+    "word": "aunque",
+    "translation": "although / even though",
+    "example": "Aunque llovía, salimos.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0055",
+    "language": "es",
+    "word": "sin embargo",
+    "translation": "however",
+    "example": "El plan es bueno; sin embargo, es caro.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0056",
+    "language": "es",
+    "word": "todavía",
+    "translation": "still / yet",
+    "example": "Todavía no terminé el informe.",
+    "level": "intermediate"
+  },
+  {
+    "key": "fc-es-0057",
+    "language": "es",
+    "word": "socavar",
+    "translation": "to undermine",
+    "example": "Las críticas constantes pueden socavar la confianza.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0058",
+    "language": "es",
+    "word": "superar",
+    "translation": "to overcome",
+    "example": "Ella superó muchos obstáculos.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0059",
+    "language": "es",
+    "word": "prever",
+    "translation": "to foresee",
+    "example": "Nadie pudo prever la crisis.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0060",
+    "language": "es",
+    "word": "sobrellevar",
+    "translation": "to cope with",
+    "example": "Es difícil sobrellevar tanto estrés.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0061",
+    "language": "es",
+    "word": "dar por sentado",
+    "translation": "to take for granted",
+    "example": "No des tu salud por sentada.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0062",
+    "language": "es",
+    "word": "posponer",
+    "translation": "to put off",
+    "example": "Deja de posponer la tarea.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0063",
+    "language": "es",
+    "word": "rechazar",
+    "translation": "to turn down / to reject",
+    "example": "Rechazó la oferta de trabajo.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0064",
+    "language": "es",
+    "word": "llevar a cabo",
+    "translation": "to carry out",
+    "example": "El equipo llevó a cabo la investigación.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0065",
+    "language": "es",
+    "word": "desencadenar",
+    "translation": "to trigger",
+    "example": "La noticia desencadenó una ola de protestas.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0066",
+    "language": "es",
+    "word": "resultado",
+    "translation": "outcome / result",
+    "example": "Esperamos el resultado de la votación.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0067",
+    "language": "es",
+    "word": "desventaja",
+    "translation": "drawback / disadvantage",
+    "example": "La principal desventaja es el precio.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0068",
+    "language": "es",
+    "word": "avance",
+    "translation": "breakthrough / advance",
+    "example": "La vacuna fue un avance enorme.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0069",
+    "language": "es",
+    "word": "concientización",
+    "translation": "awareness",
+    "example": "La campaña generó concientización sobre el reciclaje.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0070",
+    "language": "es",
+    "word": "sesgo",
+    "translation": "bias",
+    "example": "Todo estudio tiene algún tipo de sesgo.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0071",
+    "language": "es",
+    "word": "umbral",
+    "translation": "threshold",
+    "example": "Estamos en el umbral de una nueva era.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0072",
+    "language": "es",
+    "word": "sin precedentes",
+    "translation": "unprecedented",
+    "example": "La tormenta causó daños sin precedentes.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0073",
+    "language": "es",
+    "word": "minucioso",
+    "translation": "thorough",
+    "example": "El médico hizo un examen minucioso.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0074",
+    "language": "es",
+    "word": "reacio",
+    "translation": "reluctant",
+    "example": "Era reacio a hablar del tema.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0075",
+    "language": "es",
+    "word": "factible",
+    "translation": "feasible",
+    "example": "¿Es factible el proyecto con este presupuesto?",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0076",
+    "language": "es",
+    "word": "omnipresente",
+    "translation": "ubiquitous",
+    "example": "Los teléfonos inteligentes se volvieron omnipresentes.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0077",
+    "language": "es",
+    "word": "no obstante",
+    "translation": "nevertheless",
+    "example": "Era arriesgado; no obstante, lo hicieron.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0078",
+    "language": "es",
+    "word": "mientras que",
+    "translation": "whereas",
+    "example": "A mí me gusta el té, mientras que mi hermana prefiere el café.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0079",
+    "language": "es",
+    "word": "a pesar de",
+    "translation": "despite / in spite of",
+    "example": "A pesar de los retrasos, el proyecto salió bien.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0080",
+    "language": "es",
+    "word": "por ende",
+    "translation": "therefore / hence",
+    "example": "No estudió y, por ende, no aprobó.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0081",
+    "language": "es",
+    "word": "estar en las nubes",
+    "translation": "to have one's head in the clouds",
+    "example": "Hoy estás en las nubes, no escuchas nada.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0082",
+    "language": "es",
+    "word": "costar un ojo de la cara",
+    "translation": "to cost an arm and a leg",
+    "example": "Ese coche cuesta un ojo de la cara.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0083",
+    "language": "es",
+    "word": "no hay mal que por bien no venga",
+    "translation": "every cloud has a silver lining",
+    "example": "Perdí el tren, pero no hay mal que por bien no venga: conocí a mi socio.",
+    "level": "advanced"
+  },
+  {
+    "key": "fc-es-0084",
+    "language": "es",
+    "word": "meter la pata",
+    "translation": "to put one's foot in it",
+    "example": "Metí la pata cuando mencioné la fiesta sorpresa.",
+    "level": "advanced"
+  }
+]
