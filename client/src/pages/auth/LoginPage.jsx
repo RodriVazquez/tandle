@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 
@@ -25,6 +25,8 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
+  // Aviso que deja otra pantalla al redirigir acá (por ejemplo, el reset de contraseña).
+  const noticeKey = useLocation().state?.notice;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -46,6 +48,11 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-6 px-4">
       <h1 className="text-2xl font-bold">{t("auth.login.title")}</h1>
+      {noticeKey && (
+        <p role="status" className="text-success">
+          {t(noticeKey)}
+        </p>
+      )}
       <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
         <div className="flex flex-col gap-1">
           <label htmlFor="login-email" className="font-semibold">

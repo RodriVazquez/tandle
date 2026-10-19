@@ -45,5 +45,14 @@
   "auth.verify.resend": "Reenviar",
   "auth.verify.resent": "Te enviamos un mail nuevo",
   "auth.verify.verifying": "Verificando tu email",
-  "auth.verify.invalid": "El enlace no es válido o venció"
+  "auth.verify.invalid": "El enlace no es válido o venció",
+  "auth.reset.forgotTitle": "Recuperar contraseña",
+  "auth.reset.send": "Enviar enlace",
+  "auth.reset.sent": "Si el email existe, te enviamos un enlace",
+  "auth.reset.backToLogin": "Volver a Entrar",
+  "auth.reset.title": "Nueva contraseña",
+  "auth.reset.password": "Nueva contraseña",
+  "auth.reset.save": "Guardar",
+  "auth.reset.done": "Tu contraseña se actualizó",
+  "auth.reset.requestNew": "Pedir un enlace nuevo"
 }

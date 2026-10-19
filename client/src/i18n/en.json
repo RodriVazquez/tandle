@@ -45,5 +45,14 @@
   "auth.verify.resend": "Resend",
   "auth.verify.resent": "We sent you a new email",
   "auth.verify.verifying": "Verifying your email",
-  "auth.verify.invalid": "This link is invalid or has expired"
+  "auth.verify.invalid": "This link is invalid or has expired",
+  "auth.reset.forgotTitle": "Recover password",
+  "auth.reset.send": "Send link",
+  "auth.reset.sent": "If the email exists, we sent you a link",
+  "auth.reset.backToLogin": "Back to log in",
+  "auth.reset.title": "New password",
+  "auth.reset.password": "New password",
+  "auth.reset.save": "Save",
+  "auth.reset.done": "Your password was updated",
+  "auth.reset.requestNew": "Request a new link"
 }
