@@ -457,7 +457,7 @@
       "server/app.js",
       "server/test/placement.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T7",
