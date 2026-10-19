@@ -14,5 +14,14 @@
   "common.error": "Algo salió mal. Probá de nuevo.",
   "common.retry": "Reintentar",
   "common.comingSoon": "Muy pronto",
-  "common.notFound": "Página no encontrada"
+  "common.notFound": "Página no encontrada",
+  "auth.rateLimited": "Demasiados intentos. Probá en unos minutos.",
+  "auth.login.title": "Entrar",
+  "auth.login.email": "Email",
+  "auth.login.password": "Contraseña",
+  "auth.login.submit": "Entrar",
+  "auth.login.invalid": "Email o contraseña incorrectos",
+  "auth.login.suspended": "Tu cuenta está suspendida",
+  "auth.login.forgot": "Olvidé mi contraseña",
+  "auth.login.register": "Crear cuenta"
 }

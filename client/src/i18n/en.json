@@ -14,5 +14,14 @@
   "common.error": "Something went wrong. Please try again.",
   "common.retry": "Retry",
   "common.comingSoon": "Coming soon",
-  "common.notFound": "Page not found"
+  "common.notFound": "Page not found",
+  "auth.rateLimited": "Too many attempts. Please try again in a few minutes.",
+  "auth.login.title": "Log in",
+  "auth.login.email": "Email",
+  "auth.login.password": "Password",
+  "auth.login.submit": "Log in",
+  "auth.login.invalid": "Wrong email or password",
+  "auth.login.suspended": "Your account is suspended",
+  "auth.login.forgot": "I forgot my password",
+  "auth.login.register": "Create account"
 }
