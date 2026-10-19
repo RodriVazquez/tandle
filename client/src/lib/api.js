@@ -25,7 +25,10 @@ export function createApi(fetchImpl = (...args) => globalThis.fetch(...args)) {
       headers["X-Tandem-Client"] = "1";
     }
     const init = { method, headers, credentials: "same-origin" };
-    if (body !== undefined) {
+    if (body instanceof FormData) {
+      // Multipart (subidas): el navegador arma el Content-Type con el boundary.
+      init.body = body;
+    } else if (body !== undefined) {
       headers["Content-Type"] = "application/json";
       init.body = JSON.stringify(body);
     }
