@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { closeDb, createReadyUser } from "./helpers.js";
+import { closeDb, createReadyUser, db } from "./helpers.js";
 
 // Contrato del paso 7: la guarda del SPA lleva a cada persona a la pantalla que le toca.
+// Los specs comparten proceso y el pool de helpers.js: el closeDb de un spec anterior lo cierra.
+test.beforeAll(() => db.initialize());
 test.afterAll(closeDb);
 
 async function loginThroughUi(page, user) {

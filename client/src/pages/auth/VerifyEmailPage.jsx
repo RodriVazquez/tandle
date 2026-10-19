@@ -1,0 +1,56 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { useI18n } from "../../i18n/index.jsx";
+import { api } from "../../lib/api.js";
+
+export const route = { path: "/verificar", layout: "bare", guard: "public" };
+
+export default function VerifyEmailPage() {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token") ?? "";
+  const [failed, setFailed] = useState(false);
+  // StrictMode monta dos veces en desarrollo: el token se consume una sola vez.
+  const requested = useRef(false);
+
+  useEffect(() => {
+    if (requested.current) {
+      return;
+    }
+    requested.current = true;
+    if (!token) {
+      setFailed(true);
+      return;
+    }
+    api
+      .post("/api/auth/verify-email", { token })
+      .then(async () => {
+        await queryClient.invalidateQueries({ queryKey: ["me"] });
+        navigate("/bienvenida", { replace: true });
+      })
+      .catch(() => setFailed(true));
+  }, [token, navigate, queryClient]);
+
+  if (!failed) {
+    return (
+      <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-4 px-4">
+        <h1 className="text-2xl font-bold">{t("auth.verify.verifying")}</h1>
+        <p role="status" className="text-text-muted">
+          {t("common.loading")}
+        </p>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-4 px-4">
+      <h1 className="text-2xl font-bold">{t("auth.verify.invalid")}</h1>
+      <Link to="/entrar" className="inline-flex min-h-11 items-center text-primary underline">
+        {t("auth.login.title")}
+      </Link>
+    </main>
+  );
+}
