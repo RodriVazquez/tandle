@@ -1,0 +1,74 @@
+[
+  {
+    "key": "first_match",
+    "nameEs": "Primer match",
+    "nameEn": "First match",
+    "descriptionEs": "Hiciste tu primer match.",
+    "descriptionEn": "You made your first match.",
+    "icon": "🤝",
+    "sortOrder": 1
+  },
+  {
+    "key": "first_session",
+    "nameEs": "Primera sesión",
+    "nameEn": "First session",
+    "descriptionEs": "Completaste tu primera sesión tándem.",
+    "descriptionEn": "You completed your first tandem session.",
+    "icon": "💬",
+    "sortOrder": 2
+  },
+  {
+    "key": "first_extended_session",
+    "nameEs": "Sesión extendida",
+    "nameEn": "Extended session",
+    "descriptionEs": "Extendiste una sesión con tu compañero.",
+    "descriptionEn": "You extended a session with your partner.",
+    "icon": "⏱️",
+    "sortOrder": 3
+  },
+  {
+    "key": "streak_3",
+    "nameEs": "Racha de 3 días",
+    "nameEn": "3-day streak",
+    "descriptionEs": "Practicaste 3 días seguidos.",
+    "descriptionEn": "You practiced 3 days in a row.",
+    "icon": "🔥",
+    "sortOrder": 4
+  },
+  {
+    "key": "streak_7",
+    "nameEs": "Racha de 7 días",
+    "nameEn": "7-day streak",
+    "descriptionEs": "Practicaste 7 días seguidos.",
+    "descriptionEn": "You practiced 7 days in a row.",
+    "icon": "🏆",
+    "sortOrder": 5
+  },
+  {
+    "key": "flashcards_50",
+    "nameEs": "50 tarjetas",
+    "nameEn": "50 flashcards",
+    "descriptionEs": "Repasaste 50 tarjetas.",
+    "descriptionEn": "You reviewed 50 flashcards.",
+    "icon": "🃏",
+    "sortOrder": 6
+  },
+  {
+    "key": "first_ai_session",
+    "nameEs": "Primera charla con IA",
+    "nameEn": "First AI chat",
+    "descriptionEs": "Practicaste con el tutor IA.",
+    "descriptionEn": "You practiced with the AI tutor.",
+    "icon": "🤖",
+    "sortOrder": 7
+  },
+  {
+    "key": "placement_done",
+    "nameEs": "Nivel definido",
+    "nameEn": "Level set",
+    "descriptionEs": "Completaste el test de nivel.",
+    "descriptionEn": "You completed the placement test.",
+    "icon": "🎯",
+    "sortOrder": 8
+  }
+]

@@ -396,7 +396,7 @@
       "db/seeds/02_content.js",
       "server/test/content.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T5",

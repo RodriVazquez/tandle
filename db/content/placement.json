@@ -1,0 +1,162 @@
+[
+  {
+    "key": "pl-en-01",
+    "language": "en",
+    "difficulty": 1,
+    "prompt": "What is the opposite of \"hot\"?",
+    "options": ["cold", "warm", "big", "fast"],
+    "correctIndex": 0
+  },
+  {
+    "key": "pl-en-02",
+    "language": "en",
+    "difficulty": 2,
+    "prompt": "Choose the correct word: I ___ a student.",
+    "options": ["is", "are", "be", "am"],
+    "correctIndex": 3
+  },
+  {
+    "key": "pl-en-03",
+    "language": "en",
+    "difficulty": 3,
+    "prompt": "Which of these words is a day of the week?",
+    "options": ["March", "Tuesday", "Summer", "Morning"],
+    "correctIndex": 1
+  },
+  {
+    "key": "pl-en-04",
+    "language": "en",
+    "difficulty": 4,
+    "prompt": "Complete the sentence: She ___ to work every day.",
+    "options": ["go", "going", "goes", "gone"],
+    "correctIndex": 2
+  },
+  {
+    "key": "pl-en-05",
+    "language": "en",
+    "difficulty": 5,
+    "prompt": "Complete the sentence: Yesterday we ___ a great movie.",
+    "options": ["saw", "see", "seen", "seeing"],
+    "correctIndex": 0
+  },
+  {
+    "key": "pl-en-06",
+    "language": "en",
+    "difficulty": 6,
+    "prompt": "Complete the sentence: There isn't ___ milk left in the fridge.",
+    "options": ["some", "many", "a", "any"],
+    "correctIndex": 3
+  },
+  {
+    "key": "pl-en-07",
+    "language": "en",
+    "difficulty": 7,
+    "prompt": "Complete the sentence: If it rains tomorrow, we ___ at home.",
+    "options": ["stayed", "will stay", "would stay", "have stayed"],
+    "correctIndex": 1
+  },
+  {
+    "key": "pl-en-08",
+    "language": "en",
+    "difficulty": 8,
+    "prompt": "Complete the sentence: I have lived in this city ___ 2015.",
+    "options": ["for", "during", "since", "from"],
+    "correctIndex": 2
+  },
+  {
+    "key": "pl-en-09",
+    "language": "en",
+    "difficulty": 9,
+    "prompt": "Complete the sentence: By the time we arrived, the train ___.",
+    "options": ["had already left", "has already left", "already leaves", "is already leaving"],
+    "correctIndex": 0
+  },
+  {
+    "key": "pl-en-10",
+    "language": "en",
+    "difficulty": 10,
+    "prompt": "Complete the sentence: If I ___ about the problem, I would have helped you.",
+    "options": ["knew", "have known", "would know", "had known"],
+    "correctIndex": 3
+  },
+  {
+    "key": "pl-es-01",
+    "language": "es",
+    "difficulty": 1,
+    "prompt": "¿Cuál es lo contrario de \"grande\"?",
+    "options": ["alto", "pequeño", "rápido", "nuevo"],
+    "correctIndex": 1
+  },
+  {
+    "key": "pl-es-02",
+    "language": "es",
+    "difficulty": 2,
+    "prompt": "Completa la frase: Nosotros ___ estudiantes.",
+    "options": ["es", "son", "somos", "soy"],
+    "correctIndex": 2
+  },
+  {
+    "key": "pl-es-03",
+    "language": "es",
+    "difficulty": 3,
+    "prompt": "¿Cuál de estas palabras es una fruta?",
+    "options": ["manzana", "silla", "libro", "coche"],
+    "correctIndex": 0
+  },
+  {
+    "key": "pl-es-04",
+    "language": "es",
+    "difficulty": 4,
+    "prompt": "Completa la frase: Mi hermano ___ cansado hoy.",
+    "options": ["es", "ser", "estar", "está"],
+    "correctIndex": 3
+  },
+  {
+    "key": "pl-es-05",
+    "language": "es",
+    "difficulty": 5,
+    "prompt": "Completa la frase: Ayer yo ___ al cine con mis amigos.",
+    "options": ["fui", "voy", "iré", "vaya"],
+    "correctIndex": 0
+  },
+  {
+    "key": "pl-es-06",
+    "language": "es",
+    "difficulty": 6,
+    "prompt": "Completa la frase: Cuando era niño, ___ al fútbol todos los sábados.",
+    "options": ["jugué", "juego", "jugaba", "jugaré"],
+    "correctIndex": 2
+  },
+  {
+    "key": "pl-es-07",
+    "language": "es",
+    "difficulty": 7,
+    "prompt": "Completa la frase: Espero que tú ___ a la fiesta.",
+    "options": ["vienes", "vengas", "vendrás", "viniste"],
+    "correctIndex": 1
+  },
+  {
+    "key": "pl-es-08",
+    "language": "es",
+    "difficulty": 8,
+    "prompt": "Completa la frase: Si tuviera más tiempo, ___ a viajar.",
+    "options": ["empiezo", "empecé", "empezaré", "empezaría"],
+    "correctIndex": 3
+  },
+  {
+    "key": "pl-es-09",
+    "language": "es",
+    "difficulty": 9,
+    "prompt": "Completa la frase: Me sorprendió que ellos no ___ antes.",
+    "options": ["llamaron", "llaman", "llamaran", "llamarán"],
+    "correctIndex": 2
+  },
+  {
+    "key": "pl-es-10",
+    "language": "es",
+    "difficulty": 10,
+    "prompt": "Completa la frase: Si me lo ___ antes, te habría ayudado.",
+    "options": ["hubieras dicho", "habías dicho", "dijeras", "has dicho"],
+    "correctIndex": 0
+  }
+]
