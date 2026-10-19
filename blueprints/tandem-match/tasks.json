@@ -160,7 +160,7 @@
       "server/app.js",
       "server/test/auth.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T6",

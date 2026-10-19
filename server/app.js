@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import { loadUser } from "./auth/guards.js";
+import { createAuthRouter } from "./auth/routes.js";
 import { createSessionMiddleware } from "./auth/session.js";
 import { config } from "./config.js";
 import { db } from "./db.js";
@@ -56,6 +58,7 @@ export function createApp(deps = {}) {
   app.locals.sessionMiddleware = sessionMiddleware;
   app.use(sessionMiddleware);
   app.use(requireClientHeader);
+  app.use(loadUser);
 
   app.get("/api/health", async (_req, res) => {
     try {
@@ -67,6 +70,7 @@ export function createApp(deps = {}) {
   });
 
   // Routers de la API: se montan aquí, antes del 404 JSON de /api.
+  app.use("/api/auth", createAuthRouter(deps));
 
   app.use("/api", notFound);
 
