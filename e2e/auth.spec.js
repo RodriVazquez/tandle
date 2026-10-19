@@ -1,0 +1,36 @@
+import { expect, test } from "@playwright/test";
+import { closeDb, createReadyUser } from "./helpers.js";
+
+// Contrato del paso 7: la guarda del SPA lleva a cada persona a la pantalla que le toca.
+test.afterAll(closeDb);
+
+async function loginThroughUi(page, user) {
+  await page.goto("/entrar");
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Contraseña").fill(user.password);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+}
+
+test("un visitante anónimo en /descubrir va a /entrar con next", async ({ page }) => {
+  await page.goto("/descubrir");
+  await expect(page).toHaveURL(/\/entrar\?next=%2Fdescubrir$/);
+});
+
+test("un usuario listo entra y ve la navegación principal", async ({ page }) => {
+  const user = await createReadyUser();
+  await loginThroughUi(page, user);
+  await expect(page).toHaveURL(/\/descubrir$/);
+  await expect(page.getByRole("navigation", { name: "Navegación principal" })).toBeVisible();
+});
+
+test("un usuario sin onboarding va a /bienvenida", async ({ page }) => {
+  const user = await createReadyUser({ onboarded: false, placed: false });
+  await loginThroughUi(page, user);
+  await expect(page).toHaveURL(/\/bienvenida$/);
+});
+
+test("un usuario sin verificar va a /verifica-tu-email", async ({ page }) => {
+  const user = await createReadyUser({ verified: false, onboarded: false, placed: false });
+  await loginThroughUi(page, user);
+  await expect(page).toHaveURL(/\/verifica-tu-email$/);
+});
