@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { avatarValid } from "../../components/AvatarPicker.jsx";
+import { interestsValid } from "../../components/InterestPicker.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
-import AvatarStep, { avatarValid } from "./AvatarStep.jsx";
+import AvatarStep from "./AvatarStep.jsx";
 import BioStep from "./BioStep.jsx";
-import InterestsStep, { interestsValid } from "./InterestsStep.jsx";
+import InterestsStep from "./InterestsStep.jsx";
 import LanguagesStep, { languagesValid } from "./LanguagesStep.jsx";
 
 export const route = { path: "/bienvenida", layout: "bare", guard: "verified" };

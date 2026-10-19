@@ -77,5 +77,15 @@
   "onboarding.avatar.unsupported": "The photo must be JPEG, PNG or WebP",
   "onboarding.bio.title": "Tell us about yourself",
   "onboarding.bio.label": "About me (optional)",
-  "onboarding.bio.count": "{count}/{max}"
+  "onboarding.bio.count": "{count}/{max}",
+  "profile.edit": "Edit profile",
+  "profile.save": "Save changes",
+  "profile.cancel": "Cancel",
+  "profile.interests": "Interests",
+  "profile.preferences": "Preferences",
+  "profile.theme.label": "Theme",
+  "profile.theme.system": "System",
+  "profile.theme.light": "Light",
+  "profile.theme.dark": "Dark",
+  "profile.uiLanguage": "Interface language"
 }
