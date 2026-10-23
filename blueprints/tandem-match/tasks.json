@@ -520,7 +520,7 @@
       "server/app.js",
       "server/test/discover.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T2",
