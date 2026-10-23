@@ -607,7 +607,7 @@
       "server/index.js",
       "server/test/presence.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T5",
