@@ -98,5 +98,16 @@
   "placement.goDiscover": "Go to Discover",
   "level.beginner": "Beginner",
   "level.intermediate": "Intermediate",
-  "level.advanced": "Advanced"
+  "level.advanced": "Advanced",
+  "discover.nameAge": "{name}, {age}",
+  "discover.learns": "learns",
+  "discover.shared": "Interests in common",
+  "discover.pass": "Pass",
+  "discover.like": "Like",
+  "discover.empty": "No more people for now. Come back later or practice with the tutor.",
+  "discover.practice": "Go to Practice",
+  "match.title": "It's a match!",
+  "match.body": "You and {name} liked each other. You can now practice together.",
+  "match.seeFriends": "See friends",
+  "match.keepDiscovering": "Keep discovering"
 }
