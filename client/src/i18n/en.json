@@ -109,5 +109,11 @@
   "match.title": "It's a match!",
   "match.body": "You and {name} liked each other. You can now practice together.",
   "match.seeFriends": "See friends",
-  "match.keepDiscovering": "Keep discovering"
+  "match.keepDiscovering": "Keep discovering",
+  "friends.unavailable": "Unavailable",
+  "friends.empty": "You don't have friends yet. Make a match in Discover.",
+  "friends.goDiscover": "Go to Discover",
+  "presence.available": "Available",
+  "presence.busy": "Busy",
+  "presence.offline": "Offline"
 }

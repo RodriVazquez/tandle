@@ -109,5 +109,11 @@
   "match.title": "¡Nuevo match!",
   "match.body": "A {name} y a vos les gustó conocerse. Ya pueden practicar juntos.",
   "match.seeFriends": "Ver amigos",
-  "match.keepDiscovering": "Seguir descubriendo"
+  "match.keepDiscovering": "Seguir descubriendo",
+  "friends.unavailable": "No disponible",
+  "friends.empty": "Todavía no tenés amigos. Hacé match en Descubrir.",
+  "friends.goDiscover": "Ir a Descubrir",
+  "presence.available": "Disponible",
+  "presence.busy": "Ocupado",
+  "presence.offline": "Desconectado"
 }
