@@ -546,7 +546,7 @@
       "scripts/seed-demo.js",
       "server/test/seed-demo.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T3",
