@@ -1,4 +1,5 @@
 import { db } from "../db.js";
+import { ageFrom } from "../lib/age.js";
 import { EVENTS, events } from "../lib/events.js";
 import { AppError } from "../lib/http.js";
 import { isBlockedEitherWay, isVisibleAccount } from "../safety/visibility.js";
@@ -29,17 +30,6 @@ group by u.id
 order by shared_count desc, u.last_active_at desc
 limit 20
 `;
-
-// Años cumplidos a la fecha UTC de hoy; birth_date llega como "YYYY-MM-DD".
-export function ageFrom(birthDate, today = new Date()) {
-  const [year, month, day] = birthDate.split("-").map(Number);
-  let age = today.getUTCFullYear() - year;
-  const month0 = today.getUTCMonth() + 1;
-  if (month0 < month || (month0 === month && today.getUTCDate() < day)) {
-    age -= 1;
-  }
-  return age;
-}
 
 export async function findCandidates(user) {
   const result = await db.raw(CANDIDATES_SQL, {

@@ -7,6 +7,7 @@ import { createAuthRouter } from "./auth/routes.js";
 import { createSessionMiddleware } from "./auth/session.js";
 import { config } from "./config.js";
 import { db } from "./db.js";
+import { createFriendsRouter } from "./friends/routes.js";
 import { requireClientHeader } from "./lib/http.js";
 import { createMatchingRouter } from "./matching/routes.js";
 import { createPlacementRouter } from "./placement/routes.js";
@@ -77,6 +78,7 @@ export function createApp(deps = {}) {
   app.use("/api", createProfileRouter());
   app.use("/api", createPlacementRouter());
   app.use("/api", createMatchingRouter());
+  app.use("/api", createFriendsRouter());
 
   app.use("/api", notFound);
 
