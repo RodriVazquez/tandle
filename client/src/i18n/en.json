@@ -155,5 +155,11 @@
   "session.errors.VALIDATION_ERROR": "Messages must be 1 to 1000 characters long.",
   "session.errors.SESSION_ENDED": "The session has already ended.",
   "session.errors.NOT_PARTICIPANT": "You're not part of this session.",
-  "session.errors.INTERNAL": "The message couldn't be sent. Please try again."
+  "session.errors.INTERNAL": "The message couldn't be sent. Please try again.",
+  "history.title": "Friend",
+  "history.back": "Back to Friends",
+  "history.sessions": "Past sessions",
+  "history.duration": "Duration",
+  "history.noMessages": "No messages were written in this session.",
+  "history.empty": "You haven't practiced together yet."
 }

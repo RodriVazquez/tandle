@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import Avatar from "../../components/Avatar.jsx";
 import Countdown from "../../components/Countdown.jsx";
 import { useI18n } from "../../i18n/index.jsx";
@@ -31,7 +32,12 @@ export default function FriendRow({ friend, catalog, canInvite, pending, notice,
           size="sm"
         />
         <div className="flex min-w-0 flex-1 flex-col">
-          <p className="truncate font-semibold">{friend.displayName}</p>
+          <Link
+            to={`/amigos/${friend.userId}`}
+            className="inline-flex min-h-11 items-center truncate font-semibold underline-offset-2 hover:underline"
+          >
+            {friend.displayName}
+          </Link>
           <p className="truncate text-sm text-text-muted">
             <span aria-hidden="true">{native?.flag}</span> {nameOf(native)}
             <span aria-hidden="true"> → </span>

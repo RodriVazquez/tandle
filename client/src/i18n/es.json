@@ -155,5 +155,11 @@
   "session.errors.VALIDATION_ERROR": "El mensaje tiene que tener entre 1 y 1000 caracteres.",
   "session.errors.SESSION_ENDED": "La sesión ya terminó.",
   "session.errors.NOT_PARTICIPANT": "No sos parte de esta sesión.",
-  "session.errors.INTERNAL": "No se pudo enviar. Probá de nuevo."
+  "session.errors.INTERNAL": "No se pudo enviar. Probá de nuevo.",
+  "history.title": "Amigo",
+  "history.back": "Volver a Amigos",
+  "history.sessions": "Sesiones anteriores",
+  "history.duration": "Duración",
+  "history.noMessages": "No escribieron mensajes en esta sesión.",
+  "history.empty": "Todavía no practicaron juntos."
 }
