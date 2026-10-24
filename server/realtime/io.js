@@ -3,12 +3,13 @@ import { z } from "zod";
 import { serializePublicUser } from "../auth/guards.js";
 import { db } from "../db.js";
 import { EVENTS, events } from "../lib/events.js";
+import { createInvites } from "./invites.js";
 import { createPresence } from "./presence.js";
+import { reply, replyError, safely } from "./safely.js";
+import { createSessionEngine, userRoom } from "./sessions.js";
 
 const CLOSED_STATUSES = new Set(["suspended", "deleted"]);
 const setBusySchema = z.object({ busy: z.boolean() });
-
-const userRoom = (userId) => `user:${userId}`;
 
 // Amigos = matches vigentes, sin bloqueo en ningún sentido, con el otro lado no borrado.
 export async function friendIdsOf(userId) {
@@ -25,26 +26,6 @@ export async function friendIdsOf(userId) {
     { me: userId },
   );
   return result.rows.map((row) => row.friend_id);
-}
-
-function ackError(ack, code) {
-  if (typeof ack === "function") {
-    ack({ ok: false, error: { code } });
-  }
-}
-
-// Los listeners async de sockets y del bus no tienen quién capture sus errores: se loguean acá
-// en vez de quedar como promesas rechazadas sin manejar.
-function safely(handler) {
-  return (...args) => {
-    Promise.resolve()
-      .then(() => handler(...args))
-      .catch((error) => {
-        console.error(
-          JSON.stringify({ level: "error", msg: "realtime_handler_failed", error: error.message }),
-        );
-      });
-  };
 }
 
 export function attachRealtime(httpServer, app) {
@@ -74,6 +55,9 @@ export function attachRealtime(httpServer, app) {
     }
   }
 
+  const sessions = createSessionEngine({ io, presence, changePresence });
+  const invites = createInvites({ io, presence, startSession: sessions.startSession });
+
   io.use(async (socket, next) => {
     try {
       const userId = socket.request.session?.userId;
@@ -100,15 +84,14 @@ export function attachRealtime(httpServer, app) {
         safely(async (payload, ack) => {
           const parsed = setBusySchema.safeParse(payload);
           if (!parsed.success) {
-            ackError(ack, "VALIDATION_ERROR");
+            replyError(ack, "VALIDATION_ERROR");
             return;
           }
           await changePresence(user.id, () => presence.setManualBusy(user.id, parsed.data.busy));
-          if (typeof ack === "function") {
-            ack({ ok: true });
-          }
+          reply(ack, { ok: true });
         }),
       );
+      invites.register(socket);
 
       socket.on(
         "disconnect",
@@ -155,12 +138,14 @@ export function attachRealtime(httpServer, app) {
   const originalClose = io.close.bind(io);
   io.close = (callback) => {
     closing = true;
+    invites.stopAll();
+    sessions.stopAll();
     for (const [event, handler] of subscriptions) {
       events.off(event, handler);
     }
     return originalClose(callback);
   };
 
-  app.locals.realtime = { io, presence, emitToUser };
+  app.locals.realtime = { io, presence, emitToUser, invites, sessions };
   return io;
 }
