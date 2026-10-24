@@ -788,7 +788,7 @@
       "server/app.js",
       "server/test/sessions-api.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E4-T5",

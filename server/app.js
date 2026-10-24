@@ -12,6 +12,7 @@ import { requireClientHeader } from "./lib/http.js";
 import { createMatchingRouter } from "./matching/routes.js";
 import { createPlacementRouter } from "./placement/routes.js";
 import { createProfileRouter } from "./profile/routes.js";
+import { createSessionsRouter } from "./sessions/routes.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "client", "dist");
@@ -79,6 +80,7 @@ export function createApp(deps = {}) {
   app.use("/api", createPlacementRouter());
   app.use("/api", createMatchingRouter());
   app.use("/api", createFriendsRouter());
+  app.use("/api", createSessionsRouter());
 
   app.use("/api", notFound);
 

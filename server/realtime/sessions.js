@@ -2,6 +2,7 @@ import { z } from "zod";
 import { config } from "../config.js";
 import { db } from "../db.js";
 import { EVENTS, events } from "../lib/events.js";
+import { serializeMessage, serializeSession } from "../sessions/serialize.js";
 import { reply, replyError, safely } from "./safely.js";
 
 export const userRoom = (userId) => `user:${userId}`;
@@ -12,21 +13,6 @@ const messageSchema = z.object({
   sessionId: z.number().int().positive(),
   body: z.string().trim().min(1).max(1000),
 });
-
-const iso = (value) => (value ? new Date(value).toISOString() : null);
-
-export function serializeMessage(row) {
-  return {
-    id: row.id,
-    sessionId: row.session_id,
-    senderId: row.sender_id,
-    kind: row.kind,
-    body: row.body,
-    audioMime: row.audio_mime,
-    audioDurationMs: row.audio_duration_ms,
-    createdAt: iso(row.created_at),
-  };
-}
 
 // Motor de sesiones tándem: una instancia por servidor (la crea attachRealtime). El servidor es la
 // autoridad del reloj: fase y fin salen de timers con config.timings y cada evento lleva serverNow.
@@ -39,31 +25,12 @@ export function createSessionEngine({ io, presence, changePresence }) {
   const helperFor = (state, language) =>
     state.participants.find((id) => state.natives.get(id) === language) ?? null;
 
-  function serializeSession(state, row = state.row) {
-    return {
-      id: row.id,
-      matchId: row.match_id,
-      inviterId: row.inviter_id,
-      inviteeId: row.invitee_id,
-      firstLanguage: row.first_language,
-      secondLanguage: row.second_language,
-      startedAt: iso(row.started_at),
-      phaseSwitchAt: iso(row.phase_switch_at),
-      scheduledEndAt: iso(row.scheduled_end_at),
-      extended: row.extended,
-      endedAt: iso(row.ended_at),
-      endReason: row.end_reason,
-      phase: state.phase,
-      helperId: state.helperId,
-    };
-  }
-
   async function stateFor(state) {
     const rows = await db("session_messages")
       .where({ session_id: state.id })
       .orderBy(["created_at", "id"]);
     return {
-      session: serializeSession(state),
+      session: serializeSession(state.row, { phase: state.phase, helperId: state.helperId }),
       messages: rows.map(serializeMessage),
       serverNow: Date.now(),
     };
