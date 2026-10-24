@@ -1,11 +1,17 @@
 import { spawnSync } from "node:child_process";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { seedDemo } from "../../scripts/seed-demo.js";
 import { db } from "../db.js";
 import { resetUserData } from "./helpers.js";
 
 describe("seed de usuarios demo", () => {
   beforeAll(async () => {
+    await resetUserData();
+  });
+
+  // Los demo tienen intereses que otros specs usan para aislarse (p. ej. "nature" en
+  // e2e/discover.spec.js): si quedan en la base, `npm run ci` depende del orden de los archivos.
+  afterAll(async () => {
     await resetUserData();
   });
 
