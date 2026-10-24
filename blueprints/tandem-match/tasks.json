@@ -1233,7 +1233,7 @@
       "scripts/admin-promote.js",
       "server/test/admin-promote.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E5-T5",
