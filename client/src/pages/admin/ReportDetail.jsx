@@ -1,0 +1,131 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { useI18n } from "../../i18n/index.jsx";
+import { api } from "../../lib/api.js";
+import ConfirmDialog from "./ConfirmDialog.jsx";
+
+const LOCALES = { es: "es-AR", en: "en-US" };
+
+function Message({ message, reportedId }) {
+  const { t, lang } = useI18n();
+  const time = new Date(message.createdAt).toLocaleString(LOCALES[lang], {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+  return (
+    <li className="flex flex-col rounded-input border border-border p-2 text-sm">
+      <span className="text-text-muted">
+        <span className={message.senderId === reportedId ? "font-semibold text-text" : undefined}>
+          {message.senderName}
+        </span>{" "}
+        · {time}
+      </span>
+      <span>{message.kind === "voice" ? t("admin.voiceMessage") : message.body}</span>
+    </li>
+  );
+}
+
+// Detalle de un reporte: perfil del reportado, últimos mensajes del par y las dos acciones.
+export default function ReportDetail({ reportId, onResolved }) {
+  const { t } = useI18n();
+  const queryClient = useQueryClient();
+  const [confirming, setConfirming] = useState(null);
+  const detail = useQuery({
+    queryKey: ["admin", "report", reportId],
+    queryFn: () => api.get(`/api/admin/reports/${reportId}`),
+  });
+  const act = useMutation({
+    mutationFn: (action) => api.post(`/api/admin/reports/${reportId}/actions`, { action }),
+    onSuccess: () => {
+      setConfirming(null);
+      queryClient.invalidateQueries({ queryKey: ["admin", "reports"] });
+      onResolved();
+    },
+  });
+
+  if (detail.isPending) {
+    return (
+      <div
+        role="status"
+        aria-label={t("common.loading")}
+        className="h-40 animate-pulse rounded-card bg-surface"
+      />
+    );
+  }
+  if (detail.isError) {
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="text-danger">{t("common.error")}</p>
+        <button
+          type="button"
+          onClick={() => detail.refetch()}
+          className="min-h-11 rounded-full border border-border px-6 font-semibold"
+        >
+          {t("common.retry")}
+        </button>
+      </div>
+    );
+  }
+
+  const { report, reportedUser, messages, hadVideoCall } = detail.data;
+  return (
+    <section
+      data-testid="admin-report-detail"
+      className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card"
+    >
+      <h2 className="text-xl font-semibold">{reportedUser.displayName}</h2>
+      <p className="text-sm text-text-muted">
+        {reportedUser.email} · {t(`admin.status.${reportedUser.status}`)}
+      </p>
+      {reportedUser.bio && <p>{reportedUser.bio}</p>}
+      <p>
+        <span className="text-text-muted">{t("admin.reason")}: </span>
+        {t(`safety.reasons.${report.reason}`)}
+      </p>
+      {report.details && <p className="italic">“{report.details}”</p>}
+      <p className="text-sm">{hadVideoCall ? t("admin.hadVideoCall") : t("admin.noVideoCall")}</p>
+      <h3 className="font-semibold">{t("admin.messages")}</h3>
+      {messages.length === 0 ? (
+        <p className="text-sm text-text-muted">{t("admin.noMessages")}</p>
+      ) : (
+        <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto">
+          {messages.map((message) => (
+            <Message key={message.id} message={message} reportedId={reportedUser.id} />
+          ))}
+        </ul>
+      )}
+      {act.error && (
+        <p role="alert" className="text-danger">
+          {t("common.error")}
+        </p>
+      )}
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={() => setConfirming("restore")}
+          className="min-h-11 flex-1 rounded-full border border-border px-4 font-semibold"
+        >
+          {t("admin.restore")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setConfirming("suspend")}
+          className="min-h-11 flex-1 rounded-full bg-danger px-4 font-semibold text-on-primary"
+        >
+          {t("admin.suspend")}
+        </button>
+      </div>
+      {confirming && (
+        <ConfirmDialog
+          title={t(`admin.confirm.${confirming}Title`, { name: reportedUser.displayName })}
+          body={t(`admin.confirm.${confirming}Body`)}
+          confirmLabel={t(`admin.${confirming}`)}
+          danger={confirming === "suspend"}
+          busy={act.isPending}
+          onConfirm={() => act.mutate(confirming)}
+          onCancel={() => setConfirming(null)}
+        />
+      )}
+    </section>
+  );
+}

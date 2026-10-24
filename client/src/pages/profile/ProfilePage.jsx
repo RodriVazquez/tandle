@@ -5,6 +5,7 @@ import Avatar from "../../components/Avatar.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
 import { useSyncPreferences } from "../../lib/theme.js";
+import DeleteAccountDialog from "./DeleteAccountDialog.jsx";
 import PreferencesSection from "./PreferencesSection.jsx";
 import ProfileEditor from "./ProfileEditor.jsx";
 
@@ -70,6 +71,7 @@ export default function ProfilePage() {
   const { data: user } = useMe();
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: () => api.get("/api/catalog") });
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   useSyncPreferences();
 
   const logout = useMutation({
@@ -109,6 +111,14 @@ export default function ProfilePage() {
         <ProfileEditor user={user} catalog={catalog.data} onDone={() => setEditing(false)} />
       )}
       {user && <PreferencesSection user={user} />}
+      {user?.role === "admin" && (
+        <Link
+          to="/admin"
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-6 font-semibold"
+        >
+          {t("admin.title")}
+        </Link>
+      )}
       {logout.error && (
         <p role="alert" className="text-danger">
           {t("common.error")}
@@ -122,6 +132,14 @@ export default function ProfilePage() {
       >
         {t("auth.logout")}
       </button>
+      <button
+        type="button"
+        onClick={() => setDeleting(true)}
+        className="min-h-11 rounded-full px-6 font-semibold text-danger underline"
+      >
+        {t("deleteAccount.open")}
+      </button>
+      {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
     </div>
   );
 }
