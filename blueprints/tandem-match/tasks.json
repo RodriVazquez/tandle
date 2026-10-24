@@ -931,7 +931,7 @@
       "server/realtime/sessions.js",
       "server/test/extension.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E4-T10",

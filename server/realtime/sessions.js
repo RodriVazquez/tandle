@@ -14,6 +14,10 @@ const messageSchema = z.object({
   sessionId: z.number().int().positive(),
   body: z.string().trim().min(1).max(1000),
 });
+const extendResponseSchema = z.object({
+  sessionId: z.number().int().positive(),
+  accept: z.boolean(),
+});
 
 // Motor de sesiones tándem: una instancia por servidor (la crea attachRealtime). El servidor es la
 // autoridad del reloj: fase y fin salen de timers con config.timings y cada evento lleva serverNow.
@@ -41,6 +45,7 @@ export function createSessionEngine({ io, presence, changePresence }) {
     clearTimeout(state.timers.phase);
     clearTimeout(state.timers.end);
     clearTimeout(state.timers.idle);
+    clearTimeout(state.extension?.timer);
     for (const timer of state.grace.values()) {
       clearTimeout(timer);
     }
@@ -96,6 +101,8 @@ export function createSessionEngine({ io, presence, changePresence }) {
       ]),
       phase: 1,
       helperId: null,
+      extended: false,
+      extension: null, // { deadline, accepted: Set, timer } mientras se espera la respuesta
       timers: {},
       grace: new Map(),
     };
@@ -133,9 +140,49 @@ export function createSessionEngine({ io, presence, changePresence }) {
     safely(() => offerSuggestion(state))();
   }
 
-  // El paso 31 le antepone la propuesta de extensión.
+  // Un participante cuenta como conectado si tiene al menos un socket (una sola instancia).
+  const isConnected = (userId) => (io.sockets.adapter.rooms.get(userRoom(userId))?.size ?? 0) > 0;
+
+  // Fin programado: con los dos conectados se propone extender; si no, termina.
   async function reachEnd(state) {
-    await endSession(state.id, "completed");
+    if (state.extended || !active.has(state.id)) {
+      return;
+    }
+    if (!state.participants.every(isConnected)) {
+      await endSession(state.id, "completed");
+      return;
+    }
+    const windowMs = config.timings.extensionWindowSec * 1000;
+    const deadline = Date.now() + windowMs;
+    state.extension = {
+      deadline,
+      accepted: new Set(),
+      timer: setTimeout(
+        safely(() => endSession(state.id, "completed")),
+        windowMs,
+      ),
+    };
+    io.to(sessionRoom(state.id)).emit("session:extend-prompt", {
+      sessionId: state.id,
+      deadline,
+      serverNow: Date.now(),
+    });
+  }
+
+  // Los dos aceptaron: la sesión sigue sin temporizador de fin (sólo leave o la gracia la cierran).
+  async function extend(state) {
+    clearTimeout(state.extension.timer);
+    state.extension = null;
+    const result = await db.raw(
+      "update tandem_sessions set extended = true where id = ? and ended_at is null returning *",
+      [state.id],
+    );
+    if (!result.rows[0]) {
+      return;
+    }
+    state.extended = true;
+    state.row = result.rows[0];
+    io.to(sessionRoom(state.id)).emit("session:extended", { sessionId: state.id });
   }
 
   // Idempotente: salida, gracia y fin programado pueden competir; sólo el primero cierra.
@@ -237,6 +284,37 @@ export function createSessionEngine({ io, presence, changePresence }) {
         io.to(sessionRoom(state.id)).emit("session:message", { message });
         scheduleIdle(state);
         reply(ack, { ok: true, message });
+      }),
+    );
+
+    // Respuesta a la propuesta de extensión: un rechazo termina; dos aceptaciones extienden.
+    socket.on(
+      "session:extend-response",
+      safely(async (payload, ack) => {
+        const parsed = extendResponseSchema.safeParse(payload);
+        if (!parsed.success) {
+          replyError(ack, "VALIDATION_ERROR");
+          return;
+        }
+        const { state, error } = await participantCheck(userId, parsed.data.sessionId);
+        if (error) {
+          replyError(ack, error);
+          return;
+        }
+        if (!state.extension) {
+          replyError(ack, "SESSION_ENDED");
+          return;
+        }
+        if (!parsed.data.accept) {
+          await endSession(state.id, "completed");
+          reply(ack, { ok: true });
+          return;
+        }
+        state.extension.accepted.add(userId);
+        if (state.participants.every((id) => state.extension.accepted.has(id))) {
+          await extend(state);
+        }
+        reply(ack, { ok: true });
       }),
     );
 
