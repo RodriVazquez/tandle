@@ -3,6 +3,7 @@ import { config } from "../config.js";
 import { db } from "../db.js";
 import { EVENTS, events } from "../lib/events.js";
 import { serializeMessage, serializeSession } from "../sessions/serialize.js";
+import { createCallEngine } from "./calls.js";
 import { reply, replyError, safely } from "./safely.js";
 import { suggest } from "./suggestions.js";
 
@@ -25,6 +26,8 @@ const extendResponseSchema = z.object({
 export function createSessionEngine({ io, presence, changePresence }) {
   const active = new Map(); // sessionId → estado en memoria
   const byUser = new Map(); // userId → sessionId abierta
+  // Videollamada dentro de la sesión: sólo existe mientras la sesión está abierta en memoria.
+  const calls = createCallEngine({ io, getOpenSession: (id) => active.get(id) ?? null });
 
   const otherOf = (state, userId) => state.participants.find((id) => id !== userId);
   const helperFor = (state, language) =>
@@ -208,6 +211,8 @@ export function createSessionEngine({ io, presence, changePresence }) {
       }
       await changePresence(userId, () => presence.setInSession(userId, false));
     }
+    // Una llamada abierta termina con la sesión (call:ended con 'session_ended').
+    await calls.endForSession(sessionId);
     io.to(sessionRoom(sessionId)).emit("session:ended", { sessionId, reason });
     io.in(sessionRoom(sessionId)).socketsLeave(sessionRoom(sessionId));
     events.emit(EVENTS.SESSION_ENDED, {
@@ -245,6 +250,7 @@ export function createSessionEngine({ io, presence, changePresence }) {
 
   function registerSessionHandlers(socket) {
     const userId = socket.data.user.id;
+    calls.registerHandlers(socket);
 
     socket.on(
       "session:join",
@@ -378,6 +384,8 @@ export function createSessionEngine({ io, presence, changePresence }) {
 
   // Se cayó el último socket de un participante: el otro espera la gracia de reconexión.
   function onLastSocketDisconnected(userId) {
+    // Sin sockets no hay medios: una llamada abierta termina con 'disconnected'.
+    safely(() => calls.onLastSocketDisconnected(userId))();
     const state = active.get(byUser.get(userId));
     if (!state || state.grace.has(userId)) {
       return;
@@ -404,6 +412,7 @@ export function createSessionEngine({ io, presence, changePresence }) {
     }
     active.clear();
     byUser.clear();
+    calls.stopAll();
   }
 
   return {
@@ -413,5 +422,6 @@ export function createSessionEngine({ io, presence, changePresence }) {
     onSocketConnected,
     onLastSocketDisconnected,
     stopAll,
+    calls,
   };
 }
