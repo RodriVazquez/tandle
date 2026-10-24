@@ -3,6 +3,7 @@ import { z } from "zod";
 import { serializePublicUser } from "../auth/guards.js";
 import { db } from "../db.js";
 import { EVENTS, events } from "../lib/events.js";
+import { FRIENDSHIP_FROM } from "../safety/visibility.js";
 import { createInvites } from "./invites.js";
 import { createPresence } from "./presence.js";
 import { reply, replyError, safely } from "./safely.js";
@@ -11,20 +12,10 @@ import { createSessionEngine, userRoom } from "./sessions.js";
 const CLOSED_STATUSES = new Set(["suspended", "deleted"]);
 const setBusySchema = z.object({ busy: z.boolean() });
 
-// Amigos = matches vigentes, sin bloqueo en ningún sentido, con el otro lado no borrado.
+// Amigos según la regla única de server/safety/visibility.js (la misma de GET /api/friends y de
+// friendshipBetween): un bloqueo no puede escaparse por la presencia.
 export async function friendIdsOf(userId) {
-  const result = await db.raw(
-    `select case when m.user_a_id = :me then m.user_b_id else m.user_a_id end as friend_id
-     from matches m
-     join users u on u.id = case when m.user_a_id = :me then m.user_b_id else m.user_a_id end
-     where (m.user_a_id = :me or m.user_b_id = :me)
-       and m.unmatched_at is null
-       and u.status <> 'deleted'
-       and not exists (select 1 from blocks b
-                       where (b.blocker_id = :me and b.blocked_id = u.id)
-                          or (b.blocker_id = u.id and b.blocked_id = :me))`,
-    { me: userId },
-  );
+  const result = await db.raw(`select u.id as friend_id ${FRIENDSHIP_FROM}`, { me: userId });
   return result.rows.map((row) => row.friend_id);
 }
 

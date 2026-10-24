@@ -2,8 +2,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { serializePublicUser } from "../auth/guards.js";
 import { config } from "../config.js";
-import { db } from "../db.js";
-import { isBlockedEitherWay } from "../safety/visibility.js";
+import { friendshipBetween } from "../safety/visibility.js";
 import { reply, replyError, safely } from "./safely.js";
 import { userRoom } from "./sessions.js";
 
@@ -12,20 +11,9 @@ const respondSchema = z.object({ inviteId: z.string().min(1).max(64), accept: z.
 
 const pairKeyOf = (a, b) => `${Math.min(a, b)}:${Math.max(a, b)}`;
 
-// Match vigente entre dos personas que siguen siendo amigas (sin bloqueo, ninguna borrada).
+// La regla única de amistad (server/safety/visibility.js): el matchId o null.
 async function activeMatchId(a, b) {
-  const match = await db("matches as m")
-    .join("users as ua", "ua.id", "m.user_a_id")
-    .join("users as ub", "ub.id", "m.user_b_id")
-    .where({ "m.user_a_id": Math.min(a, b), "m.user_b_id": Math.max(a, b) })
-    .whereNull("m.unmatched_at")
-    .whereNot("ua.status", "deleted")
-    .whereNot("ub.status", "deleted")
-    .first("m.id");
-  if (!match || (await isBlockedEitherWay(db, a, b))) {
-    return null;
-  }
-  return match.id;
+  return (await friendshipBetween(a, b))?.matchId ?? null;
 }
 
 // Invitaciones en memoria (una sola instancia del servidor). Vencen a los INVITE_TTL_SEC.
