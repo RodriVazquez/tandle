@@ -9,6 +9,7 @@ import { createSessionMiddleware } from "./auth/session.js";
 import { createCallsRouter } from "./calls/routes.js";
 import { config } from "./config.js";
 import { db } from "./db.js";
+import { createFlashcardsRouter } from "./flashcards/routes.js";
 import { createFriendsRouter } from "./friends/routes.js";
 import { requireClientHeader } from "./lib/http.js";
 import { createMatchingRouter } from "./matching/routes.js";
@@ -86,6 +87,7 @@ export function createApp(deps = {}) {
   app.use("/api", createSessionsRouter());
   app.use("/api", createCallsRouter(deps));
   app.use("/api", createSafetyRouter());
+  app.use("/api", createFlashcardsRouter());
   app.use("/api/admin", createAdminRouter());
 
   app.use("/api", notFound);
