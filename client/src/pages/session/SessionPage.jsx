@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import Countdown from "../../components/Countdown.jsx";
+import SafetyMenu from "../../components/SafetyMenu.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
 import ExtendModal from "./ExtendModal.jsx";
@@ -67,6 +68,7 @@ export default function SessionPage() {
   } = useSession(sessionId);
   const [confirmingLeave, setConfirmingLeave] = useState(false);
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: () => api.get("/api/catalog") });
+  const friends = useQuery({ queryKey: ["friends"], queryFn: () => api.get("/api/friends") });
 
   if (ended) {
     return <Ended reason={ended.reason} />;
@@ -90,6 +92,12 @@ export default function SessionPage() {
     await leave();
   }
 
+  // El otro participante, para el menú de seguridad (el nombre sale de la lista de amigos).
+  const partnerId =
+    state.session.inviterId === me?.id ? state.session.inviteeId : state.session.inviterId;
+  const partnerName =
+    friends.data?.find((friend) => friend.userId === partnerId)?.displayName ?? t("safety.partner");
+
   return (
     <main className={shell}>
       <SessionHeader
@@ -97,6 +105,7 @@ export default function SessionPage() {
         catalog={catalog.data}
         isHelper={state.session.helperId === me?.id}
         onLeave={() => setConfirmingLeave(true)}
+        actions={<SafetyMenu userId={partnerId} name={partnerName} sessionId={sessionId} />}
       />
       <SuggestionCard sessionId={sessionId} isHelper={state.session.helperId === me?.id} />
       <VideoCallSection sessionId={sessionId} />

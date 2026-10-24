@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { formatClock } from "../../components/Countdown.jsx";
+import SafetyMenu from "../../components/SafetyMenu.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
 
@@ -56,6 +57,7 @@ function PastSession({ session, meId }) {
 
 export default function FriendProfilePage() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const userId = Number(useParams().userId);
   const me = useMe().data;
   // El nombre sale de la lista de amigos (suele estar en caché si se llegó desde /amigos).
@@ -71,7 +73,14 @@ export default function FriendProfilePage() {
       <Link to="/amigos" className="inline-flex min-h-11 items-center text-primary underline">
         {t("history.back")}
       </Link>
-      <h1 className="text-2xl font-bold">{friend?.displayName ?? t("history.title")}</h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="text-2xl font-bold">{friend?.displayName ?? t("history.title")}</h1>
+        <SafetyMenu
+          userId={userId}
+          name={friend?.displayName ?? t("history.title")}
+          onFriendshipEnded={() => navigate("/amigos", { replace: true })}
+        />
+      </div>
       <h2 className="text-lg font-semibold text-text-muted">{t("history.sessions")}</h2>
       {history.isPending && (
         <ul role="status" aria-label={t("common.loading")} className="flex flex-col gap-2">

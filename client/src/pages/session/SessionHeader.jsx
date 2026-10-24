@@ -3,7 +3,7 @@ import { useI18n } from "../../i18n/index.jsx";
 
 // Banner del idioma activo y cuenta regresiva (hasta el cambio de fase o hasta el fin),
 // calculada desde los timestamps del servidor.
-export default function SessionHeader({ session, catalog, isHelper, onLeave }) {
+export default function SessionHeader({ session, catalog, isHelper, onLeave, actions }) {
   const { t, lang } = useI18n();
   const language = session.phase === 1 ? session.firstLanguage : session.secondLanguage;
   const info = catalog?.languages.find((item) => item.code === language);
@@ -15,13 +15,16 @@ export default function SessionHeader({ session, catalog, isHelper, onLeave }) {
     <header className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold">{t("session.title")}</h1>
-        <button
-          type="button"
-          onClick={onLeave}
-          className="min-h-11 rounded-full border border-danger px-5 font-semibold text-danger"
-        >
-          {t("session.leave")}
-        </button>
+        <div className="flex items-center gap-2">
+          {actions}
+          <button
+            type="button"
+            onClick={onLeave}
+            className="min-h-11 rounded-full border border-danger px-5 font-semibold text-danger"
+          >
+            {t("session.leave")}
+          </button>
+        </div>
       </div>
       <div className="flex items-center justify-between gap-3">
         <p
