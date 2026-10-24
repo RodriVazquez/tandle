@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from "react-router";
 import { useI18n } from "../i18n/index.jsx";
+import StreakBadge from "./StreakBadge.jsx";
 
 const ICON_PATHS = {
   discover: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3.5 5.5-2 5-5 2 2-5 5-2Z",
@@ -71,7 +72,10 @@ export default function AppShell() {
       >
         {t("common.skip")}
       </a>
-      <main id="contenido" className="mx-auto w-full max-w-[480px] px-4 pt-4 pb-24">
+      <header className="mx-auto flex w-full max-w-[480px] justify-end px-4 pt-3">
+        <StreakBadge />
+      </header>
+      <main id="contenido" className="mx-auto w-full max-w-[480px] px-4 pt-2 pb-24">
         <Outlet />
       </main>
       <nav

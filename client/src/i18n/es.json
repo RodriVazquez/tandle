@@ -278,5 +278,12 @@
   "flashcards.grades.good": "Bien",
   "flashcards.grades.easy": "Fácil",
   "flashcards.done": "¡Listo por hoy! Volvé mañana.",
-  "flashcards.back": "Volver a Practicar"
+  "flashcards.back": "Volver a Practicar",
+  "progress.title": "Racha y logros",
+  "progress.current": "Racha actual",
+  "progress.best": "Mejor racha",
+  "progress.achievements": "Logros",
+  "progress.streakLabel": "Racha: {count} días seguidos",
+  "achievement.locked": "Bloqueado",
+  "achievement.unlocked": "¡Logro desbloqueado: {name}!"
 }

@@ -278,5 +278,12 @@
   "flashcards.grades.good": "Good",
   "flashcards.grades.easy": "Easy",
   "flashcards.done": "All done for today! Come back tomorrow.",
-  "flashcards.back": "Back to Practice"
+  "flashcards.back": "Back to Practice",
+  "progress.title": "Streak and achievements",
+  "progress.current": "Current streak",
+  "progress.best": "Best streak",
+  "progress.achievements": "Achievements",
+  "progress.streakLabel": "Streak: {count} days in a row",
+  "achievement.locked": "Locked",
+  "achievement.unlocked": "Achievement unlocked: {name}!"
 }

@@ -8,6 +8,7 @@ import { useSyncPreferences } from "../../lib/theme.js";
 import DeleteAccountDialog from "./DeleteAccountDialog.jsx";
 import PreferencesSection from "./PreferencesSection.jsx";
 import ProfileEditor from "./ProfileEditor.jsx";
+import ProgressSection from "./ProgressSection.jsx";
 
 export const route = { path: "/perfil", layout: "app", guard: "onboarded" };
 
@@ -110,6 +111,7 @@ export default function ProfilePage() {
       {catalog.data && user && editing && (
         <ProfileEditor user={user} catalog={catalog.data} onDone={() => setEditing(false)} />
       )}
+      {user && <ProgressSection />}
       {user && <PreferencesSection user={user} />}
       {user?.role === "admin" && (
         <Link
