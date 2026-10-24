@@ -265,5 +265,18 @@
   "deleteAccount.password": "Password",
   "deleteAccount.wrongPassword": "The password is not correct.",
   "deleteAccount.cancel": "Cancel",
-  "deleteAccount.confirm": "Delete permanently"
+  "deleteAccount.confirm": "Delete permanently",
+  "practice.flashcards": "Flashcards",
+  "practice.flashcardsToday": "{count} to review today",
+  "practice.flashcardsDone": "Nothing left for today",
+  "practice.tutor": "AI tutor",
+  "flashcards.title": "Flashcards",
+  "flashcards.progress": "Card {current} of {total}",
+  "flashcards.reveal": "Show answer",
+  "flashcards.grades.again": "Again",
+  "flashcards.grades.hard": "Hard",
+  "flashcards.grades.good": "Good",
+  "flashcards.grades.easy": "Easy",
+  "flashcards.done": "All done for today! Come back tomorrow.",
+  "flashcards.back": "Back to Practice"
 }

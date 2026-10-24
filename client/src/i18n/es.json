@@ -265,5 +265,18 @@
   "deleteAccount.password": "Contraseña",
   "deleteAccount.wrongPassword": "La contraseña no es correcta.",
   "deleteAccount.cancel": "Cancelar",
-  "deleteAccount.confirm": "Eliminar definitivamente"
+  "deleteAccount.confirm": "Eliminar definitivamente",
+  "practice.flashcards": "Tarjetas",
+  "practice.flashcardsToday": "{count} para repasar hoy",
+  "practice.flashcardsDone": "Nada pendiente por hoy",
+  "practice.tutor": "Tutor IA",
+  "flashcards.title": "Tarjetas",
+  "flashcards.progress": "Tarjeta {current} de {total}",
+  "flashcards.reveal": "Mostrar respuesta",
+  "flashcards.grades.again": "Otra vez",
+  "flashcards.grades.hard": "Difícil",
+  "flashcards.grades.good": "Bien",
+  "flashcards.grades.easy": "Fácil",
+  "flashcards.done": "¡Listo por hoy! Volvé mañana.",
+  "flashcards.back": "Volver a Practicar"
 }
