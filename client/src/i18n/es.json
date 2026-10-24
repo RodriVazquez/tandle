@@ -285,5 +285,18 @@
   "progress.achievements": "Logros",
   "progress.streakLabel": "Racha: {count} días seguidos",
   "achievement.locked": "Bloqueado",
-  "achievement.unlocked": "¡Logro desbloqueado: {name}!"
+  "achievement.unlocked": "¡Logro desbloqueado: {name}!",
+  "practice.tutorToday": "{count} sesiones disponibles hoy",
+  "tutor.title": "Tutor IA",
+  "tutor.today": "Sesiones de hoy: {remaining} de {limit}",
+  "tutor.start": "Empezar",
+  "tutor.end": "Terminar",
+  "tutor.comeBack": "Volvé mañana a las {time}",
+  "tutor.unavailable": "El tutor no está disponible",
+  "tutor.typing": "El tutor está escribiendo…",
+  "tutor.message": "Tu mensaje",
+  "tutor.send": "Enviar",
+  "tutor.closed": "La sesión con el tutor terminó.",
+  "tutor.intro": "Practicá con el tutor en el idioma que estás aprendiendo: te corrige y te hace preguntas sobre tus intereses.",
+  "ai.refusal": "Prefiero no hablar de eso. ¿Probamos con otro tema?"
 }

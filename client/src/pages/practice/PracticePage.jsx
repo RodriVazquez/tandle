@@ -28,14 +28,20 @@ function FlashcardsEntry() {
   );
 }
 
-// El tutor IA llega en el paso 56: hasta entonces la entrada se ve pero no navega.
 function TutorEntry() {
   const { t } = useI18n();
+  const status = useQuery({ queryKey: ["ai", "status"], queryFn: () => api.get("/api/ai/status") });
+  let detail = t("common.loading");
+  if (status.isError) {
+    detail = t("common.error");
+  } else if (status.data) {
+    detail = t("practice.tutorToday", { count: status.data.remainingToday });
+  }
   return (
-    <div className={entryClass} aria-disabled="true">
+    <Link to="/practicar/tutor" className={entryClass}>
       <h2 className="text-xl font-semibold">{t("practice.tutor")}</h2>
-      <p className="text-text-muted">{t("common.comingSoon")}</p>
-    </div>
+      <p className="text-text-muted">{detail}</p>
+    </Link>
   );
 }
 

@@ -285,5 +285,18 @@
   "progress.achievements": "Achievements",
   "progress.streakLabel": "Streak: {count} days in a row",
   "achievement.locked": "Locked",
-  "achievement.unlocked": "Achievement unlocked: {name}!"
+  "achievement.unlocked": "Achievement unlocked: {name}!",
+  "practice.tutorToday": "{count} sessions left today",
+  "tutor.title": "AI tutor",
+  "tutor.today": "Today's sessions: {remaining} of {limit}",
+  "tutor.start": "Start",
+  "tutor.end": "End",
+  "tutor.comeBack": "Come back tomorrow at {time}",
+  "tutor.unavailable": "The tutor is not available",
+  "tutor.typing": "The tutor is typing…",
+  "tutor.message": "Your message",
+  "tutor.send": "Send",
+  "tutor.closed": "The tutor session has ended.",
+  "tutor.intro": "Practice with the tutor in the language you are learning: it corrects you and asks about your interests.",
+  "ai.refusal": "I'd rather not talk about that. Shall we try another topic?"
 }
