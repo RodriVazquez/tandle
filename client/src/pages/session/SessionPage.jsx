@@ -7,6 +7,7 @@ import { api, useMe } from "../../lib/api.js";
 import LeaveDialog from "./LeaveDialog.jsx";
 import SessionChat from "./SessionChat.jsx";
 import SessionHeader from "./SessionHeader.jsx";
+import SuggestionCard from "./SuggestionCard.jsx";
 import { useSession } from "./useSession.js";
 
 export const route = { path: "/sesion/:id", layout: "bare", guard: "onboarded" };
@@ -84,6 +85,7 @@ export default function SessionPage() {
         isHelper={state.session.helperId === me?.id}
         onLeave={() => setConfirmingLeave(true)}
       />
+      <SuggestionCard sessionId={sessionId} isHelper={state.session.helperId === me?.id} />
       {partnerAway && (
         <p
           data-testid="partner-disconnected"

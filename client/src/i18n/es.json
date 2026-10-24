@@ -161,5 +161,9 @@
   "history.sessions": "Sesiones anteriores",
   "history.duration": "Duración",
   "history.noMessages": "No escribieron mensajes en esta sesión.",
-  "history.empty": "Todavía no practicaron juntos."
+  "history.empty": "Todavía no practicaron juntos.",
+  "suggestion.title": "Idea para la charla",
+  "suggestion.waiting": "Buscando una pregunta para tu compañero…",
+  "suggestion.ask": "Sugerime algo",
+  "suggestion.error": "No pudimos traer otra sugerencia."
 }
