@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { createAdminRouter } from "./admin/routes.js";
+import { createAiRouter } from "./ai/routes.js";
 import { loadUser } from "./auth/guards.js";
 import { createAuthRouter } from "./auth/routes.js";
 import { createSessionMiddleware } from "./auth/session.js";
@@ -111,6 +112,7 @@ export function createApp(deps = {}) {
   app.use("/api", createSafetyRouter());
   app.use("/api", createFlashcardsRouter());
   app.use("/api", createProgressRouter());
+  app.use("/api", createAiRouter(deps));
   app.use("/api/admin", createAdminRouter());
   // Sólo los tests montan rutas propias (por ejemplo, una que lanza un error inesperado).
   deps.mountTestRoutes?.(app);

@@ -1,0 +1,38 @@
+import { Router } from "express";
+import { z } from "zod";
+import { requireOnboarded } from "../auth/guards.js";
+import { validate } from "../lib/http.js";
+import { createAiClient } from "./gateway.js";
+import { aiStatus, endSession, sendMessage, startSession } from "./tutor.js";
+
+const idParams = z.object({ id: z.coerce.number().int().positive() });
+const messageSchema = z.object({ content: z.string().trim().min(1).max(1000) });
+
+// deps.aiClient: los tests inyectan un falso (o null para simular que falta la clave).
+export function createAiRouter(deps = {}) {
+  const client = deps.aiClient === undefined ? createAiClient() : deps.aiClient;
+  const router = Router();
+
+  router.get("/ai/status", requireOnboarded, async (req, res) => {
+    res.json({ data: await aiStatus(req.user) });
+  });
+
+  router.post("/ai/sessions", requireOnboarded, async (req, res) => {
+    const session = await startSession(client, req.user);
+    res.status(201).json({ data: { session } });
+  });
+
+  router.post("/ai/sessions/:id/messages", requireOnboarded, async (req, res) => {
+    const { id } = validate(idParams, req.params);
+    const { content } = validate(messageSchema, req.body);
+    const { reply, closed } = await sendMessage(client, req.user, id, content);
+    res.json({ data: { reply, closed } });
+  });
+
+  router.post("/ai/sessions/:id/end", requireOnboarded, async (req, res) => {
+    const { id } = validate(idParams, req.params);
+    res.json({ data: { session: await endSession(req.user, id, "user") } });
+  });
+
+  return router;
+}
