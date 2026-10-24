@@ -10,11 +10,14 @@ export const socket = io({ autoConnect: false, withCredentials: true });
 // tiempo: cada payload con `serverNow` la actualiza. Binding vivo: leela al usarla.
 export let serverOffsetMs = 0;
 
-socket.onAny((_event, payload) => {
-  if (typeof payload?.serverNow === "number") {
-    serverOffsetMs = payload.serverNow - Date.now();
+// También lo usan las respuestas por ack que traen serverNow (onAny sólo ve eventos).
+export function syncServerClock(now) {
+  if (typeof now === "number") {
+    serverOffsetMs = now - Date.now();
   }
-});
+}
+
+socket.onAny((_event, payload) => syncServerClock(payload?.serverNow));
 
 // Hora actual según el reloj del servidor (ms epoch).
 export function serverNow() {
