@@ -5,6 +5,7 @@ import express from "express";
 import { loadUser } from "./auth/guards.js";
 import { createAuthRouter } from "./auth/routes.js";
 import { createSessionMiddleware } from "./auth/session.js";
+import { createCallsRouter } from "./calls/routes.js";
 import { config } from "./config.js";
 import { db } from "./db.js";
 import { createFriendsRouter } from "./friends/routes.js";
@@ -81,6 +82,7 @@ export function createApp(deps = {}) {
   app.use("/api", createMatchingRouter());
   app.use("/api", createFriendsRouter());
   app.use("/api", createSessionsRouter());
+  app.use("/api", createCallsRouter(deps));
 
   app.use("/api", notFound);
 
