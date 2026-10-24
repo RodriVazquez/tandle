@@ -761,7 +761,7 @@
       "server/index.js",
       "server/test/session-engine.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E4-T4",

@@ -1,7 +1,18 @@
 import http from "node:http";
 import { createApp } from "./app.js";
 import { config } from "./config.js";
+import { db } from "./db.js";
 import { attachRealtime } from "./realtime/io.js";
+
+// La presencia y los relojes de sesión viven en memoria y se perdieron con el reinicio:
+// las sesiones que quedaron abiertas no pueden seguir.
+const orphans = await db.raw(
+  `update tandem_sessions set ended_at = now(), end_reason = 'partner_disconnected'
+   where ended_at is null`,
+);
+console.log(
+  JSON.stringify({ level: "info", msg: "orphan_sessions_closed", count: orphans.rowCount }),
+);
 
 const app = createApp();
 const server = http.createServer(app);

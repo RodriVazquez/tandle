@@ -54,7 +54,12 @@ export function createPresence() {
   }
 
   function setInSession(userId, inSession) {
-    entry(userId).inSession = inSession;
+    const state = entry(userId);
+    state.inSession = inSession;
+    // Terminó la sesión de alguien sin sockets: no queda nada que recordar.
+    if (!inSession && state.sockets.size === 0) {
+      users.delete(userId);
+    }
   }
 
   function setAccountStatus(userId, status) {

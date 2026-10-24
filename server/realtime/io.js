@@ -92,13 +92,23 @@ export function attachRealtime(httpServer, app) {
         }),
       );
       invites.register(socket);
+      sessions.registerSessionHandlers(socket);
 
       socket.on(
         "disconnect",
-        safely(() => changePresence(user.id, () => presence.disconnect(user.id, socket.id))),
+        safely(async () => {
+          let wasLast = false;
+          await changePresence(user.id, () => {
+            wasLast = presence.disconnect(user.id, socket.id);
+          });
+          if (wasLast && !closing) {
+            sessions.onLastSocketDisconnected(user.id);
+          }
+        }),
       );
 
       await changePresence(user.id, () => presence.connect(user.id, socket.id, user.status));
+      await sessions.onSocketConnected(user.id, socket);
       const statuses = {};
       for (const friendId of await friendIdsOf(user.id)) {
         statuses[friendId] = presence.statusOf(friendId);
