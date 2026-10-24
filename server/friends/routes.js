@@ -1,23 +1,20 @@
 import { Router } from "express";
+import { z } from "zod";
 import { requireOnboarded } from "../auth/guards.js";
 import { db } from "../db.js";
 import { ageFrom } from "../lib/age.js";
+import { AppError, validate } from "../lib/http.js";
+import { FRIENDSHIP_FROM, friendshipBetween, notifyFriendshipEnded } from "../safety/visibility.js";
 
-// Matches vigentes, sin bloqueo en ningún sentido y con el otro lado no borrado.
 const FRIENDS_SQL = `
 select m.id as match_id, u.id, u.display_name, u.birth_date, u.native_language,
        u.learning_language, u.level, u.avatar_preset, (u.avatar_path is not null) as has_photo,
        u.status as account_status
-from matches m
-join users u on u.id = case when m.user_a_id = :me then m.user_b_id else m.user_a_id end
-where (m.user_a_id = :me or m.user_b_id = :me)
-  and m.unmatched_at is null
-  and u.status <> 'deleted'
-  and not exists (select 1 from blocks b
-                  where (b.blocker_id = :me and b.blocked_id = u.id)
-                     or (b.blocker_id = u.id and b.blocked_id = :me))
+${FRIENDSHIP_FROM}
 order by lower(u.display_name), u.id
 `;
+
+const friendParams = z.object({ userId: z.coerce.number().int().positive() });
 
 // Sin servidor realtime adjunto (supertest pelado) nadie está conectado: todos offline.
 // Una cuenta oculta se ve offline aunque tenga sockets abiertos.
@@ -47,6 +44,22 @@ export function createFriendsRouter() {
         status: presenceStatus(req.app, row),
       })),
     });
+  });
+
+  // Unmatch: deshace la amistad sin bloquear.
+  router.delete("/friends/:userId", requireOnboarded, async (req, res) => {
+    const { userId } = validate(friendParams, req.params);
+    const me = req.user.id;
+    const friendship = await friendshipBetween(me, userId);
+    if (!friendship) {
+      throw new AppError(404, "NOT_FOUND", "No son amigos");
+    }
+    await db("matches")
+      .where({ id: friendship.matchId })
+      .whereNull("unmatched_at")
+      .update({ unmatched_at: db.fn.now() });
+    notifyFriendshipEnded(req.app, me, userId);
+    res.status(204).end();
   });
 
   return router;
