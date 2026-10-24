@@ -17,6 +17,8 @@ import { createSecurityMiddleware, permissionsPolicy } from "./lib/security.js";
 import { createMatchingRouter } from "./matching/routes.js";
 import { createPlacementRouter } from "./placement/routes.js";
 import { createProfileRouter } from "./profile/routes.js";
+import { registerProgressListeners } from "./progress/achievements.js";
+import { createProgressRouter } from "./progress/routes.js";
 import { createSafetyRouter } from "./safety/routes.js";
 import { createSessionsRouter } from "./sessions/routes.js";
 
@@ -67,6 +69,7 @@ function createErrorHandler(logger) {
 }
 
 export function createApp(deps = {}) {
+  registerProgressListeners();
   const app = express();
   const logger = deps.logger ?? defaultLogger;
   app.use(requestContext(logger));
@@ -107,6 +110,7 @@ export function createApp(deps = {}) {
   app.use("/api", createCallsRouter(deps));
   app.use("/api", createSafetyRouter());
   app.use("/api", createFlashcardsRouter());
+  app.use("/api", createProgressRouter());
   app.use("/api/admin", createAdminRouter());
   // Sólo los tests montan rutas propias (por ejemplo, una que lanza un error inesperado).
   deps.mountTestRoutes?.(app);
