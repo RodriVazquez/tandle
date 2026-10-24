@@ -876,7 +876,7 @@
       "server/realtime/sessions.js",
       "server/test/suggestions.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E4-T8",
