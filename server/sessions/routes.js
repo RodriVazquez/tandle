@@ -1,14 +1,24 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireOnboarded } from "../auth/guards.js";
+import { config } from "../config.js";
 import { db } from "../db.js";
 import { AppError, validate } from "../lib/http.js";
+import { absoluteUploadPath, audioExtension, saveUpload, voiceUpload } from "../lib/uploads.js";
 import { serializeMessage, serializeSession } from "./serialize.js";
 
 const sessionParams = z.object({ id: z.coerce.number().int().positive() });
 const friendParams = z.object({ userId: z.coerce.number().int().positive() });
+const voiceParams = z.object({
+  id: z.coerce.number().int().positive(),
+  messageId: z.coerce.number().int().positive(),
+});
+const voiceBody = z.object({
+  durationMs: z.coerce.number().int().min(1).max(config.uploads.maxVoiceMs),
+});
 
 const notFound = () => new AppError(404, "NOT_FOUND", "No encontrado");
+const forbidden = () => new AppError(403, "FORBIDDEN", "No participás de esta sesión");
 
 // Sesión con los idiomas nativos de los dos participantes (para saber quién ayuda en cada fase).
 function sessionsQuery() {
@@ -92,6 +102,76 @@ export function createSessionsRouter() {
         messages: messages.filter((message) => message.sessionId === row.id),
       })),
     });
+  });
+
+  // Notas de voz: sólo participantes, y sólo en una sesión extendida y abierta. Se valida antes de
+  // recibir el archivo, así una subida que se va a rechazar no llega a leerse.
+  async function voiceSessionGuard(req, _res, next) {
+    const { id } = validate(sessionParams, req.params);
+    const row = await db("tandem_sessions").where({ id }).first();
+    if (!row || ![row.inviter_id, row.invitee_id].includes(req.user.id)) {
+      throw forbidden();
+    }
+    if (!row.extended || row.ended_at) {
+      throw new AppError(
+        403,
+        "VOICE_LOCKED",
+        "Las notas de voz se habilitan al extender la sesión",
+      );
+    }
+    req.voiceSession = row;
+    next();
+  }
+
+  router.post(
+    "/sessions/:id/voice",
+    requireOnboarded,
+    voiceSessionGuard,
+    voiceUpload,
+    async (req, res) => {
+      if (!req.file) {
+        throw new AppError(422, "VALIDATION_ERROR", "Datos inválidos", {
+          audio: ["Falta el audio"],
+        });
+      }
+      const extension = audioExtension(req.file.mimetype);
+      if (!extension) {
+        throw new AppError(415, "UNSUPPORTED_MEDIA", "El audio debe ser webm, ogg o mp4");
+      }
+      const { durationMs } = validate(voiceBody, req.body);
+      const session = req.voiceSession;
+      const audioPath = await saveUpload("voice", req.file.buffer, extension);
+      const inserted = await db("session_messages")
+        .insert({
+          session_id: session.id,
+          sender_id: req.user.id,
+          kind: "voice",
+          audio_path: audioPath,
+          audio_mime: req.file.mimetype.split(";")[0].trim().toLowerCase(),
+          audio_duration_ms: durationMs,
+        })
+        .returning("*");
+      const message = serializeMessage(inserted[0]);
+      req.app.locals.realtime?.io.to(`session:${session.id}`).emit("session:message", { message });
+      res.status(201).json({ data: { message } });
+    },
+  );
+
+  router.get("/sessions/:id/voice/:messageId", requireOnboarded, async (req, res) => {
+    const { id, messageId } = validate(voiceParams, req.params);
+    const session = await db("tandem_sessions").where({ id }).first();
+    if (!session || ![session.inviter_id, session.invitee_id].includes(req.user.id)) {
+      throw forbidden();
+    }
+    const message = await db("session_messages")
+      .where({ id: messageId, session_id: id, kind: "voice" })
+      .first();
+    if (!message) {
+      throw notFound();
+    }
+    res.type(message.audio_mime);
+    res.set("Cache-Control", "private, max-age=300");
+    res.sendFile(absoluteUploadPath(message.audio_path));
   });
 
   return router;

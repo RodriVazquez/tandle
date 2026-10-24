@@ -5,14 +5,33 @@ import multer from "multer";
 import { config } from "../config.js";
 import { AppError } from "./http.js";
 
-const avatarMulter = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: config.uploads.maxBytes, files: 1 },
-}).single("avatar");
-
+// Un archivo en memoria por request, con el tope de config.uploads.maxBytes.
 // Un MulterError no trae status: sin este mapeo un archivo grande terminaría en 500.
-export function avatarUpload(req, res, next) {
-  avatarMulter(req, res, (error) => {
+function memoryUpload(field) {
+  const parse = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: config.uploads.maxBytes, files: 1 },
+  }).single(field);
+  return (req, res, next) => mapMulterErrors(parse, req, res, next);
+}
+
+export const avatarUpload = memoryUpload("avatar");
+export const voiceUpload = memoryUpload("audio");
+
+// Tipos de audio aceptados, comparados sin parámetros: "audio/webm;codecs=opus" → "audio/webm".
+// Safari graba audio/mp4.
+const AUDIO_EXTENSIONS = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a" };
+
+export function audioExtension(mime) {
+  const base = String(mime ?? "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  return AUDIO_EXTENSIONS[base] ?? null;
+}
+
+function mapMulterErrors(parse, req, res, next) {
+  parse(req, res, (error) => {
     if (!error) {
       next();
       return;
