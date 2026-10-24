@@ -115,5 +115,19 @@
   "friends.goDiscover": "Go to Discover",
   "presence.available": "Available",
   "presence.busy": "Busy",
-  "presence.offline": "Offline"
+  "presence.offline": "Offline",
+  "invite.send": "Invite to practice",
+  "invite.waiting": "Waiting for an answer…",
+  "invite.declined": "Your invitation was declined",
+  "invite.expired": "The invitation expired without an answer",
+  "invite.received": "{name} invites you to practice",
+  "invite.expiresIn": "Expires in",
+  "invite.accept": "Accept",
+  "invite.decline": "Decline",
+  "invite.errors.NOT_AVAILABLE": "They're not available right now. Try again later.",
+  "invite.errors.NOT_FRIENDS": "You're no longer friends.",
+  "invite.errors.INVITE_PENDING": "There's already a pending invitation between you.",
+  "invite.errors.INVITE_EXPIRED": "The invitation has already expired.",
+  "invite.errors.VALIDATION_ERROR": "The invitation couldn't be sent.",
+  "invite.errors.INTERNAL": "Something went wrong. Please try again."
 }

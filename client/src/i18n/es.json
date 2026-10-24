@@ -115,5 +115,19 @@
   "friends.goDiscover": "Ir a Descubrir",
   "presence.available": "Disponible",
   "presence.busy": "Ocupado",
-  "presence.offline": "Desconectado"
+  "presence.offline": "Desconectado",
+  "invite.send": "Invitar a practicar",
+  "invite.waiting": "Esperando respuesta…",
+  "invite.declined": "Tu invitación fue rechazada",
+  "invite.expired": "La invitación venció sin respuesta",
+  "invite.received": "{name} te invita a practicar",
+  "invite.expiresIn": "Vence en",
+  "invite.accept": "Aceptar",
+  "invite.decline": "Rechazar",
+  "invite.errors.NOT_AVAILABLE": "Ahora no está disponible. Probá en un rato.",
+  "invite.errors.NOT_FRIENDS": "Ya no son amigos.",
+  "invite.errors.INVITE_PENDING": "Ya hay una invitación pendiente entre ustedes.",
+  "invite.errors.INVITE_EXPIRED": "La invitación ya venció.",
+  "invite.errors.VALIDATION_ERROR": "No se pudo enviar la invitación.",
+  "invite.errors.INTERNAL": "Algo salió mal. Probá de nuevo."
 }

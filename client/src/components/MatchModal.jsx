@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import { useEffect, useId, useSyncExternalStore } from "react";
 import { Link } from "react-router";
 import { useI18n } from "../i18n/index.jsx";
+import { useDialogFocus } from "../lib/useDialogFocus.js";
 import Avatar from "./Avatar.jsx";
 
 // Store mínimo a nivel de módulo: un único diálogo de match aunque <MatchModal /> esté montado en
@@ -41,52 +42,20 @@ function closeMatch() {
   publish();
 }
 
-function focusableIn(node) {
-  return [...node.querySelectorAll("a[href], button:not([disabled])")];
-}
-
 function MatchDialog({ match }) {
   const { t } = useI18n();
   const titleId = useId();
-  const dialog = useRef(null);
-
-  useEffect(() => {
-    const previous = document.activeElement;
-    focusableIn(dialog.current)[0]?.focus();
-    return () => previous?.focus?.();
-  }, []);
-
-  // Foco atrapado: Tab y Shift+Tab dan la vuelta dentro del diálogo; Escape cierra.
-  function handleKeyDown(event) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeMatch();
-      return;
-    }
-    if (event.key !== "Tab") {
-      return;
-    }
-    const items = focusableIn(dialog.current);
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  const dialog = useDialogFocus(closeMatch);
 
   const { user } = match;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/50 px-4">
       <div
-        ref={dialog}
+        ref={dialog.ref}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        onKeyDown={handleKeyDown}
+        onKeyDown={dialog.onKeyDown}
         className="flex w-full max-w-[400px] flex-col items-center gap-4 rounded-card bg-surface p-6 text-center shadow-modal"
       >
         <Avatar

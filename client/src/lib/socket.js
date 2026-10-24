@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { io } from "socket.io-client";
 import { useMe } from "./api.js";
 
@@ -15,6 +15,25 @@ socket.onAny((_event, payload) => {
     serverOffsetMs = payload.serverNow - Date.now();
   }
 });
+
+// Hora actual según el reloj del servidor (ms epoch).
+export function serverNow() {
+  return Date.now() + serverOffsetMs;
+}
+
+function subscribeConnection(listener) {
+  socket.on("connect", listener);
+  socket.on("disconnect", listener);
+  return () => {
+    socket.off("connect", listener);
+    socket.off("disconnect", listener);
+  };
+}
+
+// true mientras el socket está conectado; re-renderiza al conectar y al desconectar.
+export function useSocketConnected() {
+  return useSyncExternalStore(subscribeConnection, () => socket.connected);
+}
 
 let connectedUserId = null;
 
