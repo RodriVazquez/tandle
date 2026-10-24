@@ -4,11 +4,13 @@ import { Link, useParams } from "react-router";
 import Countdown from "../../components/Countdown.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
+import ExtendModal from "./ExtendModal.jsx";
 import LeaveDialog from "./LeaveDialog.jsx";
 import SessionChat from "./SessionChat.jsx";
 import SessionHeader from "./SessionHeader.jsx";
 import SuggestionCard from "./SuggestionCard.jsx";
 import { useSession } from "./useSession.js";
+import VoiceRecorder from "./VoiceRecorder.jsx";
 
 export const route = { path: "/sesion/:id", layout: "bare", guard: "onboarded" };
 
@@ -51,7 +53,17 @@ export default function SessionPage() {
   const { t } = useI18n();
   const sessionId = Number(useParams().id);
   const me = useMe().data;
-  const { state, ended, error, partnerAway, send, leave } = useSession(sessionId);
+  const {
+    state,
+    ended,
+    error,
+    partnerAway,
+    extendPrompt,
+    send,
+    leave,
+    respondExtension,
+    addMessage,
+  } = useSession(sessionId);
   const [confirmingLeave, setConfirmingLeave] = useState(false);
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: () => api.get("/api/catalog") });
 
@@ -97,8 +109,16 @@ export default function SessionPage() {
         </p>
       )}
       <SessionChat messages={state.messages} meId={me?.id} onSend={send} />
+      {state.session.extended && <VoiceRecorder sessionId={sessionId} onSent={addMessage} />}
       {confirmingLeave && (
         <LeaveDialog onConfirm={confirmLeave} onCancel={() => setConfirmingLeave(false)} />
+      )}
+      {extendPrompt && (
+        <ExtendModal
+          deadline={extendPrompt.deadline}
+          accepted={extendPrompt.accepted}
+          onRespond={respondExtension}
+        />
       )}
     </main>
   );

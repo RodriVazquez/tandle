@@ -13,6 +13,7 @@ export function useSession(sessionId) {
   const [ended, setEnded] = useState(null); // { reason }
   const [error, setError] = useState(null); // código del ack
   const [partnerAway, setPartnerAway] = useState(null); // { graceEndsAt }
+  const [extendPrompt, setExtendPrompt] = useState(null); // { deadline, accepted }
 
   const join = useCallback(async () => {
     const ack = await emitWithAck("session:join", { sessionId });
@@ -40,6 +41,7 @@ export function useSession(sessionId) {
     setEnded(null);
     setError(null);
     setPartnerAway(null);
+    setExtendPrompt(null);
     join();
   }, [join]);
 
@@ -71,9 +73,38 @@ export function useSession(sessionId) {
   useSocketEvent("session:ended", (payload) => {
     if (isThisSession(payload)) {
       setPartnerAway(null);
+      setExtendPrompt(null);
       setEnded({ reason: payload.reason });
     }
   });
+  useSocketEvent("session:extend-prompt", (payload) => {
+    if (isThisSession(payload)) {
+      setExtendPrompt({ deadline: payload.deadline, accepted: false });
+    }
+  });
+  useSocketEvent("session:extended", (payload) => {
+    if (isThisSession(payload)) {
+      setExtendPrompt(null);
+      setState((current) =>
+        current ? { ...current, session: { ...current.session, extended: true } } : current,
+      );
+    }
+  });
+
+  async function respondExtension(accept) {
+    const ack = await emitWithAck("session:extend-response", { sessionId, accept });
+    if (ack?.ok && accept) {
+      setExtendPrompt((current) => (current ? { ...current, accepted: true } : current));
+    }
+    return ack;
+  }
+
+  // Mensajes que llegan por otra vía (la respuesta HTTP de una nota de voz).
+  function addMessage(message) {
+    setState((current) =>
+      current ? { ...current, messages: appendUnique(current.messages, message) } : current,
+    );
+  }
 
   async function send(body) {
     const ack = await emitWithAck("session:message", { sessionId, body });
@@ -89,5 +120,15 @@ export function useSession(sessionId) {
     return emitWithAck("session:leave", { sessionId });
   }
 
-  return { state, ended, error, partnerAway, send, leave };
+  return {
+    state,
+    ended,
+    error,
+    partnerAway,
+    extendPrompt,
+    send,
+    leave,
+    respondExtension,
+    addMessage,
+  };
 }

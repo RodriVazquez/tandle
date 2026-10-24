@@ -14,8 +14,28 @@ function Message({ message, mine }) {
           : "self-start border border-border bg-surface text-text"
       }`}
     >
-      <p className="whitespace-pre-wrap break-words">{message.body}</p>
+      {message.kind === "voice" ? (
+        <VoiceMessage message={message} />
+      ) : (
+        <p className="whitespace-pre-wrap break-words">{message.body}</p>
+      )}
     </li>
+  );
+}
+
+// Nota de voz: el audio se sirve por la ruta con guarda (sólo participantes).
+function VoiceMessage({ message }) {
+  const { t } = useI18n();
+  return (
+    <audio
+      controls
+      preload="metadata"
+      aria-label={t("voice.note")}
+      src={`/api/sessions/${message.sessionId}/voice/${message.id}`}
+      className="max-w-full"
+    >
+      <track kind="captions" />
+    </audio>
   );
 }
 

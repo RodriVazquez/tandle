@@ -165,5 +165,22 @@
   "suggestion.title": "Idea para la charla",
   "suggestion.waiting": "Buscando una pregunta para tu compañero…",
   "suggestion.ask": "Sugerime algo",
-  "suggestion.error": "No pudimos traer otra sugerencia."
+  "suggestion.error": "No pudimos traer otra sugerencia.",
+  "extension.title": "¿Extender la sesión?",
+  "extension.body": "Si los dos eligen extender, siguen practicando sin límite de tiempo y pueden mandarse notas de voz.",
+  "extension.timeLeft": "Tiempo para decidir:",
+  "extension.extend": "Extender",
+  "extension.end": "Terminar",
+  "extension.waiting": "Esperando a tu compañero…",
+  "voice.record": "Grabar nota de voz",
+  "voice.stop": "Detener y enviar",
+  "voice.uploading": "Enviando…",
+  "voice.note": "Nota de voz",
+  "voice.unsupported": "Tu navegador no permite grabar audio",
+  "voice.errors.MIC_DENIED": "No pudimos usar el micrófono. Revisá los permisos del navegador.",
+  "voice.errors.VOICE_LOCKED": "Las notas de voz se habilitan al extender la sesión.",
+  "voice.errors.PAYLOAD_TOO_LARGE": "La nota supera los 2 MB.",
+  "voice.errors.UNSUPPORTED_MEDIA": "Este formato de audio no está permitido.",
+  "voice.errors.VALIDATION_ERROR": "La nota tiene que durar como máximo 60 segundos.",
+  "voice.errors.INTERNAL": "No se pudo enviar la nota. Probá de nuevo."
 }
