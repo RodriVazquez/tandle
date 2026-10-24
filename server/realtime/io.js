@@ -127,9 +127,15 @@ export function attachRealtime(httpServer, app) {
     }
   }
 
+  // Sólo a los sockets del dueño del logro; si no está conectado, lo ve en su perfil.
+  function onAchievementUnlocked({ userId, key }) {
+    emitToUser(userId, "achievement:unlocked", { key });
+  }
+
   const subscriptions = [
     [EVENTS.MATCH_CREATED, safely(onMatchCreated)],
     [EVENTS.USER_STATUS_CHANGED, safely(onUserStatusChanged)],
+    [EVENTS.ACHIEVEMENT_UNLOCKED, onAchievementUnlocked],
   ];
   for (const [event, handler] of subscriptions) {
     events.on(event, handler);
