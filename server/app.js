@@ -12,6 +12,7 @@ import { db } from "./db.js";
 import { createFlashcardsRouter } from "./flashcards/routes.js";
 import { createFriendsRouter } from "./friends/routes.js";
 import { requireClientHeader } from "./lib/http.js";
+import { logger as defaultLogger, requestContext } from "./lib/logger.js";
 import { createMatchingRouter } from "./matching/routes.js";
 import { createPlacementRouter } from "./placement/routes.js";
 import { createProfileRouter } from "./profile/routes.js";
@@ -39,24 +40,37 @@ function notFound(_req, _res, next) {
   next(error);
 }
 
-function errorHandler(err, _req, res, _next) {
-  const status = Number.isInteger(err.status) ? err.status : 500;
-  const hasCode = typeof err.code === "string" && /^[A-Z_]+$/.test(err.code);
-  const code = hasCode && status !== 500 ? err.code : (STATUS_CODES[status] ?? "INTERNAL");
-  const message = status === 500 ? "Error interno del servidor" : err.message;
-  if (status === 500) {
-    console.error(err);
-  }
-  const body = { error: { code, message } };
-  if (err.details) {
-    body.error.details = err.details;
-  }
-  res.status(status).json(body);
+// Nunca manda stack ni el mensaje interno de un 500: eso queda sólo en el log, con el request id.
+function createErrorHandler(logger) {
+  return (err, req, res, _next) => {
+    const raw = Number.isInteger(err.status) ? err.status : 500;
+    const status = raw >= 400 && raw < 600 ? raw : 500;
+    const hasCode = typeof err.code === "string" && /^[A-Z_]+$/.test(err.code);
+    const internal = status === 500;
+    const code = hasCode && !internal ? err.code : (STATUS_CODES[status] ?? "INTERNAL");
+    const message = internal ? "Error interno del servidor" : err.message;
+    if (status >= 500) {
+      logger.error("unhandled_error", {
+        requestId: req.id,
+        method: req.method,
+        path: req.originalUrl.split("?")[0],
+        err,
+      });
+    }
+    const body = { error: { code, message, requestId: req.id } };
+    if (err.details && !internal) {
+      body.error.details = err.details;
+    }
+    res.status(status).json(body);
+  };
 }
 
 export function createApp(deps = {}) {
   const app = express();
+  const logger = deps.logger ?? defaultLogger;
+  app.use(requestContext(logger));
   app.locals.deps = deps;
+  app.locals.logger = logger;
   app.disable("x-powered-by");
   if (config.isProduction) {
     app.set("trust proxy", 1);
@@ -69,12 +83,14 @@ export function createApp(deps = {}) {
   app.use(requireClientHeader);
   app.use(loadUser);
 
-  app.get("/api/health", async (_req, res) => {
+  app.get("/api/health", async (req, res) => {
     try {
       await db.raw("select 1");
       res.json({ data: { ok: true, db: "up" } });
     } catch {
-      res.status(503).json({ error: { code: "DB_UNAVAILABLE", message: "La base no responde" } });
+      res.status(503).json({
+        error: { code: "DB_UNAVAILABLE", message: "La base no responde", requestId: req.id },
+      });
     }
   });
 
@@ -89,6 +105,8 @@ export function createApp(deps = {}) {
   app.use("/api", createSafetyRouter());
   app.use("/api", createFlashcardsRouter());
   app.use("/api/admin", createAdminRouter());
+  // Sólo los tests montan rutas propias (por ejemplo, una que lanza un error inesperado).
+  deps.mountTestRoutes?.(app);
 
   app.use("/api", notFound);
 
@@ -100,6 +118,6 @@ export function createApp(deps = {}) {
     });
   }
 
-  app.use(errorHandler);
+  app.use(createErrorHandler(logger));
   return app;
 }
