@@ -1492,7 +1492,7 @@
       ".github/workflows/ci.yml",
       "docs/deploy-railway.md"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E6-T7",
