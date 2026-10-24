@@ -1442,7 +1442,7 @@
       "server/app.js",
       "server/test/security.test.js"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E6-T5",

@@ -13,6 +13,7 @@ import { createFlashcardsRouter } from "./flashcards/routes.js";
 import { createFriendsRouter } from "./friends/routes.js";
 import { requireClientHeader } from "./lib/http.js";
 import { logger as defaultLogger, requestContext } from "./lib/logger.js";
+import { createSecurityMiddleware, permissionsPolicy } from "./lib/security.js";
 import { createMatchingRouter } from "./matching/routes.js";
 import { createPlacementRouter } from "./placement/routes.js";
 import { createProfileRouter } from "./profile/routes.js";
@@ -69,6 +70,8 @@ export function createApp(deps = {}) {
   const app = express();
   const logger = deps.logger ?? defaultLogger;
   app.use(requestContext(logger));
+  app.use(createSecurityMiddleware());
+  app.use(permissionsPolicy);
   app.locals.deps = deps;
   app.locals.logger = logger;
   app.disable("x-powered-by");
