@@ -10,6 +10,7 @@ import SessionChat from "./SessionChat.jsx";
 import SessionHeader from "./SessionHeader.jsx";
 import SuggestionCard from "./SuggestionCard.jsx";
 import { useSession } from "./useSession.js";
+import VideoCallSection from "./VideoCallSection.jsx";
 import VoiceRecorder from "./VoiceRecorder.jsx";
 
 export const route = { path: "/sesion/:id", layout: "bare", guard: "onboarded" };
@@ -98,6 +99,7 @@ export default function SessionPage() {
         onLeave={() => setConfirmingLeave(true)}
       />
       <SuggestionCard sessionId={sessionId} isHelper={state.session.helperId === me?.id} />
+      <VideoCallSection sessionId={sessionId} />
       {partnerAway && (
         <p
           data-testid="partner-disconnected"
