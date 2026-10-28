@@ -37,7 +37,7 @@ test("sesiones del día, tutor no disponible y vuelta mañana", async ({ browser
   ]);
   await page.reload();
   await expect(page.getByText("Sesiones de hoy: 0 de 2")).toBeVisible();
-  await expect(page.getByTestId("tutor-come-back")).toHaveText(/Volvé mañana a las \d\d:\d\d/);
+  await expect(page.getByTestId("tutor-come-back")).toHaveText(/Vuelve mañana a las \d\d:\d\d/);
   await expect(page.getByRole("button", { name: "Empezar", exact: true })).toHaveCount(0);
   await context.close();
 });

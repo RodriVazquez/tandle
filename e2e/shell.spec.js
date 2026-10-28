@@ -48,7 +48,7 @@ test("a 375px no hay scroll horizontal y los CTA miden 44px", async ({ page }) =
     return root.scrollWidth - root.clientWidth;
   });
   expect(overflow).toBe(0);
-  for (const name of ["Crear cuenta", "Entrar"]) {
+  for (const name of ["Crear cuenta", "Iniciar sesión"]) {
     const box = await page.getByRole("link", { name, exact: true }).boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   }

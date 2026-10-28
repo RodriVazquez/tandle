@@ -64,13 +64,13 @@ test("un like mutuo avisa en vivo y muestra un único diálogo", async ({ browse
   expect(like.status()).toBe(200);
   const pageC = await contextC.newPage();
   await pageC.goto("/amigos");
-  await expect(pageC.getByText(/Todavía no tenés amigos/)).toBeVisible();
+  await expect(pageC.getByText(/Todavía no tienes amigos/)).toBeVisible();
 
   const contextD = await loginContext(browser, d);
   const pageD = await contextD.newPage();
   await pageD.goto("/descubrir");
   await expect(pageD.getByTestId("candidate")).toContainText("Clara E2E");
-  await pageD.getByRole("button", { name: "Me gusta", exact: true }).click();
+  await pageD.getByRole("button", { name: "Quiero practicar", exact: true }).click();
 
   // C, que estaba en /amigos, recibe match:new: ve el diálogo y a D en la lista sin recargar.
   await expect(pageC.getByRole("dialog", { name: "¡Nuevo match!" })).toBeVisible();
@@ -98,7 +98,7 @@ test("un usuario sin amigos ve el estado vacío", async ({ browser }) => {
   const context = await loginContext(browser, lonely);
   const page = await context.newPage();
   await page.goto("/amigos");
-  await expect(page.getByText(/Todavía no tenés amigos/)).toBeVisible();
+  await expect(page.getByText(/Todavía no tienes amigos/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Ir a Descubrir" })).toBeVisible();
   await context.close();
 });

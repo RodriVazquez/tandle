@@ -34,9 +34,9 @@ test("la tarjeta sigue al helper y pide otra pregunta", async ({ browser }) => {
   await expect(textA).toBeVisible();
   await expect(pageB.getByTestId("suggestion")).toHaveCount(0);
 
-  // "Sugerime algo" trae otra pregunta: el par no repite mientras queden sin usar.
+  // "Sugiéreme algo" trae otra pregunta: el par no repite mientras queden sin usar.
   const before = await textA.textContent();
-  await pageA.getByRole("button", { name: "Sugerime algo" }).click();
+  await pageA.getByRole("button", { name: "Sugiéreme algo" }).click();
   await expect(textA).not.toHaveText(before);
 
   // Al cambiar de fase ayuda B: la tarjeta pasa de A a B.

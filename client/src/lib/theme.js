@@ -46,10 +46,10 @@ function followSystem() {
   window.addEventListener("focus", sync);
   window.addEventListener("pageshow", sync);
   stopSystem = () => {
-    if (query?.removeEventListener) {
-      query.removeEventListener("change", sync);
+    if (systemQuery?.removeEventListener) {
+      systemQuery.removeEventListener("change", sync);
     } else {
-      query?.removeListener?.(sync);
+      systemQuery?.removeListener?.(sync);
     }
     document.removeEventListener("visibilitychange", onVisible);
     window.removeEventListener("focus", sync);

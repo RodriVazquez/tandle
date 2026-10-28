@@ -10,7 +10,7 @@ async function loginThroughUi(page, user) {
   await page.goto("/entrar");
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Contraseña").fill(user.password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
 }
 
 test("un visitante anónimo en /descubrir va a /entrar con next", async ({ page }) => {

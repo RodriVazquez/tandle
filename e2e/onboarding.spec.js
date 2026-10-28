@@ -33,17 +33,17 @@ test("completa el onboarding y llega al test de nivel", async ({ browser }) => {
   await page.getByRole("button", { name: "Música" }).click();
   await page.getByRole("button", { name: "Viajes" }).click();
   await expect(next).toBeDisabled();
-  await expect(page.getByText("Elegí entre 3 y 8 intereses")).toBeVisible();
+  await expect(page.getByText("Elige entre 3 y 8 intereses")).toBeVisible();
   await page.getByRole("button", { name: "Cocina" }).click();
   await expect(next).toBeEnabled();
   await next.click();
 
   await expectMobileLayout(page);
-  const fox = page.getByRole("radio", { name: "Zorro" });
-  // createReadyUser ya trae "fox": se elige otro antes para que el clic en Zorro cuente.
-  await page.getByText("Búho", { exact: true }).click();
+  const fox = page.getByRole("radio", { name: "Zeli" });
+  // createReadyUser ya trae "fox" (Zeli): se elige otro (Ode) antes para que el clic en Zeli cuente.
+  await page.getByText("Ode", { exact: true }).click();
   await expect(fox).not.toBeChecked();
-  await page.getByText("Zorro", { exact: true }).click();
+  await page.getByText("Zeli", { exact: true }).click();
   await expect(fox).toBeChecked();
 
   // Volver un paso conserva lo elegido.

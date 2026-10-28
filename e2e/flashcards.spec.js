@@ -39,7 +39,7 @@ test("un usuario nuevo repasa sus 10 tarjetas del día", async ({ browser }) => 
     }
     await page.getByRole("button", { name: "Bien", exact: true }).click();
   }
-  await expect(page.getByText("¡Listo por hoy! Volvé mañana.")).toBeVisible();
+  await expect(page.getByText("¡Listo por hoy! Vuelve mañana.")).toBeVisible();
   expect(await db("flashcard_reviews").where({ user_id: user.id })).toHaveLength(10);
   await context.close();
 });
