@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import SendButton from "../../components/SendButton.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 
 const MAX_LENGTH = 1000;
 
-// Chat con el tutor: propios a la derecha, del tutor a la izquierda. El campo se muestra siempre
-// (deshabilitado sin sesión activa) para que tenga su nombre accesible desde el primer render.
-export default function TutorChat({ messages, typing, disabled, onSend }) {
+// Chat con el tutor: propios a la derecha, del tutor a la izquierda. El campo existe desde el primer
+// render (así tiene su nombre accesible), pero sin sesión activa queda oculto a la vista: aparece
+// con un fundido recién cuando empieza la sesión.
+export default function TutorChat({ messages, typing, disabled, showInput, onSend }) {
   const { t } = useI18n();
   const [body, setBody] = useState("");
   const listEnd = useRef(null);
@@ -29,34 +31,37 @@ export default function TutorChat({ messages, typing, disabled, onSend }) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="mt-auto flex min-h-0 flex-col gap-3">
       <ul data-testid="tutor-messages" className="flex flex-col gap-2" aria-live="polite">
         {messages.map((message) => (
           <li
             key={message.id}
             data-testid="tutor-message"
             data-role={message.role}
-            className={`max-w-[80%] rounded-card px-4 py-2 ${
+            className={`max-w-4/5 rounded-bubble px-4 py-3 text-lg leading-snug ${
               message.role === "user"
-                ? "self-end bg-primary-strong text-on-primary"
-                : "self-start border border-border bg-surface text-text"
+                ? "self-end rounded-br-sm bg-lilac text-ink"
+                : "self-start rounded-bl-sm bg-surface text-text"
             }`}
           >
             <p className="whitespace-pre-wrap break-words">{message.content}</p>
           </li>
         ))}
         {typing && (
-          <li role="status" className="self-start text-sm text-text-muted">
+          <li role="status" className="self-start text-sm font-semibold text-text-muted">
             {t("tutor.typing")}
           </li>
         )}
         <li ref={listEnd} aria-hidden="true" />
       </ul>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-1">
-        <label htmlFor="tutor-message" className="font-semibold">
+      <form
+        onSubmit={handleSubmit}
+        className={showInput ? "flex animate-page-in flex-col gap-2 pb-3.5" : "sr-only"}
+      >
+        <label htmlFor="tutor-message" className="text-sm font-bold text-text-muted">
           {t("tutor.message")}
         </label>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2.5">
           <input
             id="tutor-message"
             type="text"
@@ -65,15 +70,10 @@ export default function TutorChat({ messages, typing, disabled, onSend }) {
             disabled={disabled}
             value={body}
             onChange={(event) => setBody(event.target.value)}
-            className="min-h-11 min-w-0 flex-1 rounded-input border border-border bg-surface px-3 text-text focus:border-primary disabled:opacity-50"
+            placeholder={disabled ? t("tutor.placeholder") : ""}
+            className="tm-field min-w-0 flex-1 border-field transition-opacity duration-200 disabled:opacity-55"
           />
-          <button
-            type="submit"
-            disabled={disabled || body.trim() === ""}
-            className="min-h-11 rounded-full bg-primary-strong px-5 font-semibold text-on-primary disabled:opacity-50"
-          >
-            {t("tutor.send")}
-          </button>
+          <SendButton label={t("tutor.send")} disabled={disabled || body.trim() === ""} />
         </div>
       </form>
     </div>

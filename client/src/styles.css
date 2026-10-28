@@ -1,69 +1,282 @@
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Gabarito:wght@500..900&display=swap");
 @import "tailwindcss";
 
-/* Tokens de diseno de Tandem Match. Unica fuente de colores, radios y sombras. */
-:root {
-  --tm-bg: #f6f7f9;
-  --tm-surface: #ffffff;
-  --tm-text: #1a1d23;
-  --tm-text-muted: #5f6673;
-  --tm-primary: #0e9384;
-  --tm-primary-strong: #0b7a6e;
-  --tm-on-primary: #ffffff;
-  --tm-accent: #f26b4f;
-  --tm-border: #e3e6eb;
-  --tm-danger: #b42318;
-  --tm-success: #067647;
-  --tm-status-available: #22c55e;
-  --tm-status-busy: #ef4444;
-  --tm-status-offline: #9ca3af;
-  --tm-shadow-card: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.1);
-  --tm-shadow-modal: 0 12px 32px rgb(16 24 40 / 0.18);
+/* `dark:` sigue al tema elegido (data-theme en <html>), no sólo a la preferencia del sistema. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* `short:` para pantallas bajas (por ejemplo, una ventana de computadora no maximizada). */
+@custom-variant short (@media (max-height: 700px));
+
+/* Tokens de diseño de Tandle (estilo "L · Original": pastel sobre crema / sobre negro).
+   Única fuente de colores, radios y sombras. */
+/* `data-theme="light"` también sirve dentro de la página: las tarjetas pastel lo usan para que su
+   contenido (texto, bordes, campos) se vea siempre como en el tema claro, aun en modo oscuro. */
+:root,
+[data-theme="light"] {
+  --tm-bg: #fff7ee;
+  --tm-surface: #f5e6d8;
+  --tm-raised: #ffffff;
+  --tm-tile: #f3e3d3;
+  --tm-text: #1c0c1d;
+  --tm-text-muted: #5c4a5a;
+  --tm-border: #e6d9cc;
+  --tm-outline: #1c0c1d;
+  --tm-field: #1c0c1d;
+  --tm-pill-border: transparent;
+  --tm-frame-border: transparent;
+  --tm-primary: #1c0c1d;
+  --tm-primary-strong: #1c0c1d;
+  --tm-on-primary: #fff7ee;
+  --tm-accent: #e5985e;
+  --tm-on-accent: #1c0c1d;
+  --tm-danger: #b4432c;
+  --tm-success: #2f7a4b;
+  --tm-status-available: #2f9e5b;
+  --tm-status-busy: #d4654a;
+  --tm-status-offline: #a2929f;
+  --tm-scrim: rgb(28 12 29 / 0.5);
+  --tm-nav-active: #c14e2c;
+  --tm-nav-active-text: #c14e2c;
+  --tm-session-head: #a8c8e0;
+  --tm-on-session-head: #1c0c1d;
+  --tm-track: rgb(31 39 69 / 0.18);
+  --tm-shadow-soft: 0 1px 1px rgb(28 12 29 / 0.08), 0 6px 12px rgb(106 59 184 / 0.14);
+  --tm-shadow-lift: 0 2px 2px rgb(28 12 29 / 0.06), 0 10px 18px -4px rgb(106 59 184 / 0.22);
+  --tm-shadow-rest: 0 0 0 rgb(28 12 29 / 0), 0 0 0 -4px rgb(106 59 184 / 0);
+  --tm-shadow-frame:
+    0 1px 1px rgb(28 12 29 / 0.08), 0 6px 12px rgb(106 59 184 / 0.16),
+    0 14px 22px rgb(106 59 184 / 0.14);
+  --tm-shadow-modal: 0 24px 48px -12px rgb(28 12 29 / 0.3);
+  --tm-logo-shadow: drop-shadow(0 1px 1px rgb(28 12 29 / 0.08))
+    drop-shadow(0 4px 8px rgb(106 59 184 / 0.16)) drop-shadow(0 10px 16px rgb(106 59 184 / 0.14));
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --tm-bg: #0f1216;
-  --tm-surface: #181c22;
-  --tm-text: #e8eaed;
-  --tm-text-muted: #9aa3af;
-  --tm-primary: #2bc4b0;
-  --tm-primary-strong: #2bc4b0;
-  --tm-on-primary: #0f1216;
-  --tm-accent: #ff8a70;
-  --tm-border: #2a3038;
-  --tm-danger: #f87171;
-  --tm-success: #4ade80;
-  --tm-status-available: #22c55e;
-  --tm-status-busy: #f87171;
-  --tm-status-offline: #6b7280;
-  --tm-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
-  --tm-shadow-modal: 0 12px 32px rgb(0 0 0 / 0.6);
+  --tm-bg: #0b0709;
+  --tm-surface: #17101a;
+  --tm-raised: #17101a;
+  --tm-tile: #17101a;
+  --tm-text: #fff1e3;
+  --tm-text-muted: #bba9b8;
+  --tm-border: #2a2030;
+  --tm-outline: #bba9b8;
+  --tm-field: #54445a;
+  --tm-pill-border: #3a2d3e;
+  --tm-frame-border: rgb(255 241 227 / 0.75);
+  --tm-primary: #ebb84f;
+  --tm-primary-strong: #ebb84f;
+  --tm-on-primary: #1c0c1d;
+  --tm-accent: #e5985e;
+  --tm-on-accent: #1c0c1d;
+  --tm-danger: #f08a72;
+  --tm-success: #6fd39a;
+  --tm-status-available: #4ade80;
+  --tm-status-busy: #f08a72;
+  --tm-status-offline: #8d7d8a;
+  --tm-scrim: rgb(0 0 0 / 0.7);
+  --tm-nav-active: #e5985e;
+  --tm-nav-active-text: #e5985e;
+  --tm-session-head: #17101a;
+  --tm-on-session-head: #fff1e3;
+  --tm-track: rgb(243 238 226 / 0.2);
+  --tm-shadow-soft: 0 0 0 rgb(0 0 0 / 0), 0 0 0 rgb(0 0 0 / 0);
+  --tm-shadow-lift: 0 0 0 rgb(0 0 0 / 0), 0 0 0 -4px rgb(0 0 0 / 0);
+  --tm-shadow-rest: 0 0 0 rgb(0 0 0 / 0), 0 0 0 -4px rgb(106 59 184 / 0);
+  --tm-shadow-frame: 0 0 0 rgb(0 0 0 / 0), 0 0 0 rgb(0 0 0 / 0), 0 0 0 rgb(0 0 0 / 0);
+  --tm-shadow-modal: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  --tm-logo-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3))
+    drop-shadow(0 4px 8px rgb(106 59 184 / 0.35));
   color-scheme: dark;
 }
 
-@theme {
+/* Sobre las tarjetas pastel, el texto secundario va más oscuro para que se lea bien
+   (va después de los temas para ganarles a sus valores). */
+.tm-card {
+  --tm-text-muted: rgb(28 12 29 / 0.78);
+}
+
+/* `inline`: las clases usan var(--tm-…) directo; así el contenido de una tarjeta con
+   data-theme="light" toma los colores del tema claro aunque la página esté en oscuro. */
+@theme inline {
   --color-bg: var(--tm-bg);
   --color-surface: var(--tm-surface);
+  --color-raised: var(--tm-raised);
+  --color-tile: var(--tm-tile);
   --color-text: var(--tm-text);
   --color-text-muted: var(--tm-text-muted);
+  --color-border: var(--tm-border);
+  --color-outline: var(--tm-outline);
+  --color-field: var(--tm-field);
+  --color-pill-border: var(--tm-pill-border);
+  --color-frame-border: var(--tm-frame-border);
   --color-primary: var(--tm-primary);
   --color-primary-strong: var(--tm-primary-strong);
   --color-on-primary: var(--tm-on-primary);
   --color-accent: var(--tm-accent);
-  --color-border: var(--tm-border);
+  --color-on-accent: var(--tm-on-accent);
   --color-danger: var(--tm-danger);
   --color-success: var(--tm-success);
   --color-status-available: var(--tm-status-available);
   --color-status-busy: var(--tm-status-busy);
   --color-status-offline: var(--tm-status-offline);
-  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 16px;
-  --radius-input: 12px;
-  --shadow-card: var(--tm-shadow-card);
+  --color-scrim: var(--tm-scrim);
+  --color-nav-active: var(--tm-nav-active);
+  --color-nav-active-text: var(--tm-nav-active-text);
+  --color-session-head: var(--tm-session-head);
+  --color-on-session-head: var(--tm-on-session-head);
+  --color-track: var(--tm-track);
+
+  /* Acentos pastel: iguales en claro y oscuro. Sobre ellos el texto es siempre `ink`. */
+  --color-ink: #1c0c1d;
+  --color-cream: #fff7ee;
+  --color-mustard: #ebb84f;
+  --color-mustard-edge: #c4932f;
+  --color-mustard-deep: #d9a843;
+  --color-orange: #e5985e;
+  --color-terracotta: #d4654a;
+  --color-red: #e0533f;
+  --color-sky: #a8c8e0;
+  --color-lilac: #c9b8e8;
+  --color-sage: #a3b899;
+  --color-logo-violet: #6a3bb8;
+  --color-logo-orange: #f28a1e;
+
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Gabarito", "Figtree", ui-sans-serif, system-ui, sans-serif;
+
+  --text-title: 30px;
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.03em;
+  --text-section: 26px;
+  --text-section--line-height: 1;
+  --text-section--letter-spacing: -0.03em;
+  --text-card: 44px;
+  --text-card--line-height: 0.92;
+  --text-card--letter-spacing: -0.04em;
+  --text-hero: 52px;
+  --text-hero--line-height: 0.92;
+  --text-hero--letter-spacing: -0.04em;
+  --text-display: 58px;
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.04em;
+  --text-word: 78px;
+  --text-word--line-height: 0.9;
+  --text-word--letter-spacing: -0.045em;
+  --text-name: 34px;
+  --text-name--line-height: 1;
+  --text-name--letter-spacing: -0.03em;
+  --text-mid: 40px;
+  --text-mid--line-height: 0.95;
+  --text-mid--letter-spacing: -0.04em;
+
+  --radius-card: 32px;
+  --radius-tile: 22px;
+  --radius-input: 18px;
+  --radius-button: 18px;
+  --radius-chip: 10px;
+  --radius-bubble: 18px;
+  --radius-header: 36px;
+
+  --shadow-card: var(--tm-shadow-soft);
+  --shadow-soft: var(--tm-shadow-soft);
+  --shadow-frame: var(--tm-shadow-frame);
   --shadow-modal: var(--tm-shadow-modal);
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* Entrada de página: aparece con un fundido y sube apenas. Sólo `backwards`: al terminar no queda
+     ningún transform, así los diálogos con position: fixed de la página siguen ocupando la pantalla. */
+  --animate-page-in: page-in 380ms var(--ease-smooth) backwards;
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Mazo de tarjetas: la tarjeta puntuada sale volando a la izquierda con un giro leve; la
+     siguiente ya está debajo, en su lugar. */
+  --animate-card-out: card-out 420ms cubic-bezier(0.55, 0, 0.8, 0.3) forwards;
+  @keyframes card-out {
+    from {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    to {
+      transform: translate(-140%, -16px) rotate(-8deg);
+    }
+  }
+
+  /* Llama de la racha: titila suave todo el tiempo, como una llama de verdad. */
+  --animate-flame: flame 1.6s ease-in-out infinite;
+  @keyframes flame {
+    0%,
+    100% {
+      transform: scale(1, 1) rotate(0deg);
+    }
+    30% {
+      transform: scale(0.94, 1.08) rotate(-3deg);
+    }
+    60% {
+      transform: scale(1.05, 0.96) rotate(2deg);
+    }
+  }
+
+  /* Ícono de logro: un meneo corto al pasar el cursor por su bloque. */
+  --animate-icon-wiggle: icon-wiggle 550ms var(--ease-smooth);
+  @keyframes icon-wiggle {
+    0% {
+      transform: rotate(0deg) scale(1);
+    }
+    25% {
+      transform: rotate(-10deg) scale(1.12);
+    }
+    50% {
+      transform: rotate(8deg) scale(1.08);
+    }
+    75% {
+      transform: rotate(-4deg) scale(1.03);
+    }
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+  }
+
+  /* Saltito del corazón de "Quiero practicar": se agacha un poco, salta, aterriza suave. */
+  --animate-heart-hop: heart-hop 720ms ease-in-out 60ms;
+  @keyframes heart-hop {
+    0% {
+      transform: translateY(0) scale(1, 1);
+    }
+    18% {
+      transform: translateY(0) scale(1.08, 0.92);
+    }
+    45% {
+      transform: translateY(-5px) scale(0.96, 1.06);
+    }
+    70% {
+      transform: translateY(0) scale(1.05, 0.95);
+    }
+    85% {
+      transform: translateY(-1px) scale(0.99, 1.01);
+    }
+    100% {
+      transform: translateY(0) scale(1, 1);
+    }
+  }
 }
 
 @layer base {
+  html {
+    accent-color: var(--tm-accent);
+    scrollbar-color: var(--tm-border) transparent;
+  }
+
   body {
     margin: 0;
     min-height: 100dvh;
@@ -72,12 +285,378 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.5;
+    caret-color: var(--tm-text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--color-mustard);
+    color: var(--color-ink);
+  }
+
+  /* Todo lo que se puede tocar muestra la manito; lo deshabilitado, no. */
+  button:not(:disabled),
+  [role="button"],
+  [role="switch"],
+  a[href],
+  label:has(input[type="radio"]),
+  label:has(input[type="file"]),
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::placeholder {
+    color: var(--tm-text-muted);
+    opacity: 1;
+  }
+
+  [data-testid="session-countdown"],
+  [data-testid="streak"] {
+    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
-    outline: 3px solid var(--tm-primary);
+    outline: 3px solid var(--color-orange);
     outline-offset: 2px;
   }
+
+  /* Campos de texto: el marco naranja aparece con una transición suave (se acerca y se aclara)
+     en vez de golpe. La transición vive sólo en :focus, así al salir del campo desaparece al instante. */
+  input:not([type="radio"], [type="checkbox"], [type="file"]),
+  textarea,
+  select {
+    outline: 2px solid transparent;
+    outline-offset: 6px;
+  }
+
+  input:not([type="radio"], [type="checkbox"], [type="file"]):focus,
+  textarea:focus,
+  select:focus {
+    outline: 2px solid color-mix(in srgb, var(--color-orange) 85%, transparent);
+    outline-offset: 2px;
+    transition:
+      outline-color 240ms ease-out,
+      outline-offset 280ms var(--ease-smooth);
+  }
+}
+
+/* Título de pantalla (30 px) y de sección (26 px) en Gabarito. */
+@utility tm-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-title);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+@utility tm-section {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-section);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* Tarjeta grande pastel: el personaje se recorta en una esquina. */
+@utility tm-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  color: var(--color-ink);
+}
+
+/* Chips: relleno oscuro (dirección del idioma) y outline (nivel, intereses). */
+@utility tm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-chip);
+  border: 2px solid currentColor;
+  padding: 0.25rem 0.75rem;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Campos de texto de una línea: píldora completa (56 px), borde fino. El color del borde lo pone
+   cada uso (`border-outline` o `border-field`). */
+@utility tm-field {
+  min-height: 3.5rem;
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 9999px;
+  background-color: transparent;
+  padding-inline: 1.25rem;
+  font-size: 17px;
+  color: var(--tm-text);
+}
+
+/* Áreas de texto (varias líneas): esquinas grandes y parejas, mismo borde fino. No se pueden
+   agrandar arrastrando la esquina. */
+@utility tm-area {
+  resize: none;
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 1.5rem;
+  background-color: transparent;
+  padding: 0.875rem 1.25rem;
+  font-size: 17px;
+  color: var(--tm-text);
+}
+
+/* Bloque que se abre y se cierra con suavidad (alto + fundido), sin empujar el resto de golpe.
+   Se abre con `data-open`; su único hijo debe tener `min-height: 0` y `overflow: hidden`. */
+@utility tm-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms var(--ease-smooth),
+    opacity 220ms ease-out;
+  &[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+/* Etiqueta outline chica (intereses): borde de 1.5 px, radio 9. */
+@utility tm-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9px;
+  border: 1.5px solid var(--tm-outline);
+  padding: 0.3125rem 0.75rem;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Botones: alto de 54 a 60 px, radio 18, sin sombras ni bordes gruesos. */
+@utility tm-btn {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-button);
+  padding-inline: 1.5rem;
+  font-size: 17px;
+  font-weight: 800;
+  @apply tm-press;
+}
+
+/* Efecto "se puede tocar": al pasar el mouse el botón sube un poco con una sombra suave;
+   al presionarlo baja y se achica, como un botón físico. Sin efecto si está deshabilitado. */
+@utility tm-press {
+  cursor: pointer;
+  box-shadow: var(--tm-shadow-rest);
+  transition:
+    transform 320ms var(--ease-soft),
+    box-shadow 320ms var(--ease-soft),
+    opacity 200ms ease-out,
+    background-color 250ms ease-out,
+    color 250ms ease-out;
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--tm-shadow-lift);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    box-shadow: var(--tm-shadow-rest);
+    transition-duration: 140ms;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+    box-shadow: var(--tm-shadow-rest);
+  }
+}
+
+/* Flotar: cada personaje combina dos ondas suaves que nunca se detienen a la vez, una vertical
+   (propiedad `translate`) y un vaivén lateral con giro (`transform`), con duraciones distintas.
+   Se suma al giro propio de la imagen (propiedad `rotate`). */
+@keyframes bob-a {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -12px;
+  }
+}
+@keyframes sway-a {
+  from {
+    transform: translateX(3px) rotate(1deg);
+  }
+  to {
+    transform: translateX(-5px) rotate(-2deg);
+  }
+}
+@keyframes bob-b {
+  from {
+    translate: 0 -2px;
+  }
+  to {
+    translate: 0 -11px;
+  }
+}
+@keyframes sway-b {
+  from {
+    transform: translateX(-3px) rotate(-1.5deg);
+  }
+  to {
+    transform: translateX(6px) rotate(2.5deg);
+  }
+}
+@keyframes bob-c {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -9px;
+  }
+}
+@keyframes sway-c {
+  from {
+    transform: translateX(-4px) rotate(-2deg);
+  }
+  to {
+    transform: translateX(4px) rotate(1.8deg);
+  }
+}
+@keyframes bob-hello {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -7px;
+  }
+}
+@keyframes sway-hello {
+  from {
+    transform: translateX(-2px) rotate(-2.5deg);
+  }
+  to {
+    transform: translateX(3px) rotate(2.5deg);
+  }
+}
+
+/* Flotación sutil (Practicar): la mitad de recorrido y menos giro. */
+@keyframes bob-soft {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -5px;
+  }
+}
+@keyframes sway-soft-a {
+  from {
+    transform: translateX(-1.5px) rotate(-0.8deg);
+  }
+  to {
+    transform: translateX(2px) rotate(1deg);
+  }
+}
+@keyframes sway-soft-b {
+  from {
+    transform: translateX(2px) rotate(0.8deg);
+  }
+  to {
+    transform: translateX(-1.5px) rotate(-1deg);
+  }
+}
+
+@utility tm-float-soft-a {
+  --tm-float:
+    bob-soft 1.4s ease-in-out -0.4s infinite alternate,
+    sway-soft-a 2.2s ease-in-out infinite alternate;
+  animation: var(--tm-float);
+}
+
+@utility tm-float-soft-b {
+  --tm-float:
+    bob-soft 1.6s ease-in-out -1.3s infinite alternate,
+    sway-soft-b 2.5s ease-in-out -0.9s infinite alternate;
+  animation: var(--tm-float);
+}
+
+@utility tm-float-a {
+  --tm-float:
+    bob-a 2.3s ease-in-out infinite alternate, sway-a 3.7s ease-in-out -1.2s infinite alternate;
+  animation: var(--tm-float);
+}
+
+@utility tm-float-b {
+  --tm-float:
+    bob-b 1.9s ease-in-out -0.7s infinite alternate, sway-b 3.1s ease-in-out infinite alternate;
+  animation: var(--tm-float);
+}
+
+@utility tm-float-c {
+  --tm-float:
+    bob-c 2.1s ease-in-out -1.4s infinite alternate,
+    sway-c 3.4s ease-in-out -0.5s infinite alternate;
+  animation: var(--tm-float);
+}
+
+@utility tm-float-hello {
+  --tm-float:
+    bob-hello 1.7s ease-in-out -0.3s infinite alternate,
+    sway-hello 2.6s ease-in-out -1s infinite alternate;
+  animation: var(--tm-float);
+}
+
+@utility tm-float-ode {
+  --tm-float:
+    bob-a 1.6s ease-in-out infinite alternate, sway-a 2.6s ease-in-out -0.8s infinite alternate;
+  animation: var(--tm-float);
+}
+
+/* Rebote de gelatina de un personaje (propiedad `scale`, que no usa nadie más). Lo dispara
+   PokeImage al entrar el cursor con `data-poking`, y dura completo aunque el cursor salga.
+   Si el personaje flota, el rebote se suma a la flotación sin reiniciarla. */
+@keyframes poke {
+  0% {
+    scale: 1 1;
+  }
+  22% {
+    scale: 1.08 0.93;
+  }
+  45% {
+    scale: 0.95 1.06;
+  }
+  68% {
+    scale: 1.03 0.98;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+@utility tm-poke {
+  pointer-events: auto;
+  &[data-poking] {
+    animation:
+      var(--tm-float, none),
+      poke 650ms var(--ease-smooth);
+  }
+}
+
+/* Logo: tile blanco con los dos aros entrelazados y sombra violeta suave. */
+@utility tm-logo {
+  filter: var(--tm-logo-shadow);
 }
 
 @media (prefers-reduced-motion: reduce) {

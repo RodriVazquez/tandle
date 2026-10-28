@@ -6,8 +6,7 @@ import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 
 const MAX_BIO = 160;
-const input =
-  "min-h-11 w-full rounded-input border border-border bg-surface px-3 text-text focus:border-primary";
+const input = "tm-field w-full border-outline";
 
 // Edición de nombre, bio, intereses y avatar.
 export default function ProfileEditor({ user, catalog, onDone }) {
@@ -43,12 +42,13 @@ export default function ProfileEditor({ user, catalog, onDone }) {
 
   return (
     <form
-      className="flex flex-col gap-4 rounded-card bg-surface p-4 shadow-card"
+      data-theme="light"
+      className="tm-card flex animate-page-in flex-col gap-4 bg-sage p-5"
       onSubmit={handleSubmit}
       noValidate
     >
-      <h2 className="text-xl font-semibold">{t("profile.edit")}</h2>
-      <div className="flex flex-col gap-1">
+      <h2 className="font-display text-2xl font-extrabold tracking-tight">{t("profile.edit")}</h2>
+      <div className="flex flex-col gap-2.5">
         <label htmlFor="profile-name" className="font-semibold">
           {t("auth.register.displayName")}
         </label>
@@ -60,7 +60,7 @@ export default function ProfileEditor({ user, catalog, onDone }) {
           onChange={(event) => setDisplayName(event.target.value)}
         />
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2.5">
         <label htmlFor="profile-bio" className="font-semibold">
           {t("onboarding.bio.label")}
         </label>
@@ -69,7 +69,7 @@ export default function ProfileEditor({ user, catalog, onDone }) {
           rows={3}
           maxLength={MAX_BIO}
           aria-describedby="profile-bio-count"
-          className="w-full rounded-input border border-border bg-surface p-3 text-text focus:border-primary"
+          className="tm-area w-full border-outline"
           value={bio}
           onChange={(event) => setBio(event.target.value)}
         />
@@ -99,17 +99,13 @@ export default function ProfileEditor({ user, catalog, onDone }) {
         </p>
       )}
       <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onDone}
-          className="min-h-11 flex-1 rounded-full border border-border px-6 font-semibold"
-        >
+        <button type="button" onClick={onDone} className="tm-btn flex-1 border-2 border-outline">
           {t("profile.cancel")}
         </button>
         <button
           type="submit"
           disabled={!valid || save.isPending}
-          className="min-h-11 flex-1 rounded-full bg-primary-strong px-6 font-semibold text-on-primary transition-opacity duration-150 ease-out active:opacity-80 disabled:opacity-50"
+          className="tm-btn flex-1 bg-primary-strong text-on-primary"
         >
           {t("profile.save")}
         </button>

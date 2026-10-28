@@ -1,6 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
+import Chevron from "../../components/Chevron.jsx";
+import { CHARACTERS } from "../../components/characters.js";
+import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 import { emitWithAck, useSocketConnected, useSocketEvent } from "../../lib/socket.js";
@@ -18,18 +21,18 @@ function BusySwitch({ busy, onToggle }) {
       role="switch"
       aria-checked={busy}
       onClick={onToggle}
-      className="flex min-h-11 items-center justify-between gap-3 rounded-card bg-surface px-4 py-2 shadow-card"
+      className="mt-1 flex min-h-11 items-center justify-between gap-3 rounded-tile bg-surface px-4.5 py-4 text-left"
     >
-      <span className="font-semibold">{t("friends.unavailable")}</span>
+      <span className="font-display tm-section">{t("friends.unavailable")}</span>
       <span
         aria-hidden="true"
-        className={`relative h-7 w-12 rounded-full transition-colors duration-150 ease-out ${
-          busy ? "bg-status-busy" : "bg-border"
+        className={`flex h-8.5 w-14.5 shrink-0 items-center rounded-full border-2 p-0.5 transition-colors duration-300 ease-smooth ${
+          busy ? "border-terracotta bg-terracotta" : "border-outline"
         }`}
       >
         <span
-          className={`absolute top-1 h-5 w-5 rounded-full bg-surface transition-transform duration-150 ease-out ${
-            busy ? "translate-x-6" : "translate-x-1"
+          className={`h-6 w-6 rounded-full transition-transform duration-300 ease-smooth ${
+            busy ? "translate-x-6 bg-cream" : "translate-x-0 bg-outline"
           }`}
         />
       </span>
@@ -112,55 +115,83 @@ export default function FriendsPage() {
   const selfAvailable = connected && !busy;
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("nav.friends")}</h1>
+    <div className="flex flex-1 flex-col gap-3.5">
+      <PageHeader title={t("nav.friends")} />
       <BusySwitch busy={busy} onToggle={toggleBusy} />
       {friends.isPending && (
         <ul role="status" aria-label={t("common.loading")} className="flex flex-col gap-2">
           {[0, 1, 2].map((key) => (
-            <li key={key} className="h-16 animate-pulse rounded-card bg-surface" />
+            <li key={key} className="h-24 animate-pulse rounded-tile bg-surface" />
           ))}
         </ul>
       )}
       {friends.isError && (
-        <div className="flex flex-col gap-3 rounded-card bg-surface p-5">
-          <p role="alert" className="text-danger">
+        <div className="flex flex-col gap-3 rounded-tile bg-surface p-5">
+          <p role="alert" className="font-semibold text-danger">
             {t("common.error")}
           </p>
           <button
             type="button"
             onClick={() => friends.refetch()}
-            className="min-h-11 rounded-full border border-border px-6 font-semibold"
+            className="tm-btn border-2 border-outline"
           >
             {t("common.retry")}
           </button>
         </div>
       )}
       {friends.data?.length === 0 && (
-        <div className="flex flex-col gap-3 rounded-card bg-surface p-5">
-          <p>{t("friends.empty")}</p>
+        <div className="tm-card flex min-h-80 flex-1 flex-col bg-lilac p-6">
+          <img
+            src={CHARACTERS.ode}
+            alt=""
+            className="pointer-events-none absolute inset-x-0 top-7/20 mx-auto h-9/20 w-auto max-w-4/5 object-contain -rotate-8 tm-float-ode"
+          />
+          <h2 className="relative font-display text-mid font-extrabold">
+            {t("friends.emptyTitle")}
+          </h2>
+          <p className="relative mt-2 text-lg font-semibold">{t("friends.emptyBody")}</p>
           <Link
             to="/descubrir"
-            className="inline-flex min-h-11 items-center text-primary underline"
+            className="tm-btn relative mt-auto w-fit border-2 border-mustard-edge bg-mustard bg-clip-padding text-ink"
           >
             {t("friends.goDiscover")}
+            <Chevron />
           </Link>
         </div>
       )}
       {friends.data?.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {friends.data.map((friend) => (
-            <FriendRow
-              key={friend.userId}
-              friend={friend}
-              catalog={catalog.data}
-              canInvite={selfAvailable && friend.status === "available"}
-              pending={outgoing.pending[friend.userId]}
-              notice={outgoing.notices[friend.userId]}
-              onInvite={() => outgoing.send(friend.userId)}
-            />
-          ))}
-        </ul>
+        <>
+          <p className="mt-2 text-sm font-bold text-text-muted">
+            {t("friends.count", { count: friends.data.length })}
+          </p>
+          <ul className="flex flex-col border-b-2 border-border">
+            {friends.data.map((friend) => (
+              <FriendRow
+                key={friend.userId}
+                friend={friend}
+                catalog={catalog.data}
+                canInvite={selfAvailable && friend.status === "available"}
+                pending={outgoing.pending[friend.userId]}
+                notice={outgoing.notices[friend.userId]}
+                onInvite={() => outgoing.send(friend.userId)}
+              />
+            ))}
+          </ul>
+          <Link to="/descubrir" className="tm-btn mt-3.5 border-2 border-outline hover:bg-surface">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-5.5 w-5.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            {t("friends.meetMore")}
+          </Link>
+        </>
       )}
     </div>
   );

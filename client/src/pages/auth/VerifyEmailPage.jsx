@@ -37,7 +37,7 @@ export default function VerifyEmailPage() {
   if (!failed) {
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-4 px-4">
-        <h1 className="text-2xl font-bold">{t("auth.verify.verifying")}</h1>
+        <h1 className="tm-title">{t("auth.verify.verifying")}</h1>
         <p role="status" className="text-text-muted">
           {t("common.loading")}
         </p>
@@ -47,8 +47,11 @@ export default function VerifyEmailPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-4 px-4">
-      <h1 className="text-2xl font-bold">{t("auth.verify.invalid")}</h1>
-      <Link to="/entrar" className="inline-flex min-h-11 items-center text-primary underline">
+      <h1 className="tm-title">{t("auth.verify.invalid")}</h1>
+      <Link
+        to="/entrar"
+        className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+      >
         {t("auth.login.title")}
       </Link>
     </main>

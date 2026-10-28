@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRealtime, useSocketEvent } from "../lib/socket.js";
+import { useSyncPreferences } from "../lib/theme.js";
 import MatchModal, { showMatch } from "./MatchModal.jsx";
 
 // Cada aviso global es un archivo en overlays/ que se suscribe solo a sus eventos; se montan
@@ -10,6 +11,8 @@ const overlays = Object.entries(import.meta.glob("./overlays/*.jsx", { eager: tr
 export default function RealtimeRoot({ children }) {
   const queryClient = useQueryClient();
   useRealtime();
+  // Tema e idioma del perfil se aplican en cualquier pantalla (no sólo al abrir Perfil).
+  useSyncPreferences();
 
   useSocketEvent("match:new", ({ matchId, user }) => {
     queryClient.invalidateQueries({ queryKey: ["friends"] });

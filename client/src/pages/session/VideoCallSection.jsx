@@ -43,7 +43,7 @@ export default function VideoCallSection({ sessionId }) {
         <button
           type="button"
           onClick={() => setConfirmingCall(true)}
-          className="min-h-11 self-start rounded-full border border-primary px-5 font-semibold text-primary"
+          className="tm-btn self-start border border-primary text-primary"
         >
           {t("call.start")}
         </button>
@@ -51,11 +51,7 @@ export default function VideoCallSection({ sessionId }) {
       {call.status === "outgoing" && (
         <div className="flex items-center gap-3" role="status">
           <span>{t("call.calling")}</span>
-          <button
-            type="button"
-            onClick={call.cancel}
-            className="min-h-11 rounded-full border border-border px-5 font-semibold"
-          >
+          <button type="button" onClick={call.cancel} className="tm-btn border-2 border-outline">
             {t("call.cancel")}
           </button>
         </div>

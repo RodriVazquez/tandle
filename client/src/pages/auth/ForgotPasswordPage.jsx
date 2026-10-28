@@ -6,8 +6,7 @@ import { api } from "../../lib/api.js";
 
 export const route = { path: "/olvide", layout: "bare", guard: "public" };
 
-const input =
-  "min-h-11 w-full rounded-input border border-border bg-surface px-3 text-text focus:border-primary";
+const input = "tm-field w-full border-outline";
 
 export default function ForgotPasswordPage() {
   const { t } = useI18n();
@@ -34,9 +33,9 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-6 px-4">
-      <h1 className="text-2xl font-bold">{t("auth.reset.forgotTitle")}</h1>
+      <h1 className="tm-title">{t("auth.reset.forgotTitle")}</h1>
       <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2.5">
           <label htmlFor="forgot-email" className="font-semibold">
             {t("auth.login.email")}
           </label>
@@ -63,12 +62,15 @@ export default function ForgotPasswordPage() {
         <button
           type="submit"
           disabled={forgot.isPending}
-          className="min-h-11 rounded-full bg-primary-strong px-6 font-semibold text-on-primary transition-opacity duration-150 ease-out active:opacity-80 disabled:opacity-60"
+          className="tm-btn bg-primary-strong text-on-primary"
         >
           {t("auth.reset.send")}
         </button>
       </form>
-      <Link to="/entrar" className="inline-flex min-h-11 items-center text-primary underline">
+      <Link
+        to="/entrar"
+        className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+      >
         {t("auth.reset.backToLogin")}
       </Link>
     </main>

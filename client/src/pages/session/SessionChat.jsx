@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from "react";
+import SendButton from "../../components/SendButton.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 
 const MAX_LENGTH = 1000;
 
-function Message({ message, mine }) {
-  return (
-    <li
-      data-testid="message"
-      data-kind={message.kind}
-      className={`max-w-[80%] rounded-card px-4 py-2 ${
-        mine
-          ? "self-end bg-primary-strong text-on-primary"
-          : "self-start border border-border bg-surface text-text"
+// Burbuja: las propias en lila a la derecha; las del compañero en la superficie, a la izquierda,
+// con su personaje al lado del primer mensaje de cada tanda.
+function Message({ message, mine, showAvatar, partnerAvatar }) {
+  const bubble = (
+    <div
+      className={`rounded-bubble px-4 py-3 text-lg leading-snug ${
+        mine ? "rounded-br-sm bg-lilac text-ink" : "rounded-bl-sm bg-surface text-text"
       }`}
     >
       {message.kind === "voice" ? (
@@ -19,6 +18,25 @@ function Message({ message, mine }) {
       ) : (
         <p className="whitespace-pre-wrap break-words">{message.body}</p>
       )}
+    </div>
+  );
+  if (mine) {
+    return (
+      <li data-testid="message" data-kind={message.kind} className="max-w-4/5 self-end">
+        {bubble}
+      </li>
+    );
+  }
+  return (
+    <li
+      data-testid="message"
+      data-kind={message.kind}
+      className="flex max-w-11/12 items-end gap-2 self-start"
+    >
+      <span aria-hidden="true" className="flex w-9.5 shrink-0 justify-center">
+        {showAvatar && partnerAvatar && <img src={partnerAvatar} alt="" className="w-9.5" />}
+      </span>
+      {bubble}
     </li>
   );
 }
@@ -40,7 +58,14 @@ function VoiceMessage({ message }) {
 }
 
 // Lista de mensajes y campo para escribir. `onSend(body)` devuelve el ack del servidor.
-export default function SessionChat({ messages, meId, onSend, disabled }) {
+export default function SessionChat({
+  messages,
+  meId,
+  onSend,
+  disabled,
+  partnerAvatar,
+  languageName,
+}) {
   const { t } = useI18n();
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
@@ -74,20 +99,28 @@ export default function SessionChat({ messages, meId, onSend, disabled }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <ul className="flex flex-1 flex-col gap-2 overflow-y-auto" aria-live="polite">
+      <ul className="flex flex-1 flex-col justify-end gap-2 overflow-y-auto" aria-live="polite">
         {messages.length === 0 && (
-          <li className="self-center text-sm text-text-muted">{t("session.noMessages")}</li>
+          <li className="self-center text-sm font-semibold text-text-muted">
+            {t("session.noMessages")}
+          </li>
         )}
-        {messages.map((message) => (
-          <Message key={message.id} message={message} mine={message.senderId === meId} />
+        {messages.map((message, index) => (
+          <Message
+            key={message.id}
+            message={message}
+            mine={message.senderId === meId}
+            showAvatar={messages[index - 1]?.senderId !== message.senderId}
+            partnerAvatar={partnerAvatar}
+          />
         ))}
         <li ref={listEnd} aria-hidden="true" />
       </ul>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-1">
-        <label htmlFor="session-message" className="font-semibold">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-1 pt-3.5 pb-5.5">
+        <label htmlFor="session-message" className="sr-only">
           {t("session.message")}
         </label>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2.5">
           <input
             id="session-message"
             type="text"
@@ -96,21 +129,21 @@ export default function SessionChat({ messages, meId, onSend, disabled }) {
             disabled={disabled}
             value={body}
             onChange={(event) => setBody(event.target.value)}
-            className="min-h-11 flex-1 rounded-input border border-border bg-surface px-3 text-text focus:border-primary"
+            placeholder={languageName ? t("session.placeholder", { language: languageName }) : ""}
+            className="tm-field min-w-0 flex-1 border-field"
           />
-          <button
-            type="submit"
+          <SendButton
+            label={t("session.send")}
             disabled={disabled || sending || body.trim() === ""}
-            className="min-h-11 rounded-full bg-primary-strong px-5 font-semibold text-on-primary disabled:opacity-50"
-          >
-            {t("session.send")}
-          </button>
+          />
         </div>
-        <p className="text-right text-sm text-text-muted">
-          {body.length}/{MAX_LENGTH}
-        </p>
+        {body.length > MAX_LENGTH - 100 && (
+          <p className="text-right text-sm text-text-muted">
+            {body.length}/{MAX_LENGTH}
+          </p>
+        )}
         {errorKey && (
-          <p role="alert" className="text-danger">
+          <p role="alert" className="font-semibold text-danger">
             {t(errorKey)}
           </p>
         )}

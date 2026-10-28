@@ -1,7 +1,6 @@
 import { useI18n } from "../../i18n/index.jsx";
 
-const select =
-  "min-h-11 w-full rounded-input border border-border bg-surface px-3 text-text focus:border-primary";
+const select = "tm-field w-full border-outline";
 
 // Paso 1: idioma nativo y el que quiere aprender (tienen que ser distintos).
 export default function LanguagesStep({ languages, value, onChange }) {
@@ -10,7 +9,7 @@ export default function LanguagesStep({ languages, value, onChange }) {
 
   function field(id, key, labelKey) {
     return (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2.5">
         <label htmlFor={id} className="font-semibold">
           {t(labelKey)}
         </label>
@@ -33,7 +32,7 @@ export default function LanguagesStep({ languages, value, onChange }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{t("onboarding.languages.title")}</h1>
+      <h1 className="tm-title">{t("onboarding.languages.title")}</h1>
       <p className="text-text-muted">{t("onboarding.languages.body")}</p>
       {field("onboarding-native", "native", "onboarding.languages.native")}
       {field("onboarding-learning", "learning", "onboarding.languages.learning")}

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useNavigate } from "react-router";
+import PasswordInput from "../../components/PasswordInput.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 import { useDialogFocus } from "../../lib/useDialogFocus.js";
@@ -30,7 +31,7 @@ export default function DeleteAccountDialog({ onClose }) {
 
   const wrongPassword = remove.error?.code === "INVALID_CREDENTIALS";
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim px-4">
       <div
         ref={dialog.ref}
         role="dialog"
@@ -39,22 +40,21 @@ export default function DeleteAccountDialog({ onClose }) {
         onKeyDown={dialog.onKeyDown}
         className="flex w-full max-w-[400px] flex-col gap-4 rounded-card bg-surface p-6 shadow-modal"
       >
-        <h2 id={titleId} className="text-xl font-bold">
+        <h2 id={titleId} className="tm-section">
           {t("deleteAccount.title")}
         </h2>
         <p className="text-text-muted">{t("deleteAccount.body")}</p>
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2.5">
             <label htmlFor="delete-password" className="font-semibold">
               {t("deleteAccount.password")}
             </label>
-            <input
+            <PasswordInput
               id="delete-password"
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="min-h-11 rounded-input border border-border bg-surface px-3 text-text focus:border-primary"
+              className="tm-field border-outline"
             />
           </div>
           {remove.error && (
@@ -66,14 +66,14 @@ export default function DeleteAccountDialog({ onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="min-h-11 flex-1 rounded-full border border-border px-4 font-semibold"
+              className="tm-btn flex-1 border-2 border-outline"
             >
               {t("deleteAccount.cancel")}
             </button>
             <button
               type="submit"
               disabled={!password || remove.isPending}
-              className="min-h-11 flex-1 rounded-full bg-danger px-4 font-semibold text-on-primary disabled:opacity-50"
+              className="tm-btn flex-1 bg-danger text-on-primary"
             >
               {t("deleteAccount.confirm")}
             </button>

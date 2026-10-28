@@ -18,7 +18,7 @@ export default function ConfirmDialog({
   const confirmClass = danger ? "bg-danger text-on-primary" : "bg-primary-strong text-on-primary";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim px-4">
       <div
         ref={dialog.ref}
         role="dialog"
@@ -27,7 +27,7 @@ export default function ConfirmDialog({
         onKeyDown={dialog.onKeyDown}
         className="flex w-full max-w-[400px] flex-col gap-4 rounded-card bg-surface p-6 shadow-modal"
       >
-        <h2 id={titleId} className="text-xl font-bold">
+        <h2 id={titleId} className="tm-section">
           {title}
         </h2>
         <p className="text-text-muted">{body}</p>
@@ -35,7 +35,7 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-11 flex-1 rounded-full border border-border px-4 font-semibold"
+            className="tm-btn flex-1 border-2 border-outline"
           >
             {t("admin.cancel")}
           </button>
@@ -43,7 +43,7 @@ export default function ConfirmDialog({
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className={`min-h-11 flex-1 rounded-full px-4 font-semibold disabled:opacity-50 ${confirmClass}`}
+            className={`tm-btn flex-1 ${confirmClass}`}
           >
             {confirmLabel}
           </button>

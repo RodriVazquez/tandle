@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import BackLink from "../../components/BackLink.jsx";
+import PasswordInput from "../../components/PasswordInput.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 
@@ -12,8 +14,7 @@ const ERROR_KEYS = {
   RATE_LIMITED: "auth.rateLimited",
 };
 
-const input =
-  "min-h-11 w-full rounded-input border border-border bg-surface px-3 text-text focus:border-primary";
+const input = "tm-field w-full border-outline";
 
 // Sólo rutas internas: evita redirecciones abiertas a otro sitio.
 function safeNext(value) {
@@ -47,14 +48,17 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-6 px-4">
-      <h1 className="text-2xl font-bold">{t("auth.login.title")}</h1>
+      <div className="flex items-center gap-1">
+        <BackLink to="/" label={t("auth.back")} inline />
+        <h1 className="tm-title">{t("auth.login.title")}</h1>
+      </div>
       {noticeKey && (
         <p role="status" className="text-success">
           {t(noticeKey)}
         </p>
       )}
       <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2.5">
           <label htmlFor="login-email" className="font-semibold">
             {t("auth.login.email")}
           </label>
@@ -68,13 +72,12 @@ export default function LoginPage() {
             onChange={(event) => setEmail(event.target.value)}
           />
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2.5">
           <label htmlFor="login-password" className="font-semibold">
             {t("auth.login.password")}
           </label>
-          <input
+          <PasswordInput
             id="login-password"
-            type="password"
             autoComplete="current-password"
             required
             className={input}
@@ -90,17 +93,17 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={login.isPending}
-          className="min-h-11 rounded-full bg-primary-strong px-6 font-semibold text-on-primary transition-opacity duration-150 ease-out active:opacity-80 disabled:opacity-60"
+          className="tm-btn bg-primary-strong text-on-primary"
         >
           {t("auth.login.submit")}
         </button>
       </form>
-      <div className="flex flex-col gap-2">
-        <Link to="/olvide" className="inline-flex min-h-11 items-center text-primary underline">
+      <div className="-mt-2 flex flex-col gap-2">
+        <Link
+          to="/olvide"
+          className="inline-flex min-h-11 items-center justify-center font-bold transition-opacity duration-200 hover:opacity-70"
+        >
           {t("auth.login.forgot")}
-        </Link>
-        <Link to="/registro" className="inline-flex min-h-11 items-center text-primary underline">
-          {t("auth.login.register")}
         </Link>
       </div>
     </main>

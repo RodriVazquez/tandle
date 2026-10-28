@@ -58,7 +58,7 @@ export default function SuggestionCard({ sessionId, isHelper }) {
     <section
       data-testid="suggestion"
       aria-live="polite"
-      className="flex flex-col gap-3 rounded-card border border-primary bg-surface p-4"
+      className="flex flex-col gap-3 rounded-tile bg-surface p-4"
     >
       <h2 className="text-sm font-semibold text-primary">{t("suggestion.title")}</h2>
       {suggestion ? (
@@ -85,7 +85,7 @@ export default function SuggestionCard({ sessionId, isHelper }) {
         type="button"
         disabled={asking}
         onClick={askForAnother}
-        className="min-h-11 self-start rounded-full border border-primary px-5 font-semibold text-primary disabled:opacity-50"
+        className="tm-btn self-start border border-primary text-primary"
       >
         {t("suggestion.ask")}
       </button>

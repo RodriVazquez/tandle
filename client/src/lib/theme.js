@@ -46,6 +46,18 @@ export function applyTheme(pref) {
   setDataTheme(preference === "dark");
 }
 
+// Al arrancar la app: aplica la preferencia guardada y, si es "system", empieza a seguir los
+// cambios de modo claro/oscuro del dispositivo en cualquier pantalla (no sólo en Perfil).
+export function startTheme() {
+  let stored = null;
+  try {
+    stored = window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // Sin almacenamiento: se usa "system".
+  }
+  applyTheme(stored ?? "system");
+}
+
 // Con el usuario cargado, el perfil manda: tema e idioma de UI viajan entre dispositivos.
 export function useSyncPreferences() {
   const { data: user } = useMe();

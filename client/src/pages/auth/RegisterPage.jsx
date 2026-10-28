@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import BackLink from "../../components/BackLink.jsx";
+import FieldHint from "../../components/FieldHint.jsx";
+import PasswordInput from "../../components/PasswordInput.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 
@@ -20,11 +23,12 @@ const ERROR_KEYS = {
   VALIDATION_ERROR: "auth.register.invalid",
 };
 
-const input =
-  "min-h-11 w-full rounded-input border border-border bg-surface px-3 text-text focus:border-primary";
+const input = "tm-field w-full border-outline";
 
 export default function RegisterPage() {
   const { t } = useI18n();
+  // "Mínimo 8 caracteres" se muestra sólo mientras se escribe la contraseña.
+  const [passwordFocused, setPasswordFocused] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [values, setValues] = useState({
@@ -51,35 +55,53 @@ export default function RegisterPage() {
   const errorKey = register.error ? (ERROR_KEYS[register.error.code] ?? "common.error") : null;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-6 px-4 py-8">
-      <h1 className="text-2xl font-bold">{t("auth.register.title")}</h1>
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-5 px-4 pt-6 pb-6">
+      <div className="flex items-center gap-1">
+        <BackLink to="/" label={t("auth.back")} inline />
+        <h1 className="tm-title">{t("auth.register.title")}</h1>
+      </div>
+      <form className="flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
         {FIELDS.map((field) => {
           const id = `register-${field.name}`;
           const hasError = Boolean(fieldErrors[field.name]);
+          const Field = field.type === "password" ? PasswordInput : "input";
           return (
-            <div key={field.name} className="flex flex-col gap-1">
+            <div key={field.name} className="flex flex-col gap-2.5">
               <label htmlFor={id} className="font-semibold">
                 {t(`auth.register.${field.name}`)}
               </label>
-              <input
-                id={id}
-                type={field.type}
-                autoComplete={field.autoComplete}
-                minLength={field.minLength}
-                maxLength={field.maxLength}
-                required
-                aria-invalid={hasError}
-                aria-describedby={hasError ? `${id}-error` : undefined}
-                className={input}
-                value={values[field.name]}
-                onChange={(event) =>
-                  setValues((current) => ({ ...current, [field.name]: event.target.value }))
-                }
-              />
-              {field.name === "password" && (
-                <p className="text-sm text-text-muted">{t("auth.register.passwordHint")}</p>
-              )}
+              <div
+                {...(field.name === "password"
+                  ? {
+                      onFocus: () => setPasswordFocused(true),
+                      // Sigue abierta si el foco pasa al botón del ojo (sigue dentro del campo).
+                      onBlur: (event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) {
+                          setPasswordFocused(false);
+                        }
+                      },
+                    }
+                  : {})}
+              >
+                <Field
+                  id={id}
+                  type={field.type}
+                  autoComplete={field.autoComplete}
+                  minLength={field.minLength}
+                  maxLength={field.maxLength}
+                  required
+                  aria-invalid={hasError}
+                  aria-describedby={hasError ? `${id}-error` : undefined}
+                  className={input}
+                  value={values[field.name]}
+                  onChange={(event) =>
+                    setValues((current) => ({ ...current, [field.name]: event.target.value }))
+                  }
+                />
+                {field.name === "password" && (
+                  <FieldHint open={passwordFocused}>{t("auth.register.passwordHint")}</FieldHint>
+                )}
+              </div>
               {hasError && (
                 <p id={`${id}-error`} className="text-sm text-danger">
                   {t(`auth.register.errors.${field.name}`)}
@@ -96,12 +118,15 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={register.isPending}
-          className="min-h-11 rounded-full bg-primary-strong px-6 font-semibold text-on-primary transition-opacity duration-150 ease-out active:opacity-80 disabled:opacity-60"
+          className="tm-btn bg-primary-strong text-on-primary"
         >
           {t("auth.register.submit")}
         </button>
       </form>
-      <Link to="/entrar" className="inline-flex min-h-11 items-center text-primary underline">
+      <Link
+        to="/entrar"
+        className="-mt-2 inline-flex min-h-11 items-center justify-center font-bold transition-opacity duration-200 hover:opacity-70"
+      >
         {t("auth.register.haveAccount")}
       </Link>
     </main>

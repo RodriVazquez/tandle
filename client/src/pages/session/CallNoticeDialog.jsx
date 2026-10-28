@@ -13,7 +13,7 @@ export default function CallNoticeDialog({ variant, callerName, expiresAt, onAcc
   const isCaller = variant === "caller";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim px-4">
       <div
         ref={dialog.ref}
         role="dialog"
@@ -22,7 +22,7 @@ export default function CallNoticeDialog({ variant, callerName, expiresAt, onAcc
         onKeyDown={dialog.onKeyDown}
         className="flex w-full max-w-[400px] flex-col gap-4 rounded-card bg-surface p-6 shadow-modal"
       >
-        <h2 id={titleId} className="text-xl font-bold">
+        <h2 id={titleId} className="tm-section">
           {isCaller ? t("call.startTitle") : t("call.incomingTitle", { name: callerName })}
         </h2>
         <p className="rounded-input border border-danger p-3 font-semibold">{t("call.notice")}</p>
@@ -35,14 +35,14 @@ export default function CallNoticeDialog({ variant, callerName, expiresAt, onAcc
           <button
             type="button"
             onClick={onDecline}
-            className="min-h-11 flex-1 rounded-full border border-border px-4 font-semibold"
+            className="tm-btn flex-1 border-2 border-outline"
           >
             {isCaller ? t("call.cancel") : t("call.decline")}
           </button>
           <button
             type="button"
             onClick={onAccept}
-            className="min-h-11 flex-1 rounded-full bg-primary-strong px-4 font-semibold text-on-primary"
+            className="tm-btn flex-1 bg-primary-strong text-on-primary"
           >
             {isCaller ? t("call.acceptAndCall") : t("call.acceptAndJoin")}
           </button>
