@@ -82,13 +82,14 @@ export default function DiscoverPage() {
         </div>
       )}
       {feed.data && catalog.data && !candidate && (
-        <div className="tm-card flex min-h-99 flex-col gap-2 bg-lilac p-6">
+        <div className="tm-card -top-14 my-auto flex min-h-127 flex-col short:top-0 short:min-h-99 gap-2 bg-lilac p-6">
           <img
             src={CHARACTERS.ode}
             alt=""
             className="pointer-events-none absolute -right-6 -bottom-10 w-52 -rotate-8 tm-float-ode"
           />
           <h2 className="relative font-display text-mid font-extrabold">
+            <span className="mb-2 block">{t("discover.emptyOops")}</span>
             {t("discover.emptyTitle")}
           </h2>
           <p className="relative max-w-60 text-lg font-semibold">{t("discover.empty")}</p>

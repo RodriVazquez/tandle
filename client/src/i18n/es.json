@@ -298,6 +298,7 @@
   "ai.refusal": "Prefiero no hablar de eso. ¿Probamos con otro tema?",
   "landing.hello": "Hello",
   "discover.quote": "\"{text}\"",
+  "discover.emptyOops": "¡Ups!",
   "discover.emptyTitle": "No hay nadie nuevo por ahora",
   "friends.emptyTitle": "Todavía no tienes amigos",
   "friends.emptyBody": "Haz match en Descubrir.",

@@ -298,6 +298,7 @@
   "ai.refusal": "I'd rather not talk about that. Shall we try another topic?",
   "landing.hello": "Hola",
   "discover.quote": "\"{text}\"",
+  "discover.emptyOops": "Oops!",
   "discover.emptyTitle": "No one new for now",
   "friends.emptyTitle": "You don't have friends yet",
   "friends.emptyBody": "Make a match in Discover.",
