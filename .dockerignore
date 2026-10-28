@@ -1,0 +1,12 @@
+# Lo que nunca entra a la imagen: secretos, dependencias locales y archivos generados.
+.env
+.env.*
+!.env.example
+.git
+node_modules
+client/dist
+tmp
+test-results
+playwright-report
+coverage
+*.log
