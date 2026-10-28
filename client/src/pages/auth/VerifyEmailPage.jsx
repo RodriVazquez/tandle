@@ -27,8 +27,12 @@ export default function VerifyEmailPage() {
     }
     api
       .post("/api/auth/verify-email", { token })
-      .then(async () => {
-        await queryClient.invalidateQueries({ queryKey: ["me"] });
+      .then(async (data) => {
+        // Al entrar desde el mail, la primera carga de /me sale junto con este POST y puede
+        // traer al usuario sin verificar. invalidateQueries no cancela una carga sin datos
+        // previos: se cancela a mano y se guarda el usuario que devolvió el servidor.
+        await queryClient.cancelQueries({ queryKey: ["me"] });
+        queryClient.setQueryData(["me"], data.user);
         navigate("/bienvenida", { replace: true });
       })
       .catch(() => setFailed(true));
