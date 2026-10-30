@@ -4,6 +4,11 @@ import { useI18n } from "../../i18n/index.jsx";
 // Tarjeta del candidato: tarjeta pastel con nombre y edad, ciudad (si el servidor la manda),
 // el personaje recortado abajo a la derecha (o la foto) y los chips de idioma y nivel.
 // Debajo, su frase entre comillas y los intereses en común.
+
+// Decorativo, sólo para la presentación: la app guarda un único idioma a aprender. Algunos perfiles
+// demo muestran un segundo idioma (de los de la landing), buscado por su nombre; el resto, ninguno.
+const DEMO_EXTRA_LANGUAGE = { Lucía: "it", Mateo: "ja", Emma: "pt", Olivia: "ko" };
+
 export default function CandidateCard({ candidate, catalog }) {
   const { t, lang } = useI18n();
   const language = (code) => catalog.languages.find((l) => l.code === code);
@@ -12,6 +17,7 @@ export default function CandidateCard({ candidate, catalog }) {
   const nameOf = (item) => (lang === "en" ? item?.nameEn : item?.nameEs);
   const shared = catalog.interests.filter((i) => candidate.sharedInterestIds.includes(i.id));
   const usePhoto = candidate.hasPhoto && candidate.id;
+  const extraLanguage = DEMO_EXTRA_LANGUAGE[candidate.displayName];
 
   return (
     <article data-testid="candidate" className="flex min-h-0 flex-1 flex-col gap-3.5">
@@ -61,10 +67,11 @@ export default function CandidateCard({ candidate, catalog }) {
               <span className="rounded-full bg-ink px-3.5 py-1.5 text-sm font-bold text-cream">
                 {nameOf(learning)}
               </span>
-              {/* Decorativo: la app guarda un solo idioma a aprender; este chip es sólo de muestra. */}
-              <span className="rounded-full bg-ink px-3.5 py-1.5 text-sm font-bold text-cream">
-                {t("discover.decorativeLanguage")}
-              </span>
+              {extraLanguage && (
+                <span className="rounded-full bg-ink px-3.5 py-1.5 text-sm font-bold text-cream">
+                  {t(`discover.extraLanguage.${extraLanguage}`)}
+                </span>
+              )}
             </dd>
           </div>
         </dl>

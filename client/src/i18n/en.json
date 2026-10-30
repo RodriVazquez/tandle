@@ -296,7 +296,6 @@
   "tutor.closed": "The tutor session has ended.",
   "tutor.intro": "Practice with the tutor in the language you are learning: it corrects you and asks about your interests.",
   "ai.refusal": "I'd rather not talk about that. Shall we try another topic?",
-  "landing.hello": "Hola",
   "discover.quote": "\"{text}\"",
   "discover.emptyOops": "Oops!",
   "discover.emptyTitle": "No one new for now",
@@ -328,7 +327,10 @@
   "discover.learning": "Learning {language}",
   "discover.speaksLabel": "Speaks",
   "discover.learningLabel": "Learning",
-  "discover.decorativeLanguage": "Korean",
+  "discover.extraLanguage.it": "Italian",
+  "discover.extraLanguage.ja": "Japanese",
+  "discover.extraLanguage.pt": "Portuguese",
+  "discover.extraLanguage.ko": "Korean",
   "discover.decorativeBio": "From Manchester 🇬🇧 I’m learning Spanish because I love Bad Bunny and want to actually understand his lyrics instead of looking up every other word! I’m also learning Korean because I’m obsessed with K-dramas. Always happy to swap music recommendations or talk about our favorite shows! 🎶🍿",
   "placement.back": "Back to Profile",
   "streak.open": "See your streak",
@@ -337,7 +339,7 @@
   "streak.oneDay": "1 day in a row",
   "streak.none": "Practice today to start your streak.",
   "streak.best": "Best streak: {count}",
-  "streak.week": "Last 7 days",
+  "streak.week": "This week",
   "streak.close": "Close",
   "auth.back": "Back to start"
 }

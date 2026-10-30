@@ -56,7 +56,26 @@ test("a 375px no hay scroll horizontal y los CTA miden 44px", async ({ page }) =
 
 test("en escritorio el contenido principal mide 480px o menos", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  // La portada usa todo el ancho en escritorio (texto + personajes, como la landing); el resto
+  // de las pantallas mantiene la columna de 480px.
+  await page.goto("/entrar");
   const box = await page.locator("main").boundingBox();
   expect(box?.width ?? 9999).toBeLessThanOrEqual(480);
+});
+
+test("en escritorio la portada muestra el texto a la izquierda y los ocho personajes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+  const cast = page.locator("main img:visible");
+  await expect(cast).toHaveCount(8);
+  const first = await cast.first().boundingBox();
+  expect(title?.x ?? 9999).toBeLessThan(first?.x ?? 0);
+  const overflow = await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth - root.clientWidth;
+  });
+  expect(overflow).toBe(0);
 });
