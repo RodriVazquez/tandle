@@ -11,7 +11,7 @@ export default function ExtendModal({ deadline, accepted, onRespond }) {
   const dialog = useDialogFocus(() => onRespond(false));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim px-4">
       <div
         ref={dialog.ref}
         role="dialog"
@@ -20,7 +20,7 @@ export default function ExtendModal({ deadline, accepted, onRespond }) {
         onKeyDown={dialog.onKeyDown}
         className="flex w-full max-w-[400px] flex-col gap-4 rounded-card bg-surface p-6 text-center shadow-modal"
       >
-        <h2 id={titleId} className="text-xl font-bold">
+        <h2 id={titleId} className="tm-section">
           {t("extension.title")}
         </h2>
         <p className="text-text-muted">{t("extension.body")}</p>
@@ -37,14 +37,14 @@ export default function ExtendModal({ deadline, accepted, onRespond }) {
             <button
               type="button"
               onClick={() => onRespond(false)}
-              className="min-h-11 flex-1 rounded-full border border-border px-5 font-semibold"
+              className="tm-btn flex-1 border-2 border-outline"
             >
               {t("extension.end")}
             </button>
             <button
               type="button"
               onClick={() => onRespond(true)}
-              className="min-h-11 flex-1 rounded-full bg-primary-strong px-5 font-semibold text-on-primary"
+              className="tm-btn flex-1 bg-primary-strong text-on-primary"
             >
               {t("extension.extend")}
             </button>

@@ -7,8 +7,8 @@ export default function BioStep({ value, onChange }) {
   const { t } = useI18n();
   return (
     <>
-      <h1 className="text-2xl font-bold">{t("onboarding.bio.title")}</h1>
-      <div className="flex flex-col gap-1">
+      <h1 className="tm-title">{t("onboarding.bio.title")}</h1>
+      <div className="flex flex-col gap-2.5">
         <label htmlFor="onboarding-bio" className="font-semibold">
           {t("onboarding.bio.label")}
         </label>
@@ -17,7 +17,7 @@ export default function BioStep({ value, onChange }) {
           rows={4}
           maxLength={MAX_BIO}
           aria-describedby="onboarding-bio-count"
-          className="w-full rounded-input border border-border bg-surface p-3 text-text focus:border-primary"
+          className="tm-area w-full border-outline"
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />

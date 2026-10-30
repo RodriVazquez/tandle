@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 import { applyTheme } from "../../lib/theme.js";
@@ -24,7 +25,15 @@ export default function PreferencesSection({ user }) {
     onSuccess: (data) => queryClient.setQueryData(["me"], data.user),
   });
 
+  // Lo elegido se refleja al instante (la píldora se desliza sin esperar al servidor).
+  const [selected, setSelected] = useState(user.theme);
+  const selectedIndex = Math.max(
+    0,
+    THEMES.findIndex((option) => option.value === selected),
+  );
+
   function chooseTheme(theme) {
+    setSelected(theme);
     applyTheme(theme);
     save.mutate({ theme });
   }
@@ -35,26 +44,34 @@ export default function PreferencesSection({ user }) {
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-surface p-4 shadow-card">
-      <h2 className="text-xl font-semibold">{t("profile.preferences")}</h2>
+    <section data-theme="light" className="tm-card flex flex-col gap-3.5 bg-sky p-5">
+      <h2 className="tm-section">{t("profile.preferences")}</h2>
       <div className="flex flex-col gap-2">
-        <span id="profile-theme-label" className="font-semibold">
+        <span id="profile-theme-label" className="text-sm font-bold text-text-muted">
           {t("profile.theme.label")}
         </span>
         <div
           role="radiogroup"
           aria-labelledby="profile-theme-label"
-          className="grid grid-cols-3 gap-2"
+          className="group relative grid grid-cols-3 gap-1 rounded-button bg-cream/55 p-1"
         >
+          {/* Píldora amarilla que se desliza hasta la opción elegida. El marco de foco (sólo con teclado)
+              va en la píldora, así se mueve junto con ella. */}
+          <span
+            aria-hidden="true"
+            className="absolute top-1 bottom-1 left-1 rounded-2xl bg-mustard outline-offset-2 transition-transform duration-400 ease-smooth group-has-[input:focus-visible]:outline-3 group-has-[input:focus-visible]:outline-orange"
+            style={{
+              width: "calc((100% - 1rem) / 3)",
+              transform: `translateX(calc(${selectedIndex * 100}% + ${selectedIndex * 0.25}rem))`,
+            }}
+          />
           {THEMES.map((option) => {
-            const checked = user.theme === option.value;
+            const checked = selected === option.value;
             return (
               <label
                 key={option.value}
-                className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border px-3 text-center transition-transform duration-150 ease-out focus-within:outline-3 focus-within:outline-primary active:scale-95 ${
-                  checked
-                    ? "border-primary-strong bg-primary-strong font-semibold text-on-primary"
-                    : "border-border text-text"
+                className={`relative flex min-h-12 cursor-pointer items-center justify-center rounded-2xl px-2 text-center transition-colors duration-200 ease-out ${
+                  checked ? "font-extrabold text-ink" : "font-bold text-text/75 hover:text-ink"
                 }`}
               >
                 <input
@@ -71,26 +88,40 @@ export default function PreferencesSection({ user }) {
           })}
         </div>
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="profile-ui-language" className="font-semibold">
+      <div className="mt-1.5 flex flex-col gap-2">
+        <label htmlFor="profile-ui-language" className="text-sm font-bold text-text-muted">
           {t("profile.uiLanguage")}
         </label>
-        <select
-          id="profile-ui-language"
-          lang={lang}
-          className="min-h-11 w-full rounded-input border border-border bg-surface px-3 text-text focus:border-primary"
-          value={user.uiLanguage}
-          onChange={(event) => chooseLanguage(event.target.value)}
-        >
-          {UI_LANGUAGES.map((option) => (
-            <option key={option.value} value={option.value} lang={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            id="profile-ui-language"
+            lang={lang}
+            className="tm-field w-full cursor-pointer appearance-none border-outline pr-12 font-semibold"
+            value={user.uiLanguage}
+            onChange={(event) => chooseLanguage(event.target.value)}
+          >
+            {UI_LANGUAGES.map((option) => (
+              <option key={option.value} value={option.value} lang={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="pointer-events-none absolute top-1/2 right-4.5 h-5 w-5 -translate-y-1/2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
       </div>
       {save.error && (
-        <p role="alert" className="text-danger">
+        <p role="alert" className="font-semibold text-danger">
           {t("common.error")}
         </p>
       )}

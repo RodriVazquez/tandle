@@ -5,8 +5,10 @@ import { useMe } from "./api.js";
 const STORAGE_KEY = "tandem.theme";
 const PREFERENCES = new Set(["system", "light", "dark"]);
 
+// Mientras la preferencia es "system": la consulta del modo del dispositivo (se guarda acá para
+// que el navegador no la descarte y deje de avisar) y la función que deja de seguirla.
 let systemQuery = null;
-let systemListener = null;
+let stopSystem = null;
 
 function systemPrefersDark() {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
@@ -17,11 +19,42 @@ function setDataTheme(dark) {
 }
 
 function stopFollowingSystem() {
-  if (systemQuery && systemListener) {
-    systemQuery.removeEventListener("change", systemListener);
-  }
+  stopSystem?.();
+  stopSystem = null;
   systemQuery = null;
-  systemListener = null;
+}
+
+// Sigue el modo claro/oscuro del dispositivo. Además del aviso "change", vuelve a mirar el modo
+// cada vez que la app vuelve a primer plano: Safari (sobre todo en iPhone) puede no avisar si el
+// modo cambió con la app en segundo plano, y las versiones viejas sólo tienen addListener.
+function followSystem() {
+  const sync = () => setDataTheme(systemPrefersDark());
+  sync();
+  const query = window.matchMedia?.("(prefers-color-scheme: dark)");
+  systemQuery = query;
+  if (query?.addEventListener) {
+    query.addEventListener("change", sync);
+  } else {
+    query?.addListener?.(sync);
+  }
+  const onVisible = () => {
+    if (document.visibilityState === "visible") {
+      sync();
+    }
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("focus", sync);
+  window.addEventListener("pageshow", sync);
+  stopSystem = () => {
+    if (systemQuery?.removeEventListener) {
+      systemQuery.removeEventListener("change", sync);
+    } else {
+      systemQuery?.removeListener?.(sync);
+    }
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("focus", sync);
+    window.removeEventListener("pageshow", sync);
+  };
 }
 
 // Guarda la preferencia y la aplica. El script inline de index.html hace lo mismo antes del
@@ -35,15 +68,22 @@ export function applyTheme(pref) {
   }
   stopFollowingSystem();
   if (preference === "system") {
-    setDataTheme(systemPrefersDark());
-    if (window.matchMedia) {
-      systemQuery = window.matchMedia("(prefers-color-scheme: dark)");
-      systemListener = (event) => setDataTheme(event.matches);
-      systemQuery.addEventListener("change", systemListener);
-    }
+    followSystem();
     return;
   }
   setDataTheme(preference === "dark");
+}
+
+// Al arrancar la app: aplica la preferencia guardada y, si es "system", empieza a seguir los
+// cambios de modo claro/oscuro del dispositivo en cualquier pantalla (no sólo en Perfil).
+export function startTheme() {
+  let stored = null;
+  try {
+    stored = window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // Sin almacenamiento: se usa "system".
+  }
+  applyTheme(stored ?? "system");
 }
 
 // Con el usuario cargado, el perfil manda: tema e idioma de UI viajan entre dispositivos.

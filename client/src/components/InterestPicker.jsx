@@ -27,10 +27,10 @@ export default function InterestPicker({ interests, value, onChange }) {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => toggle(interest.id)}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 transition-transform duration-150 ease-out active:scale-95 ${
+                className={`tm-press inline-flex min-h-11 items-center gap-2 rounded-chip border-2 px-4 font-bold ${
                   selected
                     ? "border-primary-strong bg-primary-strong text-on-primary"
-                    : "border-border bg-surface text-text"
+                    : "border-outline text-text"
                 }`}
               >
                 <span aria-hidden="true">{interest.emoji}</span>

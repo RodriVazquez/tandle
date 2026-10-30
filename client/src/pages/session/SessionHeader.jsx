@@ -1,53 +1,79 @@
 import Countdown from "../../components/Countdown.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import PhaseProgress from "./PhaseProgress.jsx";
 
-// Banner del idioma activo y cuenta regresiva (hasta el cambio de fase o hasta el fin),
-// calculada desde los timestamps del servidor.
-export default function SessionHeader({ session, catalog, isHelper, onLeave, actions }) {
+// Encabezado de la sesión a todo el ancho: salir, con quién, idioma activo, cuenta regresiva
+// (hasta el cambio de fase o hasta el fin, desde los timestamps del servidor) y barra de avance.
+export default function SessionHeader({
+  session,
+  catalog,
+  isHelper,
+  partnerName,
+  onLeave,
+  actions,
+}) {
   const { t, lang } = useI18n();
   const language = session.phase === 1 ? session.firstLanguage : session.secondLanguage;
   const info = catalog?.languages.find((item) => item.code === language);
+  const phaseStart = new Date(
+    session.phase === 1 ? session.startedAt : session.phaseSwitchAt,
+  ).getTime();
   const deadline = new Date(
     session.phase === 1 ? session.phaseSwitchAt : session.scheduledEndAt,
   ).getTime();
+  // En español los idiomas van en minúscula dentro de una frase ("Ahora en español").
+  const languageName =
+    (lang === "en" ? info?.nameEn : info?.nameEs?.toLocaleLowerCase("es")) ?? language;
 
   return (
-    <header className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card">
+    <header className="-mx-5 flex flex-col gap-4.5 rounded-b-header bg-session-head px-6 pt-7.5 pb-6.5 text-on-session-head">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">{t("session.title")}</h1>
-        <div className="flex items-center gap-2">
-          {actions}
-          <button
-            type="button"
-            onClick={onLeave}
-            className="min-h-11 rounded-full border border-danger px-5 font-semibold text-danger"
+        <button
+          type="button"
+          onClick={onLeave}
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 font-extrabold transition-transform duration-150 ease-out active:scale-95"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            {t("session.leave")}
-          </button>
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          {t("session.leave")}
+        </button>
+        <div className="flex min-w-0 items-center gap-2">
+          <p className="truncate text-sm font-bold">{t("session.with", { name: partnerName })}</p>
+          {actions}
         </div>
       </div>
-      <div className="flex items-center justify-between gap-3">
-        <p
+      <div className="flex items-end justify-between gap-3">
+        <h1
           data-testid="session-language"
           data-language={language}
-          className="flex items-center gap-2 text-lg font-semibold"
+          className="max-w-50 font-display text-mid font-extrabold"
         >
-          <span aria-hidden="true">{info?.flag}</span>
-          {t("session.speakNow", {
-            language: (lang === "en" ? info?.nameEn : info?.nameEs) ?? language,
-          })}
-        </p>
-        <p className="flex flex-col items-end text-sm text-text-muted">
-          <span>{session.phase === 1 ? t("session.untilSwitch") : t("session.untilEnd")}</span>
+          {t("session.speakNow", { language: languageName })}
+        </h1>
+        <p className="flex flex-col items-end">
+          <span className="sr-only">
+            {session.phase === 1 ? t("session.untilSwitch") : t("session.untilEnd")}
+          </span>
           <span
             data-testid="session-countdown"
-            className="text-xl font-bold text-text tabular-nums"
+            className="font-display text-6xl leading-none font-black tracking-tighter"
           >
             <Countdown deadline={deadline} />
           </span>
         </p>
       </div>
-      <p className="text-sm text-text-muted">
+      <PhaseProgress from={phaseStart} to={deadline} />
+      <p className="text-sm font-semibold">
         {isHelper ? t("session.youHelp") : t("session.youPractice")}
       </p>
     </header>

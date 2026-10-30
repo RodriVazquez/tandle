@@ -23,7 +23,7 @@ async function fillRegister(page, { email, birthDate }) {
 
 test("una persona menor de 18 no puede registrarse", async ({ page }) => {
   await fillRegister(page, { email: uniqueEmail("menor"), birthDate: yearsAgo(17) });
-  await expect(page.getByText("Tenés que ser mayor de 18 años")).toBeVisible();
+  await expect(page.getByText("Tienes que ser mayor de 18 años")).toBeVisible();
   await expect(page).toHaveURL(/\/registro$/);
 });
 

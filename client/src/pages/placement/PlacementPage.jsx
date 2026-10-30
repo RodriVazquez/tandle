@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import BackLink from "../../components/BackLink.jsx";
 import { useI18n } from "../../i18n/index.jsx";
-import { api } from "../../lib/api.js";
+import { api, useMe } from "../../lib/api.js";
 
 export const route = { path: "/nivel", layout: "bare", guard: "onboarded" };
 
-const pill =
-  "min-h-11 rounded-full px-6 font-semibold transition-opacity duration-150 ease-out active:opacity-80 disabled:opacity-50";
+const pill = "tm-btn";
 
 function Result({ result }) {
   const { t } = useI18n();
@@ -20,8 +20,8 @@ function Result({ result }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("placement.resultTitle")}</h1>
+    <div className="flex animate-page-in flex-col gap-4">
+      <h1 className="tm-title">{t("placement.resultTitle")}</h1>
       <p className="text-4xl font-bold text-primary">{t(`level.${result.level}`)}</p>
       <p className="text-text-muted">{t("placement.score", { score: result.score, total: 10 })}</p>
       <button
@@ -71,12 +71,12 @@ function Quiz({ questions }) {
   }
 
   return (
-    <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-      <h1 className="text-2xl font-bold">{t("placement.title")}</h1>
+    <form className="flex animate-page-in flex-col gap-5" onSubmit={handleSubmit}>
+      <h1 className="tm-title">{t("placement.title")}</h1>
       <p className="text-sm font-semibold text-primary" aria-live="polite">
         {t("placement.progress", { current: index + 1, total: questions.length })}
       </p>
-      <fieldset key={question.id} className="m-0 flex flex-col gap-2 border-0 p-0">
+      <fieldset key={question.id} className="m-0 flex animate-page-in flex-col gap-2 border-0 p-0">
         <legend className="mb-3 text-xl font-semibold">{question.prompt}</legend>
         {question.options.map((option, optionIndex) => {
           const checked = choices[question.id] === optionIndex;
@@ -110,7 +110,7 @@ function Quiz({ questions }) {
           <button
             type="button"
             onClick={() => setIndex(index - 1)}
-            className={`${pill} flex-1 border border-border text-text`}
+            className={`${pill} flex-1 border-2 border-outline text-text`}
           >
             {t("onboarding.back")}
           </button>
@@ -129,13 +129,16 @@ function Quiz({ questions }) {
 
 export default function PlacementPage() {
   const { t } = useI18n();
+  // Si ya tiene nivel, vino a repetir el test: puede volver al perfil. La primera vez es obligatorio.
+  const { data: me } = useMe();
   const placement = useQuery({
     queryKey: ["placement"],
     queryFn: () => api.get("/api/placement"),
   });
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-6 px-4 py-8">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-6 px-5 py-8">
+      {me?.level && <BackLink to="/perfil" label={t("placement.back")} />}
       {placement.isPending && (
         <p role="status" className="text-text-muted">
           {t("common.loading")}
@@ -143,7 +146,7 @@ export default function PlacementPage() {
       )}
       {placement.isError && (
         <div className="flex flex-col gap-3">
-          <h1 className="text-2xl font-bold">{t("common.error")}</h1>
+          <h1 className="tm-title">{t("common.error")}</h1>
           <button
             type="button"
             onClick={() => placement.refetch()}

@@ -6,7 +6,7 @@ export default function InterestsStep({ interests, value, onChange }) {
   const { t } = useI18n();
   return (
     <>
-      <h1 className="text-2xl font-bold">{t("onboarding.interests.title")}</h1>
+      <h1 className="tm-title">{t("onboarding.interests.title")}</h1>
       <p className="text-text-muted">{t("onboarding.interests.body")}</p>
       <InterestPicker interests={interests} value={value} onChange={onChange} />
     </>

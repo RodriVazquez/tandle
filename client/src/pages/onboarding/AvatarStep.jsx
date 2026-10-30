@@ -6,7 +6,7 @@ export default function AvatarStep({ avatars, user, value, onChange }) {
   const { t } = useI18n();
   return (
     <>
-      <h1 className="text-2xl font-bold">{t("onboarding.avatar.title")}</h1>
+      <h1 className="tm-title">{t("onboarding.avatar.title")}</h1>
       <AvatarPicker
         avatars={avatars}
         userId={user.id}

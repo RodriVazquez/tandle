@@ -43,15 +43,14 @@ test("tarjeta, pass, like mutuo con diálogo de match y feed vacío", async ({ b
   const pageA = await contextA.newPage();
   await pageA.goto("/descubrir");
 
-  // Primera tarjeta: B, con nombre, edad, nivel y el interés compartido.
+  // Primera tarjeta: B, con nombre, edad y el interés compartido (el rediseño ya no muestra el nivel).
   const card = pageA.getByTestId("candidate");
   await expect(card).toContainText("Ben E2E");
   await expect(card).toContainText(/Ben E2E, \d+/);
-  await expect(card).toContainText("Intermedio");
   await expect(card).toContainText("Naturaleza");
 
   // A le da like a B (todavía no hay match) y pasa a C.
-  await pageA.getByRole("button", { name: "Me gusta", exact: true }).click();
+  await pageA.getByRole("button", { name: "Quiero practicar", exact: true }).click();
   await expect(card).toContainText("Cal E2E");
   await pageA.getByRole("button", { name: "Pasar", exact: true }).click();
   await expect(pageA.getByText(/No hay más personas por ahora/)).toBeVisible();
@@ -66,7 +65,7 @@ test("tarjeta, pass, like mutuo con diálogo de match y feed vacío", async ({ b
   const pageB = await contextB.newPage();
   await pageB.goto("/descubrir");
   await expect(pageB.getByTestId("candidate")).toContainText("Ana E2E");
-  await pageB.getByRole("button", { name: "Me gusta", exact: true }).click();
+  await pageB.getByRole("button", { name: "Quiero practicar", exact: true }).click();
   const dialog = pageB.getByRole("dialog");
   await expect(dialog).toContainText("¡Nuevo match!");
   await expect(pageB.getByRole("dialog")).toHaveCount(1);

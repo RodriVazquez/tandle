@@ -5,8 +5,7 @@ import { api, useMe } from "../../lib/api.js";
 
 export const route = { path: "/verifica-tu-email", layout: "bare", guard: "auth" };
 
-const pill =
-  "min-h-11 rounded-full px-6 font-semibold transition-opacity duration-150 ease-out active:opacity-80 disabled:opacity-60";
+const pill = "tm-btn";
 
 export default function CheckEmailPage() {
   const { t } = useI18n();
@@ -36,7 +35,7 @@ export default function CheckEmailPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-6 px-4">
-      <h1 className="text-2xl font-bold">{t("auth.verify.checkTitle")}</h1>
+      <h1 className="tm-title">{t("auth.verify.checkTitle")}</h1>
       <p className="text-text-muted">{t("auth.verify.checkBody", { email: user?.email ?? "" })}</p>
       {resendMessage && (
         <p role={resendMessage.role} className={resendMessage.className}>
@@ -56,7 +55,7 @@ export default function CheckEmailPage() {
           type="button"
           disabled={logout.isPending}
           onClick={() => logout.mutate()}
-          className={`${pill} border border-border text-text`}
+          className={`${pill} border-2 border-outline text-text`}
         >
           {t("auth.logout")}
         </button>

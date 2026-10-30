@@ -59,7 +59,7 @@ export default function ReportDetail({ reportId, onResolved }) {
         <button
           type="button"
           onClick={() => detail.refetch()}
-          className="min-h-11 rounded-full border border-border px-6 font-semibold"
+          className="tm-btn border-2 border-outline"
         >
           {t("common.retry")}
         </button>
@@ -71,9 +71,11 @@ export default function ReportDetail({ reportId, onResolved }) {
   return (
     <section
       data-testid="admin-report-detail"
-      className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card"
+      className="flex flex-col gap-3 rounded-tile bg-surface p-4"
     >
-      <h2 className="text-xl font-semibold">{reportedUser.displayName}</h2>
+      <h2 className="font-display text-2xl font-extrabold tracking-tight">
+        {reportedUser.displayName}
+      </h2>
       <p className="text-sm text-text-muted">
         {reportedUser.email} · {t(`admin.status.${reportedUser.status}`)}
       </p>
@@ -103,14 +105,14 @@ export default function ReportDetail({ reportId, onResolved }) {
         <button
           type="button"
           onClick={() => setConfirming("restore")}
-          className="min-h-11 flex-1 rounded-full border border-border px-4 font-semibold"
+          className="tm-btn flex-1 border-2 border-outline"
         >
           {t("admin.restore")}
         </button>
         <button
           type="button"
           onClick={() => setConfirming("suspend")}
-          className="min-h-11 flex-1 rounded-full bg-danger px-4 font-semibold text-on-primary"
+          className="tm-btn flex-1 bg-danger text-on-primary"
         >
           {t("admin.suspend")}
         </button>

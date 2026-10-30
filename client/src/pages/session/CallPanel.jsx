@@ -32,7 +32,7 @@ function useStreamVideo(stream) {
 }
 
 const control =
-  "min-h-11 flex-1 rounded-full border px-3 text-sm font-semibold transition-opacity duration-150 ease-out active:opacity-80";
+  "min-h-11 flex-1 rounded-button border px-3 text-sm font-semibold transition-opacity duration-150 ease-out active:opacity-80";
 
 // Panel de la videollamada: video remoto, vista previa propia, calidad y controles.
 export default function CallPanel({ call }) {
@@ -43,7 +43,7 @@ export default function CallPanel({ call }) {
   return (
     <section
       aria-label={t("call.panel")}
-      className="flex flex-col gap-3 rounded-card bg-surface p-3 shadow-card"
+      className="flex flex-col gap-3 rounded-tile bg-surface p-3"
     >
       <div className="relative overflow-hidden rounded-card bg-text">
         <video
@@ -79,7 +79,7 @@ export default function CallPanel({ call }) {
         <button
           type="button"
           onClick={remote.retry}
-          className="min-h-11 rounded-full bg-primary-strong px-4 font-semibold text-on-primary"
+          className="tm-btn bg-primary-strong text-on-primary"
         >
           {t("call.tapForAudio")}
         </button>

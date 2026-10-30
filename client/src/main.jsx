@@ -1,13 +1,27 @@
-import "@fontsource-variable/plus-jakarta-sans";
 import "./styles.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
+import favicon from "./assets/favicon.svg";
 import AppShell, { NotFound, TabPlaceholder } from "./components/AppShell.jsx";
+import PageTransition from "./components/PageTransition.jsx";
 import RealtimeRoot from "./components/RealtimeRoot.jsx";
 import RequireAuth from "./components/RequireAuth.jsx";
+import es from "./i18n/es.json";
 import { I18nProvider } from "./i18n/index.jsx";
+import { startTheme } from "./lib/theme.js";
+
+// Nombre de la pestaña e ícono con el logo (index.html no se toca: se aplican al arrancar).
+document.title = es["app.name"];
+const iconLink = document.querySelector('link[rel="icon"]') ?? document.createElement("link");
+iconLink.rel = "icon";
+iconLink.type = "image/svg+xml";
+iconLink.href = favicon;
+document.head.appendChild(iconLink);
+
+// Tema: aplica la preferencia guardada y, con "Sistema", sigue al dispositivo en vivo.
+startTheme();
 
 const pages = import.meta.glob("./pages/**/*.jsx", { eager: true });
 
@@ -55,7 +69,11 @@ createRoot(document.getElementById("root")).render(
           <RealtimeRoot>
             <Routes>
               {bareRoutes.map((r) => (
-                <Route key={r.path} path={r.path} element={withGuard(r)} />
+                <Route
+                  key={r.path}
+                  path={r.path}
+                  element={<PageTransition>{withGuard(r)}</PageTransition>}
+                />
               ))}
               <Route
                 element={

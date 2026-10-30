@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import Avatar from "../../components/Avatar.jsx";
+import { avatarNameKey } from "../../components/characters.js";
+import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
-import { useSyncPreferences } from "../../lib/theme.js";
 import DeleteAccountDialog from "./DeleteAccountDialog.jsx";
 import PreferencesSection from "./PreferencesSection.jsx";
 import ProfileEditor from "./ProfileEditor.jsx";
@@ -14,53 +15,48 @@ export const route = { path: "/perfil", layout: "app", guard: "onboarded" };
 
 function ProfileSummary({ user, catalog, onEdit }) {
   const { t, lang } = useI18n();
-  const avatarLabel = catalog.avatars.find((a) => a.key === user.avatarPreset);
   const interests = catalog.interests.filter((i) => user.interestIds.includes(i.id));
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-surface p-4 shadow-card">
+    <section data-theme="light" className="tm-card flex animate-page-in flex-col gap-4 bg-sage p-5">
       <div className="flex items-center gap-4">
         <Avatar
           preset={user.avatarPreset}
           hasPhoto={user.hasPhoto}
           userId={user.id}
-          label={lang === "en" ? avatarLabel?.labelEn : avatarLabel?.labelEs}
-          size="lg"
+          label={t(avatarNameKey(user.avatarPreset))}
+          size="xl"
+          frame="raised"
         />
-        <div className="flex min-w-0 flex-col">
-          <p className="truncate text-xl font-semibold">{user.displayName}</p>
-          <p className="text-sm text-text-muted">{user.email}</p>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="font-display text-name font-extrabold break-words">{user.displayName}</p>
+          <p className="text-sm font-semibold break-all text-text-muted">{user.email}</p>
         </div>
       </div>
-      {user.bio && <p>{user.bio}</p>}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <ul className="flex flex-wrap items-center gap-2" aria-label={t("profile.interests")}>
         {user.level && (
-          <p>
-            <span className="text-text-muted">{t("profile.level")} </span>
-            <span className="font-semibold">{t(`level.${user.level}`)}</span>
-          </p>
+          <li className="rounded-chip bg-orange px-3.25 py-1.75 text-sm leading-tight font-bold text-ink">
+            {t("profile.level")} {t(`level.${user.level}`)}
+          </li>
         )}
-        <Link to="/nivel" className="inline-flex min-h-11 items-center text-primary underline">
-          {t("profile.retakePlacement")}
-        </Link>
-      </div>
-      <ul className="flex flex-wrap gap-2" aria-label={t("profile.interests")}>
         {interests.map((interest) => (
-          <li
-            key={interest.id}
-            className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 text-sm"
-          >
-            <span aria-hidden="true">{interest.emoji}</span>
+          <li key={interest.id} className="tm-tag bg-cream/40">
             {lang === "en" ? interest.nameEn : interest.nameEs}
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={onEdit}
-        className="min-h-11 rounded-full border border-border px-6 font-semibold"
-      >
-        {t("profile.edit")}
-      </button>
+      {user.bio && <p className="text-text-muted">{user.bio}</p>}
+      <div className="flex flex-col gap-2.5">
+        <Link to="/nivel" className="tm-btn min-h-13.5 bg-ink text-cream">
+          {t("profile.retakePlacement")}
+        </Link>
+        <button
+          type="button"
+          onClick={onEdit}
+          className="tm-btn min-h-13.5 border-2 border-ink hover:bg-cream/40"
+        >
+          {t("profile.edit")}
+        </button>
+      </div>
     </section>
   );
 }
@@ -73,7 +69,6 @@ export default function ProfilePage() {
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: () => api.get("/api/catalog") });
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  useSyncPreferences();
 
   const logout = useMutation({
     mutationFn: () => api.post("/api/auth/logout"),
@@ -84,22 +79,22 @@ export default function ProfilePage() {
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("nav.profile")}</h1>
+    <div className="flex flex-col gap-3.5">
+      <PageHeader title={t("nav.profile")} streak />
       {catalog.isPending && (
         <div
           role="status"
           aria-label={t("common.loading")}
-          className="h-40 animate-pulse rounded-card bg-surface"
+          className="h-60 animate-pulse rounded-card bg-surface"
         />
       )}
       {catalog.isError && (
-        <div className="flex flex-col gap-3">
-          <p className="text-danger">{t("common.error")}</p>
+        <div className="flex flex-col gap-3 rounded-tile bg-surface p-5">
+          <p className="font-semibold text-danger">{t("common.error")}</p>
           <button
             type="button"
             onClick={() => catalog.refetch()}
-            className="min-h-11 rounded-full border border-border px-6 font-semibold"
+            className="tm-btn border-2 border-outline"
           >
             {t("common.retry")}
           </button>
@@ -114,33 +109,32 @@ export default function ProfilePage() {
       {user && <ProgressSection />}
       {user && <PreferencesSection user={user} />}
       {user?.role === "admin" && (
-        <Link
-          to="/admin"
-          className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-6 font-semibold"
-        >
+        <Link to="/admin" className="tm-btn mt-3.5 border-2 border-outline hover:bg-surface">
           {t("admin.title")}
         </Link>
       )}
       {logout.error && (
-        <p role="alert" className="text-danger">
+        <p role="alert" className="font-semibold text-danger">
           {t("common.error")}
         </p>
       )}
-      <button
-        type="button"
-        disabled={logout.isPending}
-        onClick={() => logout.mutate()}
-        className="min-h-11 rounded-full border border-danger px-6 font-semibold text-danger"
-      >
-        {t("auth.logout")}
-      </button>
-      <button
-        type="button"
-        onClick={() => setDeleting(true)}
-        className="min-h-11 rounded-full px-6 font-semibold text-danger underline"
-      >
-        {t("deleteAccount.open")}
-      </button>
+      <div className="mt-3.5 flex flex-col gap-2.5 pb-5">
+        <button
+          type="button"
+          disabled={logout.isPending}
+          onClick={() => logout.mutate()}
+          className="tm-btn border-2 border-outline hover:bg-surface"
+        >
+          {t("auth.logout")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setDeleting(true)}
+          className="tm-btn border-2 border-terracotta text-terracotta hover:bg-terracotta hover:text-cream"
+        >
+          {t("deleteAccount.open")}
+        </button>
+      </div>
       {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
     </div>
   );

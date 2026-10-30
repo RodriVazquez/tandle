@@ -14,8 +14,7 @@ export const route = { path: "/bienvenida", layout: "bare", guard: "verified" };
 
 const STEP_COUNT = 4;
 
-const pill =
-  "min-h-11 flex-1 rounded-full px-6 font-semibold transition-opacity duration-150 ease-out active:opacity-80 disabled:opacity-50";
+const pill = "tm-btn flex-1";
 
 function browserTimezone() {
   try {
@@ -104,7 +103,7 @@ function Wizard({ catalog, user }) {
           <button
             type="button"
             onClick={() => setStep(step - 1)}
-            className={`${pill} border border-border text-text`}
+            className={`${pill} border-2 border-outline text-text`}
           >
             {t("onboarding.back")}
           </button>
@@ -135,11 +134,11 @@ export default function OnboardingPage() {
       )}
       {catalog.isError && (
         <div className="flex flex-col gap-3">
-          <h1 className="text-2xl font-bold">{t("common.error")}</h1>
+          <h1 className="tm-title">{t("common.error")}</h1>
           <button
             type="button"
             onClick={() => catalog.refetch()}
-            className="min-h-11 rounded-full border border-border px-6 font-semibold"
+            className="tm-btn border-2 border-outline"
           >
             {t("common.retry")}
           </button>

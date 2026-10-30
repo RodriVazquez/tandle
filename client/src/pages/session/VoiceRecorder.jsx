@@ -106,8 +106,8 @@ export default function VoiceRecorder({ sessionId, onSent }) {
           disabled={uploading}
           onClick={recording ? stop : start}
           aria-pressed={recording}
-          className={`min-h-11 rounded-full px-5 font-semibold disabled:opacity-50 ${
-            recording ? "bg-danger text-on-primary" : "border border-primary text-primary"
+          className={`tm-btn ${
+            recording ? "bg-danger text-on-primary" : "border-2 border-outline text-text"
           }`}
         >
           {recording ? t("voice.stop") : t("voice.record")}

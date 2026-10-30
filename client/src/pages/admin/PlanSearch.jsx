@@ -28,8 +28,10 @@ export default function PlanSearch() {
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card">
-      <h2 className="text-xl font-semibold">{t("admin.planTitle")}</h2>
+    <section className="flex flex-col gap-3 rounded-tile bg-surface p-4">
+      <h2 className="font-display text-2xl font-extrabold tracking-tight">
+        {t("admin.planTitle")}
+      </h2>
       <form onSubmit={submit} className="flex flex-col gap-2">
         <label htmlFor="admin-email" className="font-semibold">
           {t("admin.email")}
@@ -40,12 +42,12 @@ export default function PlanSearch() {
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="min-h-11 min-w-0 flex-1 rounded-input border border-border bg-surface px-3 text-text focus:border-primary"
+            className="tm-field min-w-0 flex-1 border-outline"
           />
           <button
             type="submit"
             disabled={search.isPending}
-            className="min-h-11 rounded-full bg-primary-strong px-5 font-semibold text-on-primary disabled:opacity-50"
+            className="tm-btn bg-primary-strong text-on-primary"
           >
             {t("admin.search")}
           </button>
@@ -71,7 +73,7 @@ export default function PlanSearch() {
             value={user.plan}
             disabled={setPlan.isPending}
             onChange={(event) => setPlan.mutate(event.target.value)}
-            className="min-h-11 rounded-input border border-border bg-surface px-3 text-text"
+            className="tm-field border-outline"
           >
             {PLANS.map((plan) => (
               <option key={plan} value={plan}>

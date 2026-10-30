@@ -11,7 +11,7 @@ function BlockConfirm({ name, onConfirm, onCancel }) {
   const titleId = useId();
   const dialog = useDialogFocus(onCancel);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim px-4">
       <div
         ref={dialog.ref}
         role="dialog"
@@ -20,7 +20,7 @@ function BlockConfirm({ name, onConfirm, onCancel }) {
         onKeyDown={dialog.onKeyDown}
         className="flex w-full max-w-[400px] flex-col gap-4 rounded-card bg-surface p-6 shadow-modal"
       >
-        <h2 id={titleId} className="text-xl font-bold">
+        <h2 id={titleId} className="tm-section">
           {t("safety.blockTitle", { name })}
         </h2>
         <p className="text-text-muted">{t("safety.blockBody")}</p>
@@ -28,14 +28,14 @@ function BlockConfirm({ name, onConfirm, onCancel }) {
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-11 flex-1 rounded-full border border-border px-4 font-semibold"
+            className="tm-btn flex-1 border-2 border-outline"
           >
             {t("call.cancel")}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="min-h-11 flex-1 rounded-full bg-danger px-4 font-semibold text-on-primary"
+            className="tm-btn flex-1 bg-danger text-on-primary"
           >
             {t("safety.block")}
           </button>
@@ -94,7 +94,8 @@ export default function SafetyMenu({ userId, name, sessionId, onFriendshipEnded 
     setDialog(next);
   }
 
-  const item = "flex min-h-11 w-full items-center px-4 text-left hover:bg-bg focus-visible:bg-bg";
+  const item =
+    "flex min-h-11 w-full items-center px-4 text-left hover:bg-tint focus-visible:bg-tint";
 
   return (
     <div className="relative">
@@ -105,7 +106,7 @@ export default function SafetyMenu({ userId, name, sessionId, onFriendshipEnded 
         aria-controls={menuId}
         onClick={() => setOpen(!open)}
         onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
-        className="min-h-11 rounded-full border border-border px-4 font-semibold"
+        className="tm-btn border-2 border-outline"
       >
         {t("safety.options")}
       </button>
@@ -114,7 +115,7 @@ export default function SafetyMenu({ userId, name, sessionId, onFriendshipEnded 
           id={menuId}
           role="menu"
           onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
-          className="absolute right-0 z-40 mt-2 w-56 overflow-hidden rounded-card border border-border bg-surface py-1 shadow-modal"
+          className="absolute right-0 z-40 mt-2 w-56 overflow-hidden rounded-card border border-border bg-surface py-1 text-text shadow-modal"
         >
           <button type="button" role="menuitem" onClick={unfriend} className={item}>
             {t("safety.unfriend")}

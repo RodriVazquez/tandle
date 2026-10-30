@@ -48,7 +48,7 @@ export default function ReportDialog({ userId, name, onReported, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim px-4">
       <div
         ref={dialog.ref}
         role="dialog"
@@ -57,7 +57,7 @@ export default function ReportDialog({ userId, name, onReported, onClose }) {
         onKeyDown={dialog.onKeyDown}
         className="flex max-h-[90dvh] w-full max-w-[400px] flex-col gap-4 overflow-y-auto rounded-card bg-surface p-6 shadow-modal"
       >
-        <h2 id={titleId} className="text-xl font-bold">
+        <h2 id={titleId} className="tm-section">
           {t("safety.reportTitle", { name })}
         </h2>
         {done ? (
@@ -66,7 +66,7 @@ export default function ReportDialog({ userId, name, onReported, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="min-h-11 rounded-full bg-primary-strong px-5 font-semibold text-on-primary"
+              className="tm-btn bg-primary-strong text-on-primary"
             >
               {t("safety.close")}
             </button>
@@ -80,7 +80,7 @@ export default function ReportDialog({ userId, name, onReported, onClose }) {
               <div
                 role="radiogroup"
                 aria-labelledby={reasonLabelId}
-                className="flex flex-col gap-1"
+                className="flex flex-col gap-2.5"
               >
                 {REASONS.map((value) => (
                   <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -97,7 +97,7 @@ export default function ReportDialog({ userId, name, onReported, onClose }) {
                 ))}
               </div>
             </div>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2.5">
               <label htmlFor="report-details" className="font-semibold">
                 {t("safety.details")}
               </label>
@@ -107,7 +107,7 @@ export default function ReportDialog({ userId, name, onReported, onClose }) {
                 maxLength={MAX_DETAILS}
                 value={details}
                 onChange={(event) => setDetails(event.target.value)}
-                className="w-full rounded-input border border-border bg-surface p-3 text-text focus:border-primary"
+                className="tm-area w-full border-outline"
               />
               <p className="text-right text-sm text-text-muted">
                 {details.length}/{MAX_DETAILS}
@@ -122,14 +122,14 @@ export default function ReportDialog({ userId, name, onReported, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-11 flex-1 rounded-full border border-border px-4 font-semibold"
+                className="tm-btn flex-1 border-2 border-outline"
               >
                 {t("call.cancel")}
               </button>
               <button
                 type="submit"
                 disabled={!reason || sending}
-                className="min-h-11 flex-1 rounded-full bg-danger px-4 font-semibold text-on-primary disabled:opacity-50"
+                className="tm-btn flex-1 bg-danger text-on-primary"
               >
                 {t("safety.sendReport")}
               </button>

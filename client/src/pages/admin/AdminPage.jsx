@@ -12,7 +12,7 @@ const LOCALES = { es: "es-AR", en: "en-US" };
 function ReportsTable({ reports, selectedId, onSelect }) {
   const { t, lang } = useI18n();
   return (
-    <div className="overflow-x-auto rounded-card bg-surface shadow-card">
+    <div className="overflow-x-auto rounded-card bg-surface">
       <table className="w-full text-left text-sm">
         <thead className="text-text-muted">
           <tr>
@@ -43,7 +43,7 @@ function ReportsTable({ reports, selectedId, onSelect }) {
                 <button
                   type="button"
                   onClick={() => onSelect(report.id)}
-                  className="min-h-11 rounded-full border border-border px-4 font-semibold"
+                  className="tm-btn border-2 border-outline"
                 >
                   {t("admin.review")}
                 </button>
@@ -66,8 +66,10 @@ export default function AdminPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("admin.title")}</h1>
-      <h2 className="text-xl font-semibold">{t("admin.openReports")}</h2>
+      <h1 className="tm-title">{t("admin.title")}</h1>
+      <h2 className="font-display text-2xl font-extrabold tracking-tight">
+        {t("admin.openReports")}
+      </h2>
       {reports.isPending && (
         <div
           role="status"
@@ -81,14 +83,14 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => reports.refetch()}
-            className="min-h-11 rounded-full border border-border px-6 font-semibold"
+            className="tm-btn border-2 border-outline"
           >
             {t("common.retry")}
           </button>
         </div>
       )}
       {reports.data?.length === 0 && (
-        <p className="rounded-card bg-surface p-4 text-text-muted">{t("admin.empty")}</p>
+        <p className="rounded-tile bg-surface p-4 text-text-muted">{t("admin.empty")}</p>
       )}
       {reports.data?.length > 0 && (
         <ReportsTable reports={reports.data} selectedId={selectedId} onSelect={setSelectedId} />

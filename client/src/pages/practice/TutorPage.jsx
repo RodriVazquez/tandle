@@ -1,5 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import Chevron from "../../components/Chevron.jsx";
+import { CHARACTERS } from "../../components/characters.js";
+import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 import TutorChat from "./TutorChat.jsx";
@@ -8,7 +11,6 @@ export const route = { path: "/practicar/tutor", layout: "app", guard: "onboarde
 
 const STATUS_KEY = ["ai", "status"];
 const LOCALES = { es: "es-AR", en: "en-US" };
-const pill = "min-h-11 rounded-full px-6 font-semibold disabled:opacity-50";
 
 // Hora local (24 h) en la que se renuevan las sesiones del día.
 function resetTime(resetAt, lang) {
@@ -103,69 +105,121 @@ export default function TutorPage() {
   const resetAt = limitResetAt ?? (status.data?.remainingToday === 0 ? status.data.resetAt : null);
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("tutor.title")}</h1>
+    <div className="flex flex-1 flex-col gap-3.5">
+      <PageHeader
+        title={t("tutor.title")}
+        backTo="/practicar"
+        backLabel={t("flashcards.back")}
+        streak
+      />
       {status.isPending && (
         <div
           role="status"
           aria-label={t("common.loading")}
-          className="h-16 animate-pulse rounded-card bg-surface"
+          className="h-72.5 animate-pulse rounded-card bg-surface"
         />
       )}
       {status.isError && (
-        <div className="flex flex-col gap-3">
-          <p className="text-danger">{t("common.error")}</p>
+        <div className="flex flex-col gap-3 rounded-tile bg-surface p-5">
+          <p className="font-semibold text-danger">{t("common.error")}</p>
           <button
             type="button"
             onClick={() => status.refetch()}
-            className={`${pill} border border-border`}
+            className="tm-btn border-2 border-outline"
           >
             {t("common.retry")}
           </button>
         </div>
       )}
       {status.data && (
-        <section className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card">
-          <p data-testid="tutor-remaining">
-            {t("tutor.today", {
-              remaining: status.data.remainingToday,
-              limit: status.data.dailyLimit,
-            })}
-          </p>
-          {active && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={end}
-              className={`${pill} border border-border`}
+        <section className={`tm-card shrink-0 bg-sky ${active ? "h-72.5" : "min-h-72.5 flex-1"}`}>
+          <img
+            src={CHARACTERS.eden}
+            alt=""
+            className={`pointer-events-none absolute -right-8.5 -bottom-16 -rotate-6 ${active ? "w-57.5" : "w-72"}`}
+          />
+          <div className="absolute top-6 left-6 flex flex-col items-start gap-2.5">
+            <h2
+              className={`max-w-48 font-display leading-none font-extrabold tracking-tighter ${
+                active ? "text-3xl" : "text-card"
+              }`}
             >
-              {t("tutor.end")}
-            </button>
-          )}
-          {!active && resetAt && (
-            <p data-testid="tutor-come-back" className="font-semibold">
-              {t("tutor.comeBack", { time: resetTime(resetAt, lang) })}
+              {t("tutor.sessionsToday")}
+            </h2>
+            <p data-testid="tutor-remaining" className="sr-only">
+              {t("tutor.today", {
+                remaining: status.data.remainingToday,
+                limit: status.data.dailyLimit,
+              })}
             </p>
-          )}
-          {!active && !resetAt && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={start}
-              className={`${pill} bg-primary-strong text-on-primary`}
-            >
-              {t("tutor.start")}
-            </button>
-          )}
+            <p aria-hidden="true" className="flex items-center gap-2 font-bold">
+              {Array.from({ length: status.data.dailyLimit }, (_, i) => (
+                <span
+                  // biome-ignore lint/suspicious/noArrayIndexKey: un punto por sesión del día.
+                  key={i}
+                  className={`h-3 w-3 rounded-full border-2 border-ink ${
+                    i < status.data.remainingToday ? "bg-ink" : ""
+                  }`}
+                />
+              ))}
+              {t("tutor.remainingOf", {
+                remaining: status.data.remainingToday,
+                limit: status.data.dailyLimit,
+              })}
+            </p>
+          </div>
+          <div className="absolute bottom-6 left-6 max-w-50">
+            {active && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={end}
+                className="tm-btn border-2 border-ink text-ink hover:bg-ink hover:text-cream"
+              >
+                {t("tutor.end")}
+              </button>
+            )}
+            {!active && resetAt && (
+              <p data-testid="tutor-come-back" className="text-lg font-bold">
+                {t("tutor.comeBack", { time: resetTime(resetAt, lang) })}
+              </p>
+            )}
+            {!active && !resetAt && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={start}
+                className="tm-btn bg-ink text-cream"
+              >
+                {t("tutor.start")}
+                <Chevron />
+              </button>
+            )}
+          </div>
         </section>
       )}
       {errorKey && (
-        <p role="alert" className={errorKey === "tutor.closed" ? "text-text-muted" : "text-danger"}>
+        <p
+          role="alert"
+          className={
+            errorKey === "tutor.closed"
+              ? "font-semibold text-text-muted"
+              : "font-semibold text-danger"
+          }
+        >
           {t(errorKey)}
         </p>
       )}
-      {!session && <p className="text-text-muted">{t("tutor.intro")}</p>}
-      <TutorChat messages={messages} typing={typing} disabled={!active || typing} onSend={send} />
+      {!session && (
+        <p className="mt-0.5 text-lg leading-snug text-text-muted">{t("tutor.intro")}</p>
+      )}
+      <TutorChat
+        messages={messages}
+        typing={typing}
+        disabled={!active || typing}
+        showInput={Boolean(active)}
+        onSend={send}
+      />
     </div>
   );
 }

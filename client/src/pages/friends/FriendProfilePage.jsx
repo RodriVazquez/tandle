@@ -17,7 +17,7 @@ function PastSession({ session, meId }) {
     timeStyle: "short",
   });
   return (
-    <li className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card">
+    <li className="flex flex-col gap-3 rounded-tile bg-surface p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-semibold">{date}</h2>
         <p className="text-sm text-text-muted">
@@ -40,7 +40,7 @@ function PastSession({ session, meId }) {
                 data-kind={message.kind}
                 className={`max-w-[80%] rounded-card px-4 py-2 ${
                   mine
-                    ? "self-end bg-primary-strong text-on-primary"
+                    ? "self-end bg-accent text-on-accent"
                     : "self-start border border-border bg-bg text-text"
                 }`}
               >
@@ -70,11 +70,14 @@ export default function FriendProfilePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link to="/amigos" className="inline-flex min-h-11 items-center text-primary underline">
+      <Link
+        to="/amigos"
+        className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+      >
         {t("history.back")}
       </Link>
       <div className="flex items-start justify-between gap-3">
-        <h1 className="text-2xl font-bold">{friend?.displayName ?? t("history.title")}</h1>
+        <h1 className="tm-title">{friend?.displayName ?? t("history.title")}</h1>
         <SafetyMenu
           userId={userId}
           name={friend?.displayName ?? t("history.title")}
@@ -90,21 +93,21 @@ export default function FriendProfilePage() {
         </ul>
       )}
       {history.isError && (
-        <div className="flex flex-col gap-3 rounded-card bg-surface p-5">
+        <div className="flex flex-col gap-3 rounded-tile bg-surface p-5">
           <p role="alert" className="text-danger">
             {t("common.error")}
           </p>
           <button
             type="button"
             onClick={() => history.refetch()}
-            className="min-h-11 rounded-full border border-border px-6 font-semibold"
+            className="tm-btn border-2 border-outline"
           >
             {t("common.retry")}
           </button>
         </div>
       )}
       {history.data?.length === 0 && (
-        <p className="rounded-card bg-surface p-5">{t("history.empty")}</p>
+        <p className="rounded-tile bg-surface p-5">{t("history.empty")}</p>
       )}
       {history.data?.length > 0 && (
         <ul className="flex flex-col gap-3">

@@ -49,37 +49,34 @@ function MatchDialog({ match }) {
 
   const { user } = match;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim px-4">
       <div
         ref={dialog.ref}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={dialog.onKeyDown}
-        className="flex w-full max-w-[400px] flex-col items-center gap-4 rounded-card bg-surface p-6 text-center shadow-modal"
+        className="flex w-full max-w-[400px] flex-col items-center gap-4 rounded-card bg-mustard p-6 text-center text-ink shadow-modal"
       >
         <Avatar
           preset={user.avatarPreset}
           hasPhoto={user.hasPhoto}
           userId={user.id}
           label={user.displayName}
-          size="lg"
+          size="xl"
+          frame="raised"
         />
-        <h2 id={titleId} className="text-2xl font-bold">
+        <h2 id={titleId} className="font-display text-mid font-extrabold">
           {t("match.title")}
         </h2>
-        <p className="text-text-muted">{t("match.body", { name: user.displayName })}</p>
-        <Link
-          to="/amigos"
-          onClick={closeMatch}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary-strong px-6 font-semibold text-on-primary"
-        >
+        <p className="text-lg font-semibold">{t("match.body", { name: user.displayName })}</p>
+        <Link to="/amigos" onClick={closeMatch} className="tm-btn w-full bg-ink text-cream">
           {t("match.seeFriends")}
         </Link>
         <button
           type="button"
           onClick={closeMatch}
-          className="min-h-11 w-full rounded-full border border-border px-6 font-semibold"
+          className="tm-btn w-full border-2 border-ink text-ink hover:bg-ink hover:text-cream"
         >
           {t("match.keepDiscovering")}
         </button>

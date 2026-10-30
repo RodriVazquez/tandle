@@ -1,138 +1,129 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
+import { CHARACTERS } from "../../components/characters.js";
+import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
+import FlashCard from "./FlashCard.jsx";
 
 export const route = { path: "/practicar/tarjetas", layout: "app", guard: "onboarded" };
 
-const GRADES = ["again", "hard", "good", "easy"];
 const QUEUE_KEY = ["flashcards", "queue"];
 
-function Card({ card, position, total, onGrade, grading }) {
-  const { t } = useI18n();
-  const [revealed, setRevealed] = useState(false);
+// Barra de avance: un tramo por tarjeta, los ya vistos en mostaza.
+function ProgressBar({ position, total }) {
   return (
-    <section
-      data-testid="flashcard"
-      data-card-id={card.id}
-      className="flex flex-col gap-4 rounded-card bg-surface p-6 shadow-card"
-    >
-      <p className="text-sm text-text-muted">
-        {t("flashcards.progress", { current: position, total })} · {t(`level.${card.level}`)}
-      </p>
-      <h2
-        data-testid="flashcard-word"
-        lang={card.language}
-        className="text-center text-2xl font-bold"
-      >
-        {card.word}
-      </h2>
-      {revealed ? (
-        <>
-          <div className="flex flex-col gap-2 text-center">
-            <p data-testid="flashcard-translation" className="text-xl font-semibold text-primary">
-              {card.translation}
-            </p>
-            <p lang={card.language} className="italic text-text-muted">
-              {card.example}
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {GRADES.map((grade) => (
-              <button
-                key={grade}
-                type="button"
-                disabled={grading}
-                onClick={() => onGrade(grade)}
-                className="min-h-11 rounded-full border border-border px-4 font-semibold disabled:opacity-50"
-              >
-                {t(`flashcards.grades.${grade}`)}
-              </button>
-            ))}
-          </div>
-        </>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setRevealed(true)}
-          className="min-h-11 rounded-full bg-primary-strong px-6 font-semibold text-on-primary"
-        >
-          {t("flashcards.reveal")}
-        </button>
-      )}
-    </section>
+    <div aria-hidden="true" className="flex gap-1">
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: los tramos son posiciones fijas.
+          key={i}
+          className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ease-out ${
+            i < position ? "bg-mustard" : "bg-border"
+          }`}
+        />
+      ))}
+    </div>
   );
 }
 
 export default function FlashcardsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const [index, setIndex] = useState(0);
+  // Tras puntuar, la tarjeta sale del mazo con su animación y recién ahí pasa la siguiente.
+  const [leaving, setLeaving] = useState(false);
   const queue = useQuery({ queryKey: QUEUE_KEY, queryFn: () => api.get("/api/flashcards/queue") });
+  const catalog = useQuery({ queryKey: ["catalog"], queryFn: () => api.get("/api/catalog") });
   const cards = queue.data ? [...queue.data.due, ...queue.data.fresh] : [];
   const card = cards[index];
 
   const grade = useMutation({
     mutationFn: (value) => api.post(`/api/flashcards/${card.id}/review`, { grade: value }),
-    onSuccess: async () => {
-      if (index + 1 < cards.length) {
-        setIndex(index + 1);
-        return;
-      }
-      // Ronda terminada: la cola nueva sólo trae lo que todavía toca hoy.
-      await queryClient.invalidateQueries({ queryKey: QUEUE_KEY });
-      setIndex(0);
-    },
+    onSuccess: () => setLeaving(true),
   });
 
+  async function nextCard() {
+    setLeaving(false);
+    if (index + 1 < cards.length) {
+      setIndex(index + 1);
+      return;
+    }
+    // Ronda terminada: la cola nueva sólo trae lo que todavía toca hoy.
+    await queryClient.invalidateQueries({ queryKey: QUEUE_KEY });
+    setIndex(0);
+  }
+
+  const language = catalog.data?.languages.find((item) => item.code === card?.language);
+  const languageName = (lang === "en" ? language?.nameEn : language?.nameEs) ?? card?.language;
+
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("flashcards.title")}</h1>
+    <div className="flex flex-1 flex-col gap-3.5">
+      <PageHeader
+        title={t("flashcards.title")}
+        backTo="/practicar"
+        backLabel={t("flashcards.back")}
+        streak
+      />
       {queue.isPending && (
         <div
           role="status"
           aria-label={t("common.loading")}
-          className="h-56 animate-pulse rounded-card bg-surface"
+          className="h-123 animate-pulse rounded-card bg-surface"
         />
       )}
       {queue.isError && (
-        <div className="flex flex-col gap-3">
-          <p className="text-danger">{t("common.error")}</p>
+        <div className="flex flex-col gap-3 rounded-tile bg-surface p-5">
+          <p className="font-semibold text-danger">{t("common.error")}</p>
           <button
             type="button"
             onClick={() => queue.refetch()}
-            className="min-h-11 rounded-full border border-border px-6 font-semibold"
+            className="tm-btn border-2 border-outline"
           >
             {t("common.retry")}
           </button>
         </div>
       )}
       {queue.data && !card && (
-        <div className="flex flex-col gap-3 rounded-card bg-surface p-6 text-center shadow-card">
-          <p role="status" className="text-xl font-semibold">
+        <div className="tm-card flex min-h-99 flex-col gap-3 bg-mustard p-6">
+          <img
+            src={CHARACTERS.rue}
+            alt=""
+            className="pointer-events-none absolute -right-6 -bottom-14 w-56 rotate-8"
+          />
+          <p role="status" className="relative font-display text-mid font-extrabold">
             {t("flashcards.done")}
           </p>
-          <Link
-            to="/practicar"
-            className="inline-flex min-h-11 items-center justify-center text-primary underline"
-          >
+          <Link to="/practicar" className="tm-btn relative mt-auto w-fit bg-ink text-cream">
             {t("flashcards.back")}
           </Link>
         </div>
       )}
       {card && (
-        <Card
-          key={`${card.id}-${index}`}
-          card={card}
-          position={index + 1}
-          total={cards.length}
-          grading={grade.isPending}
-          onGrade={(value) => grade.mutate(value)}
-        />
+        <>
+          <div className="mt-0.5 flex flex-col gap-2.5">
+            <p className="text-sm font-bold text-text-muted">
+              {t("flashcards.progress", { current: index + 1, total: cards.length })} ·{" "}
+              {t(`level.${card.level}`)}
+            </p>
+            <ProgressBar position={index + 1} total={cards.length} />
+          </div>
+          <FlashCard
+            key={`${card.id}-${index}`}
+            card={card}
+            languageName={languageName}
+            grading={grade.isPending || leaving}
+            leaving={leaving}
+            onLeft={nextCard}
+            remaining={cards.length - index - 1}
+            upcoming={cards[index + 1]}
+            onGrade={(value) => grade.mutate(value)}
+          />
+        </>
       )}
       {grade.error && (
-        <p role="alert" className="text-danger">
+        <p role="alert" className="font-semibold text-danger">
           {t("common.error")}
         </p>
       )}
