@@ -140,7 +140,7 @@ export default function SessionPage() {
         partnerAvatar={partner && !partner.hasPhoto ? characterImage(partner.avatarPreset) : null}
         languageName={languageName}
       />
-      {state.session.extended && <VoiceRecorder sessionId={sessionId} onSent={addMessage} />}
+      <VoiceRecorder sessionId={sessionId} onSent={addMessage} />
       {confirmingLeave && (
         <LeaveDialog onConfirm={confirmLeave} onCancel={() => setConfirmingLeave(false)} />
       )}

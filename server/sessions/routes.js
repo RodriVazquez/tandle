@@ -104,20 +104,17 @@ export function createSessionsRouter() {
     });
   });
 
-  // Notas de voz: sólo participantes, y sólo en una sesión extendida y abierta. Se valida antes de
-  // recibir el archivo, así una subida que se va a rechazar no llega a leerse.
+  // Notas de voz: sólo participantes de una sesión abierta (desde el primer minuto, no hace falta
+  // extenderla). Se valida antes de recibir el archivo, así una subida que se va a rechazar no
+  // llega a leerse.
   async function voiceSessionGuard(req, _res, next) {
     const { id } = validate(sessionParams, req.params);
     const row = await db("tandem_sessions").where({ id }).first();
     if (!row || ![row.inviter_id, row.invitee_id].includes(req.user.id)) {
       throw forbidden();
     }
-    if (!row.extended || row.ended_at) {
-      throw new AppError(
-        403,
-        "VOICE_LOCKED",
-        "Las notas de voz se habilitan al extender la sesión",
-      );
+    if (row.ended_at) {
+      throw new AppError(403, "VOICE_LOCKED", "La sesión ya terminó");
     }
     req.voiceSession = row;
     next();

@@ -175,7 +175,7 @@
   "voice.note": "Voice note",
   "voice.unsupported": "Your browser can't record audio",
   "voice.errors.MIC_DENIED": "We couldn't use the microphone. Check your browser permissions.",
-  "voice.errors.VOICE_LOCKED": "Voice notes are enabled once the session is extended.",
+  "voice.errors.VOICE_LOCKED": "The session has ended: voice notes can't be sent.",
   "voice.errors.PAYLOAD_TOO_LARGE": "The note is larger than 2 MB.",
   "voice.errors.UNSUPPORTED_MEDIA": "This audio format isn't allowed.",
   "voice.errors.VALIDATION_ERROR": "Notes can be at most 60 seconds long.",

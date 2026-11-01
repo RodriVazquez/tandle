@@ -30,7 +30,7 @@ elegidas según un interés compartido y el nivel del otro.
 Dentro de una sesión activa cualquiera de los dos puede proponer una **videollamada** 1:1 (WebRTC,
 calidad adaptativa 1080p/720p/480p); ambos aceptan antes un aviso que prohíbe grabar o capturar sin
 consentimiento. Si al terminar los dos quieren seguir, la sesión se extiende sin límite y se
-desbloquean las notas de voz. Alrededor del núcleo hay práctica individual (test de nivel, tarjetas con repetición espaciada
+sigue con chat y notas de voz (disponibles desde el inicio de la sesión). Alrededor del núcleo hay práctica individual (test de nivel, tarjetas con repetición espaciada
 SM-2, tutor IA con Claude Haiku 5.5 con límites diarios) y gamificación (rachas y 8 logros). La
 seguridad con desconocidos es parte del producto: 18+ declarado, bloqueo, reporte que oculta la
 cuenta al primer reporte hasta que un admin la revisa.
@@ -840,7 +840,7 @@ export async function down(knex) {
 | `PLACEMENT_REQUIRED` | 403 | feed sin test de nivel hecho |
 | `ACCOUNT_SUSPENDED` | 403 | login de cuenta suspendida |
 | `CSRF_HEADER_MISSING` | 403 | falta `X-Tandem-Client: 1` |
-| `VOICE_LOCKED` | 403 | nota de voz en sesión no extendida o terminada |
+| `VOICE_LOCKED` | 403 | nota de voz en una sesión terminada |
 | `NOT_FOUND` | 404 | ruta o recurso inexistente (o no visible para quien pide) |
 | `EMAIL_TAKEN` | 409 | registro con email ya usado |
 | `ALREADY_DECIDED` | 409 | like/pass repetido sobre la misma persona |
@@ -1039,7 +1039,7 @@ Respuesta: `{ data: [{ id, displayName, age, nativeLanguage, learningLanguage, l
 - Une los sockets de ambos a `session:<id>`, los marca ocupados en presencia, emite `session:started` a los dos.
 
 **POST /api/sessions/:id/voice**
-- Multipart: `audio` (archivo) + `durationMs` (entero 1..60000). Sólo participantes (403 `FORBIDDEN` si no) de una sesión con `extended = true` y `ended_at` null (403 `VOICE_LOCKED`). Tipo base (sin parámetros `;codecs=`) en `audio/webm`, `audio/ogg`, `audio/mp4` (415 `UNSUPPORTED_MEDIA`); > 2 MB → 413 `PAYLOAD_TOO_LARGE`; `durationMs` fuera de rango → 422.
+- Multipart: `audio` (archivo) + `durationMs` (entero 1..60000). Sólo participantes (403 `FORBIDDEN` si no) de una sesión con `ended_at` null, extendida o no (403 `VOICE_LOCKED` si terminó). Tipo base (sin parámetros `;codecs=`) en `audio/webm`, `audio/ogg`, `audio/mp4` (415 `UNSUPPORTED_MEDIA`); > 2 MB → 413 `PAYLOAD_TOO_LARGE`; `durationMs` fuera de rango → 422.
 - Guarda en `UPLOAD_DIR/voice/<uuid>.<webm|ogg|m4a>`, inserta `session_messages` `kind = 'voice'`, emite `session:message` a la sala. 201 `{ data: { message } }`.
 
 **POST /api/ai/sessions** y **POST /api/ai/sessions/:id/messages**

@@ -175,7 +175,7 @@
   "voice.note": "Nota de voz",
   "voice.unsupported": "Tu navegador no permite grabar audio",
   "voice.errors.MIC_DENIED": "No pudimos usar el micrófono. Revisa los permisos del navegador.",
-  "voice.errors.VOICE_LOCKED": "Las notas de voz se habilitan al extender la sesión.",
+  "voice.errors.VOICE_LOCKED": "La sesión ya terminó: no se pueden enviar notas de voz.",
   "voice.errors.PAYLOAD_TOO_LARGE": "La nota supera los 2 MB.",
   "voice.errors.UNSUPPORTED_MEDIA": "Este formato de audio no está permitido.",
   "voice.errors.VALIDATION_ERROR": "La nota tiene que durar como máximo 60 segundos.",
