@@ -4,7 +4,8 @@ import { Link } from "react-router";
 import { CHARACTERS } from "../../components/characters.js";
 import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
-import { api } from "../../lib/api.js";
+import { api, useMe } from "../../lib/api.js";
+import { useSavedWords } from "../../lib/savedWords.js";
 import FlashCard from "./FlashCard.jsx";
 
 export const route = { path: "/practicar/tarjetas", layout: "app", guard: "onboarded" };
@@ -31,6 +32,8 @@ function ProgressBar({ position, total }) {
 export default function FlashcardsPage() {
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
+  const me = useMe().data;
+  const saved = useSavedWords(me?.id);
   const [index, setIndex] = useState(0);
   // Tras puntuar, la tarjeta sale del mazo con su animación y recién ahí pasa la siguiente.
   const [leaving, setLeaving] = useState(false);
@@ -57,6 +60,11 @@ export default function FlashcardsPage() {
 
   const language = catalog.data?.languages.find((item) => item.code === card?.language);
   const languageName = (lang === "en" ? language?.nameEn : language?.nameEs) ?? card?.language;
+  // Idioma nativo, para la pregunta ("¿Qué significa en español?"); en español va en minúscula.
+  const native = catalog.data?.languages.find((item) => item.code === me?.nativeLanguage);
+  const nativeName =
+    (lang === "en" ? native?.nameEn : native?.nameEs?.toLocaleLowerCase("es")) ??
+    me?.nativeLanguage;
 
   return (
     <div className="flex flex-1 flex-col gap-3.5">
@@ -119,6 +127,9 @@ export default function FlashcardsPage() {
             remaining={cards.length - index - 1}
             upcoming={cards[index + 1]}
             onGrade={(value) => grade.mutate(value)}
+            nativeName={nativeName}
+            saved={saved.isSaved(card.id)}
+            onToggleSave={() => saved.toggle(card)}
           />
         </>
       )}

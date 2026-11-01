@@ -32,7 +32,7 @@ test("hace el test de nivel, ve el resultado y lo repite desde el perfil", async
   expect(row.placement_completed_at).not.toBeNull();
 
   await page.goto("/perfil");
-  await page.getByRole("link", { name: "Repetir test de nivel", exact: true }).click();
+  await page.getByRole("link", { name: "Repetir test", exact: true }).click();
   await expect(page).toHaveURL(/\/nivel$/);
   await expect(page.getByText("Pregunta 1 de 10")).toBeVisible();
   await context.close();

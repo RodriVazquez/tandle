@@ -4,6 +4,8 @@ import PhaseProgress from "./PhaseProgress.jsx";
 
 // Encabezado de la sesión a todo el ancho: salir, con quién, idioma activo, cuenta regresiva
 // (hasta el cambio de fase o hasta el fin, desde los timestamps del servidor) y barra de avance.
+// Siempre celeste con texto oscuro (data-theme="light"), también en modo oscuro. En tablet y
+// escritorio es la parte de arriba de la tarjeta de la charla.
 export default function SessionHeader({
   session,
   catalog,
@@ -26,7 +28,10 @@ export default function SessionHeader({
     (lang === "en" ? info?.nameEn : info?.nameEs?.toLocaleLowerCase("es")) ?? language;
 
   return (
-    <header className="-mx-5 flex flex-col gap-4.5 rounded-b-header bg-session-head px-6 pt-7.5 pb-6.5 text-on-session-head">
+    <header
+      data-theme="light"
+      className="-mx-5 flex flex-col gap-4.5 rounded-b-header bg-session-head px-6 pt-7.5 pb-6.5 text-on-session-head md:mx-0 md:rounded-b-card md:pt-6"
+    >
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -56,7 +61,7 @@ export default function SessionHeader({
         <h1
           data-testid="session-language"
           data-language={language}
-          className="max-w-50 font-display text-mid font-extrabold"
+          className="max-w-50 font-display text-mid font-extrabold md:max-w-none"
         >
           {t("session.speakNow", { language: languageName })}
         </h1>

@@ -1,65 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import Avatar from "../../components/Avatar.jsx";
-import { avatarNameKey } from "../../components/characters.js";
 import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
+import { useMediaQuery } from "../../lib/useMediaQuery.js";
 import DeleteAccountDialog from "./DeleteAccountDialog.jsx";
 import PreferencesSection from "./PreferencesSection.jsx";
+import ProfileDesktop from "./ProfileDesktop.jsx";
 import ProfileEditor from "./ProfileEditor.jsx";
+import ProfileSummary from "./ProfileSummary.jsx";
 import ProgressSection from "./ProgressSection.jsx";
 
 export const route = { path: "/perfil", layout: "app", guard: "onboarded" };
-
-function ProfileSummary({ user, catalog, onEdit }) {
-  const { t, lang } = useI18n();
-  const interests = catalog.interests.filter((i) => user.interestIds.includes(i.id));
-  return (
-    <section data-theme="light" className="tm-card flex animate-page-in flex-col gap-4 bg-sage p-5">
-      <div className="flex items-center gap-4">
-        <Avatar
-          preset={user.avatarPreset}
-          hasPhoto={user.hasPhoto}
-          userId={user.id}
-          label={t(avatarNameKey(user.avatarPreset))}
-          size="xl"
-          frame="raised"
-        />
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="font-display text-name font-extrabold break-words">{user.displayName}</p>
-          <p className="text-sm font-semibold break-all text-text-muted">{user.email}</p>
-        </div>
-      </div>
-      <ul className="flex flex-wrap items-center gap-2" aria-label={t("profile.interests")}>
-        {user.level && (
-          <li className="rounded-chip bg-orange px-3.25 py-1.75 text-sm leading-tight font-bold text-ink">
-            {t("profile.level")} {t(`level.${user.level}`)}
-          </li>
-        )}
-        {interests.map((interest) => (
-          <li key={interest.id} className="tm-tag bg-cream/40">
-            {lang === "en" ? interest.nameEn : interest.nameEs}
-          </li>
-        ))}
-      </ul>
-      {user.bio && <p className="text-text-muted">{user.bio}</p>}
-      <div className="flex flex-col gap-2.5">
-        <Link to="/nivel" className="tm-btn min-h-13.5 bg-ink text-cream">
-          {t("profile.retakePlacement")}
-        </Link>
-        <button
-          type="button"
-          onClick={onEdit}
-          className="tm-btn min-h-13.5 border-2 border-ink hover:bg-cream/40"
-        >
-          {t("profile.edit")}
-        </button>
-      </div>
-    </section>
-  );
-}
 
 export default function ProfilePage() {
   const { t } = useI18n();
@@ -69,6 +22,8 @@ export default function ProfilePage() {
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: () => api.get("/api/catalog") });
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // Escritorio (lg): otra distribución en tres columnas; tablet y celular, la columna de siempre.
+  const desktop = useMediaQuery("(min-width: 1024px)");
 
   const logout = useMutation({
     mutationFn: () => api.post("/api/auth/logout"),
@@ -78,8 +33,28 @@ export default function ProfilePage() {
     },
   });
 
+  if (desktop && catalog.data && user) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader title={t("nav.profile")} streak />
+        <ProfileDesktop
+          user={user}
+          catalog={catalog.data}
+          editing={editing}
+          onEdit={() => setEditing(true)}
+          onEditDone={() => setEditing(false)}
+          onLogout={() => logout.mutate()}
+          loggingOut={logout.isPending}
+          logoutError={logout.error}
+          onDelete={() => setDeleting(true)}
+        />
+        {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-3.5 md:mx-auto md:w-full md:max-w-[480px]">
       <PageHeader title={t("nav.profile")} streak />
       {catalog.isPending && (
         <div
@@ -118,19 +93,19 @@ export default function ProfilePage() {
           {t("common.error")}
         </p>
       )}
-      <div className="mt-3.5 flex flex-col gap-2.5 pb-5">
+      <div className="mt-3.5 grid grid-cols-2 gap-2.5 pb-5">
         <button
           type="button"
           disabled={logout.isPending}
           onClick={() => logout.mutate()}
-          className="tm-btn border-2 border-outline hover:bg-surface"
+          className="tm-btn border-2 border-outline px-3 text-base hover:bg-surface"
         >
           {t("auth.logout")}
         </button>
         <button
           type="button"
           onClick={() => setDeleting(true)}
-          className="tm-btn border-2 border-terracotta text-terracotta hover:bg-terracotta hover:text-cream"
+          className="tm-btn border-2 border-terracotta bg-terracotta px-3 text-base text-white hover:border-red hover:bg-red"
         >
           {t("deleteAccount.open")}
         </button>

@@ -7,6 +7,11 @@ const SIZES = {
   md: { box: "h-14 w-14 rounded-2xl", img: "w-11" },
   lg: { box: "h-17 w-17 rounded-tile", img: "w-14" },
   xl: { box: "h-23 w-23 rounded-3xl", img: "w-18" },
+  // xl que en pantallas bajas (short) pasa a lg: el perfil de escritorio entra sin scroll.
+  xlFit: {
+    box: "h-23 w-23 rounded-3xl short:h-17 short:w-17 short:rounded-tile",
+    img: "w-18 short:w-14",
+  },
   zoom: { box: "h-72 w-72 rounded-card", img: "w-56" },
 };
 

@@ -4,13 +4,14 @@ import { useI18n } from "../../i18n/index.jsx";
 
 const MAX_LENGTH = 1000;
 
-// Burbuja: las propias en lila a la derecha; las del compañero en la superficie, a la izquierda,
+// Burbuja: las propias en lila a la derecha; las del compañero en el tono de recuadro (se distingue
+// también sobre la tarjeta de la charla en escritorio), a la izquierda,
 // con su personaje al lado del primer mensaje de cada tanda.
 function Message({ message, mine, showAvatar, partnerAvatar }) {
   const bubble = (
     <div
       className={`rounded-bubble px-4 py-3 text-lg leading-snug ${
-        mine ? "rounded-br-sm bg-lilac text-ink" : "rounded-bl-sm bg-surface text-text"
+        mine ? "rounded-br-sm bg-lilac text-ink" : "rounded-bl-sm bg-tile text-text"
       }`}
     >
       {message.kind === "voice" ? (

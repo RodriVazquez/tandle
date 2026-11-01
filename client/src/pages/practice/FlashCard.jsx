@@ -2,15 +2,17 @@ import { useState } from "react";
 import { CHARACTERS } from "../../components/characters.js";
 import PokeImage from "../../components/PokeImage.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import SaveWordButton from "./SaveWordButton.jsx";
 
-const GRADES = ["again", "hard", "good", "easy"];
+// De lo más fácil a lo más difícil. "Otra vez" (again) no se ofrece: la tarjeta no se repite el
+// mismo día; el servidor lo sigue aceptando.
+const GRADES = ["easy", "good", "hard"];
 
-// Color de cada opción de puntaje (de "no la sabía" a "la sabía de una").
+// Color de cada opción: verde fácil, celeste intermedio, rojo difícil.
 const GRADE_BG = {
-  again: "bg-lilac",
-  hard: "bg-red",
-  good: "bg-sky",
   easy: "bg-sage",
+  good: "bg-sky",
+  hard: "bg-red",
 };
 
 // Pilón: una capa por cada tarjeta que queda (hasta 9), apenas corrida hacia abajo y hacia adentro,
@@ -40,7 +42,7 @@ function LanguageChip({ name }) {
 
 // La próxima tarjeta, quieta debajo de la actual y en su mismo lugar: cuando la actual sale
 // volando ya se ve su contenido, y al pasar ocupa el lugar sin saltos.
-function UpcomingFace({ card, languageName }) {
+function UpcomingFace({ card, languageName, nativeName }) {
   const { t } = useI18n();
   return (
     <div aria-hidden="true" className="tm-card absolute inset-0 flex flex-col bg-mustard p-6">
@@ -57,7 +59,7 @@ function UpcomingFace({ card, languageName }) {
         {card.word}
       </p>
       <div className="relative mt-auto grid max-w-3/5 pt-6">
-        <p className="max-w-32 self-end text-sm font-semibold">{t("flashcards.hint")}</p>
+        <p className="text-lg font-bold">{t("flashcards.hint", { language: nativeName })}</p>
       </div>
     </div>
   );
@@ -72,6 +74,9 @@ export default function FlashCard({
   onLeft,
   remaining,
   upcoming,
+  nativeName,
+  saved,
+  onToggleSave,
 }) {
   const { t } = useI18n();
   const [revealed, setRevealed] = useState(false);
@@ -96,7 +101,9 @@ export default function FlashCard({
             />
           ))
           .reverse()}
-        {upcoming && <UpcomingFace card={upcoming} languageName={languageName} />}
+        {upcoming && (
+          <UpcomingFace card={upcoming} languageName={languageName} nativeName={nativeName} />
+        )}
         <section
           data-testid="flashcard"
           data-card-id={card.id}
@@ -111,7 +118,10 @@ export default function FlashCard({
             src={CHARACTERS.rue}
             className="absolute -right-12 -bottom-12 w-56 -rotate-8"
           />
-          <LanguageChip name={languageName} />
+          <div className="relative flex items-start justify-between gap-3">
+            <LanguageChip name={languageName} />
+            <SaveWordButton saved={saved} visible={revealed} onToggle={onToggleSave} />
+          </div>
           <h2
             data-testid="flashcard-word"
             lang={card.language}
@@ -121,26 +131,36 @@ export default function FlashCard({
           </h2>
           <div className="relative mt-auto grid max-w-3/5 pt-6">
             <p
-              className={`col-start-1 row-start-1 self-end max-w-32 text-sm font-semibold transition-all duration-150 ease-out ${
+              className={`col-start-1 row-start-1 self-end text-lg font-bold transition-all duration-150 ease-out ${
                 revealed ? hidden : shown
               }`}
             >
-              {t("flashcards.hint")}
+              {t("flashcards.hint", { language: nativeName })}
             </p>
             <div
-              className={`col-start-1 row-start-1 flex flex-col gap-1 transition-all delay-150 duration-400 ease-smooth ${
+              className={`col-start-1 row-start-1 flex flex-col gap-3 transition-all delay-150 duration-400 ease-smooth ${
                 revealed ? shown : hidden
               }`}
             >
-              <p
-                data-testid="flashcard-translation"
-                className="font-display text-mid font-extrabold"
-              >
-                {revealed ? card.translation : ""}
-              </p>
-              <p lang={card.language} className="font-semibold italic">
-                {revealed ? card.example : ""}
-              </p>
+              <div className="flex flex-col gap-0.5">
+                <p className="text-xs font-extrabold tracking-wide uppercase">
+                  {t("flashcards.inLanguage", { language: nativeName })}
+                </p>
+                <p
+                  data-testid="flashcard-translation"
+                  className="font-display text-mid font-extrabold"
+                >
+                  {revealed ? card.translation : ""}
+                </p>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <p className="text-xs font-extrabold tracking-wide uppercase">
+                  {t("flashcards.example")}
+                </p>
+                <p lang={card.language} className="font-semibold italic">
+                  {revealed ? `“${card.example}”` : ""}
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -163,7 +183,7 @@ export default function FlashCard({
           }`}
         >
           <legend className="mb-2 text-sm font-bold text-text-muted">{t("flashcards.rate")}</legend>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {GRADES.map((grade) => (
               <button
                 key={grade}
