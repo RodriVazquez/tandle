@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireOnboarded } from "../auth/guards.js";
 import { validate } from "../lib/http.js";
 import { createAiClient } from "./gateway.js";
+import { requestSuggestion, suggestionStatus } from "./suggestions.js";
 import { translate, translationStatus } from "./translations.js";
 import { aiStatus, endSession, sendMessage, startSession } from "./tutor.js";
 
@@ -14,6 +15,8 @@ const translationSchema = z.object({
   messageId: z.number().int().positive(),
   text: z.string().trim().min(1).max(80).optional(),
 });
+const suggestionBody = z.object({ sessionId: z.number().int().positive() });
+const suggestionQuery = z.object({ sessionId: z.coerce.number().int().positive() });
 
 // deps.aiClient: los tests inyectan un falso (o null para simular que falta la clave).
 export function createAiRouter(deps = {}) {
@@ -48,6 +51,16 @@ export function createAiRouter(deps = {}) {
   router.post("/ai/translations", requireOnboarded, async (req, res) => {
     const body = validate(translationSchema, req.body);
     res.json({ data: await translate(client, req.user, body) });
+  });
+
+  router.get("/ai/suggestions", requireOnboarded, async (req, res) => {
+    const { sessionId } = validate(suggestionQuery, req.query);
+    res.json({ data: { usage: await suggestionStatus(req.user, sessionId) } });
+  });
+
+  router.post("/ai/suggestions", requireOnboarded, async (req, res) => {
+    const body = validate(suggestionBody, req.body);
+    res.json({ data: await requestSuggestion(client, req.user, body) });
   });
 
   return router;

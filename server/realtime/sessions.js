@@ -5,7 +5,6 @@ import { EVENTS, events } from "../lib/events.js";
 import { serializeMessage, serializeSession } from "../sessions/serialize.js";
 import { createCallEngine } from "./calls.js";
 import { reply, replyError, safely } from "./safely.js";
-import { suggest } from "./suggestions.js";
 
 export const userRoom = (userId) => `user:${userId}`;
 export const sessionRoom = (sessionId) => `session:${sessionId}`;
@@ -47,31 +46,11 @@ export function createSessionEngine({ io, presence, changePresence }) {
   function clearTimers(state) {
     clearTimeout(state.timers.phase);
     clearTimeout(state.timers.end);
-    clearTimeout(state.timers.idle);
     clearTimeout(state.extension?.timer);
     for (const timer of state.grace.values()) {
       clearTimeout(timer);
     }
     state.grace.clear();
-  }
-
-  // Sin mensajes durante SUGGESTION_IDLE_SEC: nueva sugerencia y se vuelve a programar.
-  // Cada mensaje (y cada sugerencia) reinicia la espera.
-  function scheduleIdle(state) {
-    clearTimeout(state.timers.idle);
-    state.timers.idle = setTimeout(
-      safely(async () => {
-        if (active.has(state.id)) {
-          await offerSuggestion(state);
-        }
-      }),
-      config.timings.suggestionIdleSec * 1000,
-    );
-  }
-
-  async function offerSuggestion(state) {
-    scheduleIdle(state);
-    await suggest(state, io);
   }
 
   async function startSession({ matchId, inviterId, inviteeId }) {
@@ -125,8 +104,6 @@ export function createSessionEngine({ io, presence, changePresence }) {
     io.to(userRoom(inviterId)).to(userRoom(inviteeId)).emit("session:started", {
       sessionId: state.id,
     });
-    // Primera sugerencia para el nativo del primer idioma.
-    safely(() => offerSuggestion(state))();
     return row;
   }
 
@@ -139,8 +116,6 @@ export function createSessionEngine({ io, presence, changePresence }) {
       helperId: state.helperId,
       serverNow: Date.now(),
     });
-    // Cambió el helper: el nativo del segundo idioma recibe su sugerencia.
-    safely(() => offerSuggestion(state))();
   }
 
   // Un participante cuenta como conectado si tiene al menos un socket (una sola instancia).
@@ -288,7 +263,6 @@ export function createSessionEngine({ io, presence, changePresence }) {
           .returning("*");
         const message = serializeMessage(inserted[0]);
         io.to(sessionRoom(state.id)).emit("session:message", { message });
-        scheduleIdle(state);
         reply(ack, { ok: true, message });
       }),
     );
@@ -320,29 +294,6 @@ export function createSessionEngine({ io, presence, changePresence }) {
         if (state.participants.every((id) => state.extension.accepted.has(id))) {
           await extend(state);
         }
-        reply(ack, { ok: true });
-      }),
-    );
-
-    // Pedido manual de sugerencia: sólo el helper actual (el nativo del idioma activo).
-    socket.on(
-      "session:suggest",
-      safely(async (payload, ack) => {
-        const parsed = sessionIdSchema.safeParse(payload);
-        if (!parsed.success) {
-          replyError(ack, "VALIDATION_ERROR");
-          return;
-        }
-        const { state, error } = await participantCheck(userId, parsed.data.sessionId);
-        if (error) {
-          replyError(ack, error);
-          return;
-        }
-        if (state.helperId !== userId) {
-          replyError(ack, "NOT_HELPER");
-          return;
-        }
-        await offerSuggestion(state);
         reply(ack, { ok: true });
       }),
     );

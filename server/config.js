@@ -33,11 +33,13 @@ const schema = z.object({
   AI_DAILY_TRANSLATIONS_FREE: positiveInt(10),
   AI_DAILY_TRANSLATIONS_PLUS: positiveInt(50),
   AI_GLOBAL_DAILY_TRANSLATION_CAP: positiveInt(2000),
+  AI_SESSION_SUGGESTIONS_FREE: positiveInt(1),
+  AI_SESSION_SUGGESTIONS_PLUS: positiveInt(3),
+  AI_GLOBAL_DAILY_SUGGESTION_CAP: positiveInt(300),
   SESSION_DURATION_SEC: positiveInt(900),
   INVITE_TTL_SEC: positiveInt(30),
   RECONNECT_GRACE_SEC: positiveInt(60),
   EXTENSION_WINDOW_SEC: positiveInt(30),
-  SUGGESTION_IDLE_SEC: positiveInt(45),
   STREAK_MIN_PEER_SESSION_SEC: positiveInt(600),
   STREAK_MIN_AI_USER_MSGS: positiveInt(5),
   STREAK_MIN_FLASHCARD_REVIEWS: positiveInt(10),
@@ -137,6 +139,12 @@ export const config = {
     // Mensajes previos de la sesión que se mandan como contexto de una traducción.
     translationContextMessages: 10,
     translationMaxTokens: 1024,
+    sessionSuggestionsFree: env.AI_SESSION_SUGGESTIONS_FREE,
+    sessionSuggestionsPlus: env.AI_SESSION_SUGGESTIONS_PLUS,
+    globalDailySuggestionCap: env.AI_GLOBAL_DAILY_SUGGESTION_CAP,
+    // Mensajes previos de la sesión que se mandan como contexto de una sugerencia.
+    suggestionContextMessages: 20,
+    suggestionMaxTokens: 1024,
   },
   timings: {
     sessionDurationSec: env.SESSION_DURATION_SEC,
@@ -144,7 +152,6 @@ export const config = {
     inviteTtlSec: env.INVITE_TTL_SEC,
     reconnectGraceSec: env.RECONNECT_GRACE_SEC,
     extensionWindowSec: env.EXTENSION_WINDOW_SEC,
-    suggestionIdleSec: env.SUGGESTION_IDLE_SEC,
   },
   streaks: {
     minPeerSessionSec: env.STREAK_MIN_PEER_SESSION_SEC,

@@ -56,7 +56,6 @@ export default defineConfig({
       INVITE_TTL_SEC: "15",
       RECONNECT_GRACE_SEC: "8",
       EXTENSION_WINDOW_SEC: "15",
-      SUGGESTION_IDLE_SEC: "6",
       STREAK_MIN_PEER_SESSION_SEC: "5",
       ANTHROPIC_API_KEY: "",
       CLOUDFLARE_TURN_KEY_ID: "",

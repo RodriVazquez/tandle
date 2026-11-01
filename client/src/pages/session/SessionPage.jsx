@@ -121,7 +121,7 @@ export default function SessionPage() {
         onLeave={() => setConfirmingLeave(true)}
         actions={<SafetyMenu userId={partnerId} name={partnerName} sessionId={sessionId} />}
       />
-      <SuggestionCard sessionId={sessionId} isHelper={state.session.helperId === me?.id} />
+      <SuggestionCard sessionId={sessionId} />
       <VideoCallSection sessionId={sessionId} />
       {partnerAway && (
         <p
