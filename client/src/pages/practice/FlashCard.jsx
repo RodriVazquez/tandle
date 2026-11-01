@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CHARACTERS } from "../../components/characters.js";
 import PokeImage from "../../components/PokeImage.jsx";
+import SpeakButton, { SpeakerBadge, useCanSpeak } from "../../components/SpeakButton.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 
 const GRADES = ["again", "hard", "good", "easy"];
@@ -42,6 +43,7 @@ function LanguageChip({ name }) {
 // volando ya se ve su contenido, y al pasar ocupa el lugar sin saltos.
 function UpcomingFace({ card, languageName }) {
   const { t } = useI18n();
+  const canSpeak = useCanSpeak(card.language);
   return (
     <div aria-hidden="true" className="tm-card absolute inset-0 flex flex-col bg-mustard p-6">
       <img
@@ -49,7 +51,10 @@ function UpcomingFace({ card, languageName }) {
         alt=""
         className="pointer-events-none absolute -right-12 -bottom-12 w-56 -rotate-8"
       />
-      <LanguageChip name={languageName} />
+      <div className="relative flex items-center justify-between gap-3">
+        <LanguageChip name={languageName} />
+        {canSpeak && <SpeakerBadge />}
+      </div>
       <p
         lang={card.language}
         className="relative mt-12 font-display text-word font-extrabold break-words"
@@ -111,7 +116,14 @@ export default function FlashCard({
             src={CHARACTERS.rue}
             className="absolute -right-12 -bottom-12 w-56 -rotate-8"
           />
-          <LanguageChip name={languageName} />
+          <div className="relative flex items-center justify-between gap-3">
+            <LanguageChip name={languageName} />
+            <SpeakButton
+              text={card.word}
+              language={card.language}
+              label={t("flashcards.listen", { word: card.word })}
+            />
+          </div>
           <h2
             data-testid="flashcard-word"
             lang={card.language}

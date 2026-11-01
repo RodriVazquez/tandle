@@ -270,6 +270,7 @@
   "flashcards.title": "Tarjetas",
   "flashcards.progress": "Tarjeta {current} de {total}",
   "flashcards.reveal": "Mostrar respuesta",
+  "flashcards.listen": "Escuchar «{word}»",
   "flashcards.grades.again": "Otra vez",
   "flashcards.grades.hard": "Difícil",
   "flashcards.grades.good": "Bien",
