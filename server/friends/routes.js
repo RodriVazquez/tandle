@@ -9,7 +9,7 @@ import { FRIENDSHIP_FROM, friendshipBetween, notifyFriendshipEnded } from "../sa
 const FRIENDS_SQL = `
 select m.id as match_id, u.id, u.display_name, u.birth_date, u.native_language,
        u.learning_language, u.level, u.avatar_preset, (u.avatar_path is not null) as has_photo,
-       u.status as account_status
+       u.intro_audio_duration_ms, u.status as account_status
 ${FRIENDSHIP_FROM}
 order by lower(u.display_name), u.id
 `;
@@ -41,6 +41,7 @@ export function createFriendsRouter() {
         level: row.level,
         avatarPreset: row.avatar_preset,
         hasPhoto: row.has_photo,
+        introAudioMs: row.intro_audio_duration_ms ?? null,
         status: presenceStatus(req.app, row),
       })),
     });

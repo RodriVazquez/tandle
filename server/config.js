@@ -116,6 +116,7 @@ export const config = {
   uploads: {
     maxBytes: 2 * 1024 * 1024,
     maxVoiceMs: 60 * 1000,
+    maxIntroMs: 30 * 1000,
   },
   ai: {
     apiKey: env.ANTHROPIC_API_KEY,

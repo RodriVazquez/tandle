@@ -7,6 +7,7 @@ import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
 import DeleteAccountDialog from "./DeleteAccountDialog.jsx";
+import IntroAudioSection from "./IntroAudioSection.jsx";
 import PreferencesSection from "./PreferencesSection.jsx";
 import ProfileEditor from "./ProfileEditor.jsx";
 import ProgressSection from "./ProgressSection.jsx";
@@ -106,6 +107,7 @@ export default function ProfilePage() {
       {catalog.data && user && editing && (
         <ProfileEditor user={user} catalog={catalog.data} onDone={() => setEditing(false)} />
       )}
+      {user && <IntroAudioSection user={user} />}
       {user && <ProgressSection />}
       {user && <PreferencesSection user={user} />}
       {user?.role === "admin" && (
