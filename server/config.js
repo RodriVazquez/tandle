@@ -30,6 +30,9 @@ const schema = z.object({
   AI_DAILY_SESSIONS_FREE: positiveInt(2),
   AI_DAILY_SESSIONS_PLUS: positiveInt(10),
   AI_GLOBAL_DAILY_SESSION_CAP: positiveInt(150),
+  AI_DAILY_TRANSLATIONS_FREE: positiveInt(10),
+  AI_DAILY_TRANSLATIONS_PLUS: positiveInt(50),
+  AI_GLOBAL_DAILY_TRANSLATION_CAP: positiveInt(2000),
   SESSION_DURATION_SEC: positiveInt(900),
   INVITE_TTL_SEC: positiveInt(30),
   RECONNECT_GRACE_SEC: positiveInt(60),
@@ -128,6 +131,12 @@ export const config = {
     dailySessionsFree: env.AI_DAILY_SESSIONS_FREE,
     dailySessionsPlus: env.AI_DAILY_SESSIONS_PLUS,
     globalDailySessionCap: env.AI_GLOBAL_DAILY_SESSION_CAP,
+    dailyTranslationsFree: env.AI_DAILY_TRANSLATIONS_FREE,
+    dailyTranslationsPlus: env.AI_DAILY_TRANSLATIONS_PLUS,
+    globalDailyTranslationCap: env.AI_GLOBAL_DAILY_TRANSLATION_CAP,
+    // Mensajes previos de la sesión que se mandan como contexto de una traducción.
+    translationContextMessages: 10,
+    translationMaxTokens: 1024,
   },
   timings: {
     sessionDurationSec: env.SESSION_DURATION_SEC,

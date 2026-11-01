@@ -3,10 +3,17 @@ import { z } from "zod";
 import { requireOnboarded } from "../auth/guards.js";
 import { validate } from "../lib/http.js";
 import { createAiClient } from "./gateway.js";
+import { translate, translationStatus } from "./translations.js";
 import { aiStatus, endSession, sendMessage, startSession } from "./tutor.js";
 
 const idParams = z.object({ id: z.coerce.number().int().positive() });
 const messageSchema = z.object({ content: z.string().trim().min(1).max(1000) });
+// Sin `text` se traduce el mensaje entero; con `text`, esa palabra o frase del mensaje.
+const translationSchema = z.object({
+  sessionId: z.number().int().positive(),
+  messageId: z.number().int().positive(),
+  text: z.string().trim().min(1).max(80).optional(),
+});
 
 // deps.aiClient: los tests inyectan un falso (o null para simular que falta la clave).
 export function createAiRouter(deps = {}) {
@@ -14,7 +21,11 @@ export function createAiRouter(deps = {}) {
   const router = Router();
 
   router.get("/ai/status", requireOnboarded, async (req, res) => {
-    res.json({ data: await aiStatus(req.user) });
+    const [tutor, translations] = await Promise.all([
+      aiStatus(req.user),
+      translationStatus(req.user),
+    ]);
+    res.json({ data: { ...tutor, translations } });
   });
 
   router.post("/ai/sessions", requireOnboarded, async (req, res) => {
@@ -32,6 +43,11 @@ export function createAiRouter(deps = {}) {
   router.post("/ai/sessions/:id/end", requireOnboarded, async (req, res) => {
     const { id } = validate(idParams, req.params);
     res.json({ data: { session: await endSession(req.user, id, "user") } });
+  });
+
+  router.post("/ai/translations", requireOnboarded, async (req, res) => {
+    const body = validate(translationSchema, req.body);
+    res.json({ data: await translate(client, req.user, body) });
   });
 
   return router;

@@ -134,6 +134,7 @@ export default function SessionPage() {
         </p>
       )}
       <SessionChat
+        sessionId={sessionId}
         messages={state.messages}
         meId={me?.id}
         onSend={send}

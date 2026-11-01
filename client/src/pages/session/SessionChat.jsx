@@ -1,12 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 import SendButton from "../../components/SendButton.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import TranslateSheet from "./TranslateSheet.jsx";
 
 const MAX_LENGTH = 1000;
 
 // Burbuja: las propias en lila a la derecha; las del compañero en la superficie, a la izquierda,
 // con su personaje al lado del primer mensaje de cada tanda.
-function Message({ message, mine, showAvatar, partnerAvatar }) {
+function Message({ message, mine, showAvatar, partnerAvatar, onTranslate }) {
+  const { t } = useI18n();
+  // Los mensajes de texto se pueden traducir con IA (palabra o mensaje entero).
+  const translate = message.kind === "text" && onTranslate && (
+    <button
+      type="button"
+      onClick={() => onTranslate(message)}
+      aria-label={t("translate.open", { text: message.body })}
+      className={`min-h-11 px-1 text-sm font-bold text-text-muted underline underline-offset-4 hover:text-text ${
+        mine ? "self-end" : "self-start"
+      }`}
+    >
+      {t("translate.action")}
+    </button>
+  );
   const bubble = (
     <div
       className={`rounded-bubble px-4 py-3 text-lg leading-snug ${
@@ -22,8 +37,13 @@ function Message({ message, mine, showAvatar, partnerAvatar }) {
   );
   if (mine) {
     return (
-      <li data-testid="message" data-kind={message.kind} className="max-w-4/5 self-end">
+      <li
+        data-testid="message"
+        data-kind={message.kind}
+        className="flex max-w-4/5 flex-col self-end"
+      >
         {bubble}
+        {translate}
       </li>
     );
   }
@@ -31,12 +51,16 @@ function Message({ message, mine, showAvatar, partnerAvatar }) {
     <li
       data-testid="message"
       data-kind={message.kind}
-      className="flex max-w-11/12 items-end gap-2 self-start"
+      className="flex max-w-11/12 flex-col self-start"
     >
-      <span aria-hidden="true" className="flex w-9.5 shrink-0 justify-center">
-        {showAvatar && partnerAvatar && <img src={partnerAvatar} alt="" className="w-9.5" />}
-      </span>
-      {bubble}
+      {/* El personaje queda al pie de la burbuja; "Traducir" va debajo, alineado con ella. */}
+      <div className="flex items-end gap-2">
+        <span aria-hidden="true" className="flex w-9.5 shrink-0 justify-center">
+          {showAvatar && partnerAvatar && <img src={partnerAvatar} alt="" className="w-9.5" />}
+        </span>
+        {bubble}
+      </div>
+      {translate && <div className="pl-11.5">{translate}</div>}
     </li>
   );
 }
@@ -59,6 +83,7 @@ function VoiceMessage({ message }) {
 
 // Lista de mensajes y campo para escribir. `onSend(body)` devuelve el ack del servidor.
 export default function SessionChat({
+  sessionId,
   messages,
   meId,
   onSend,
@@ -71,6 +96,7 @@ export default function SessionChat({
   const [sending, setSending] = useState(false);
   const [errorKey, setErrorKey] = useState(null);
   const listEnd = useRef(null);
+  const [translating, setTranslating] = useState(null);
 
   // Al llegar un mensaje nuevo, la lista se desplaza hasta el último.
   const count = messages.length;
@@ -112,6 +138,7 @@ export default function SessionChat({
             mine={message.senderId === meId}
             showAvatar={messages[index - 1]?.senderId !== message.senderId}
             partnerAvatar={partnerAvatar}
+            onTranslate={sessionId ? setTranslating : null}
           />
         ))}
         <li ref={listEnd} aria-hidden="true" />
@@ -148,6 +175,13 @@ export default function SessionChat({
           </p>
         )}
       </form>
+      {translating && (
+        <TranslateSheet
+          sessionId={sessionId}
+          message={translating}
+          onClose={() => setTranslating(null)}
+        />
+      )}
     </div>
   );
 }
