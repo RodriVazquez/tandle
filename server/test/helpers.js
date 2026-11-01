@@ -23,8 +23,24 @@ export function uniqueEmail(prefix = "user") {
 
 // Deja la base de test sin datos de usuarios; el contenido sembrado (catalogo, preguntas,
 // tarjetas, logros) no referencia a users y se conserva.
+// Código de Postgres para "deadlock detected".
+const DEADLOCK = "40P01";
+
 export async function resetUserData() {
-  await db.raw('truncate table "users", "session" restart identity cascade');
+  // El servidor realtime del test anterior puede seguir con consultas en vuelo al cerrarse (los
+  // "disconnect" de sus sockets leen amigos para la presencia). Si esa lectura y el truncate toman
+  // las tablas en distinto orden, Postgres corta uno con deadlock: se reintenta, porque para
+  // entonces la otra consulta ya terminó.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await db.raw('truncate table "users", "session" restart identity cascade');
+      return;
+    } catch (error) {
+      if (error.code !== DEADLOCK || attempt >= 3) {
+        throw error;
+      }
+    }
+  }
 }
 
 // Ultimo mail enviado a `to` (formato del mailer: { to, subject, text, html, sentAt }).
