@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Gabarito:wght@500..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Gabarito:wght@500..900&family=Noto+Sans+KR:wght@800;900&family=Noto+Sans+SC:wght@900&family=Noto+Sans+JP:wght@800;900&display=swap");
 @import "tailwindcss";
 
 /* `dark:` sigue al tema elegido (data-theme en <html>), no sólo a la preferencia del sistema. */
@@ -142,6 +142,21 @@
   --color-logo-violet: #6a3bb8;
   --color-logo-orange: #f28a1e;
 
+  /* Paleta de la landing (pages/landing), con los nombres de su diseño original. */
+  --color-crema: #faf8f5;
+  --color-tinta: #1c0c1d;
+  --color-suave: #5c4a5a;
+  --color-miel: #ebb84f;
+  --color-naranja: #e5985e;
+  --color-terracota: #d4654a;
+  --color-lila: #c9b8e8;
+  --color-violeta: #6a3bb8;
+  --color-ciruela: #7a4a78;
+  --color-celeste: #a8c8e0;
+  --color-azul: #5c8fb5;
+  --color-salvia: #a3b899;
+  --color-musgo: #7a9070;
+
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Gabarito", "Figtree", ui-sans-serif, system-ui, sans-serif;
 
@@ -182,6 +197,8 @@
   --shadow-soft: var(--tm-shadow-soft);
   --shadow-frame: var(--tm-shadow-frame);
   --shadow-modal: var(--tm-shadow-modal);
+  --shadow-landing-card: 0 20px 44px rgba(28, 12, 29, 0.14);
+  --shadow-landing-phone: 0 30px 60px rgba(28, 12, 29, 0.28);
 
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);

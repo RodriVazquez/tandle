@@ -33,7 +33,7 @@ test.describe("con el navegador en ingles", () => {
   test("muestra la landing en ingles", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    const register = page.getByRole("link", { name: "Create account", exact: true });
+    const register = page.getByRole("link", { name: "Create account", exact: true }).first();
     await expect(register).toBeVisible();
   });
 });
@@ -48,8 +48,11 @@ test("a 375px no hay scroll horizontal y los CTA miden 44px", async ({ page }) =
     return root.scrollWidth - root.clientWidth;
   });
   expect(overflow).toBe(0);
-  for (const name of ["Crear cuenta", "Iniciar sesión"]) {
-    const box = await page.getByRole("link", { name, exact: true }).boundingBox();
+  // La landing (diseño original) tiene "Crear cuenta" en el encabezado, el inicio y el cierre.
+  const registers = page.getByRole("link", { name: "Crear cuenta", exact: true });
+  await expect(registers).toHaveCount(3);
+  for (const link of await registers.all()) {
+    const box = await link.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
 });
@@ -69,7 +72,7 @@ test("en escritorio la portada muestra el texto a la izquierda y los ocho person
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const title = await page.getByRole("heading", { level: 1 }).boundingBox();
-  const cast = page.locator("main img:visible");
+  const cast = page.locator("#inicio img:visible");
   await expect(cast).toHaveCount(8);
   const first = await cast.first().boundingBox();
   expect(title?.x ?? 9999).toBeLessThan(first?.x ?? 0);
