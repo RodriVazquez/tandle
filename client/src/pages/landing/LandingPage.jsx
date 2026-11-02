@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
 import { Link } from "react-router";
+import { CHARACTERS } from "../../components/characters.js";
 import { useI18n } from "../../i18n/index.jsx";
 import LandingFriends from "./LandingFriends.jsx";
 import LandingGreetings from "./LandingGreetings.jsx";
@@ -11,78 +11,47 @@ import LandingSteps from "./LandingSteps.jsx";
 import LandingStreak from "./LandingStreak.jsx";
 import LandingTopics from "./LandingTopics.jsx";
 import LandingVideo from "./LandingVideo.jsx";
-import { PERSONAJES } from "./landingAssets.js";
-import "./landing.css";
+import useScrollIn from "./useScrollIn.js";
 
 export const route = { path: "/", layout: "bare", guard: "public" };
 
-// Aparición suave al hacer scroll: cada bloque `.lp-reveal` se muestra al entrar en pantalla.
-function useReveal() {
-  const root = useRef(null);
-  useEffect(() => {
-    const items = root.current?.querySelectorAll(".lp-reveal") ?? [];
-    if (!("IntersectionObserver" in window)) {
-      for (const el of items) el.classList.add("is-visible");
-      return undefined;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            io.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.15 },
-    );
-    for (const el of items) io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return root;
-}
-
-// Landing pública de Tandle, migrada tal cual desde su diseño original (HTML + Tailwind). Siempre
-// en claro: usa su propia paleta (crema, tinta, miel…), no los tokens de tema de la app.
+// Landing pública de Tandle. Usa los tokens, las utilidades (`tm-btn`, `tm-float-*`,
+// `tm-scroll-in`…) y los personajes de la app, y sigue el tema claro u oscuro como el resto.
+// Las secciones de abajo aparecen al hacer scroll (useScrollIn).
 export default function LandingPage() {
   const { t } = useI18n();
-  const root = useReveal();
+  const root = useScrollIn();
   return (
-    <div
-      ref={root}
-      className="lp-root min-h-dvh overflow-x-hidden bg-crema font-sans text-lg leading-normal text-tinta"
-    >
+    <div ref={root} className="min-h-dvh overflow-x-clip bg-bg text-lg text-text">
       <LandingHeader />
       <main>
         <LandingHero />
         <LandingGreetings />
         <LandingSteps />
-        <div id="funciones">
-          <LandingFriends />
-          <LandingTopics />
-          <LandingVideo />
-          <LandingSolo />
-          <LandingStreak />
-          <LandingSafety />
-        </div>
+        <LandingFriends />
+        <LandingTopics />
+        <LandingVideo />
+        <LandingSolo />
+        <LandingStreak />
+        <LandingSafety />
 
         <section
           id="unete"
-          className="relative mx-auto max-w-[1320px] overflow-hidden px-5 pb-48 pt-20 sm:px-8 lg:pt-24 lg:h-[600px] lg:pb-0"
+          className="relative mx-auto max-w-330 overflow-hidden px-5 pt-20 pb-48 sm:px-8 lg:h-150 lg:pt-24 lg:pb-0"
         >
-          <h2 className="relative z-10 max-w-[860px] font-display text-[clamp(52px,8vw,128px)] font-black leading-[0.88] tracking-[-0.045em]">
+          <h2 className="relative z-10 max-w-215 font-display text-closing font-black">
             {t("landing.closing.title")}
           </h2>
           <Link
             to="/registro"
-            className="relative z-10 mt-10 inline-block rounded-[10px] bg-miel px-10 py-[22px] text-xl font-extrabold transition hover:brightness-95"
+            className="tm-btn relative z-10 mt-10 min-h-15 bg-mustard px-10 text-xl text-ink"
           >
             {t("landing.cta")}
           </Link>
           <img
-            src={PERSONAJES.rue}
-            alt="Rue"
-            className="absolute -bottom-24 right-4 h-auto w-[240px] [transform:rotate(8deg)] lg:-bottom-[150px] lg:right-[380px] lg:w-[340px]"
+            src={CHARACTERS.rue}
+            alt=""
+            className="absolute right-4 -bottom-24 h-auto w-60 rotate-8 lg:right-95 lg:-bottom-37.5 lg:w-85"
           />
         </section>
       </main>

@@ -1,37 +1,34 @@
+import { CHARACTERS } from "../../components/characters.js";
 import { useI18n } from "../../i18n/index.jsx";
-import { PERSONAJES } from "./landingAssets.js";
 
 // "Sin compañero, sin problema": una tarjeta de repaso con la palabra y su traducción.
 export default function LandingSolo() {
   const { t } = useI18n();
   return (
-    <section className="relative mx-auto flex max-w-[1320px] flex-col items-center gap-12 px-5 py-12 sm:px-8 lg:flex-row">
-      <div className="lp-reveal order-1 flex min-w-0 lg:flex-1 flex-col gap-5">
-        <h2 className="font-display text-[clamp(48px,6vw,92px)] font-black leading-[0.95] tracking-[-0.04em]">
+    <section className="relative mx-auto flex max-w-330 flex-col items-center gap-12 px-5 py-12 sm:px-8 lg:flex-row">
+      <div className="order-1 flex min-w-0 flex-col gap-5 tm-scroll-in lg:flex-1">
+        <h2 className="font-display text-showcase font-black">
           {t("landing.solo.titleBefore")}
-          <span className="text-musgo">{t("landing.solo.titleHighlight")}</span>
+          <span className="text-hl-moss">{t("landing.solo.titleHighlight")}</span>
           {t("landing.solo.titleAfter")}
         </h2>
-        <p className="max-w-[540px] text-2xl leading-snug text-suave">{t("landing.solo.text")}</p>
+        <p className="max-w-135 text-2xl leading-snug text-text-muted">{t("landing.solo.text")}</p>
       </div>
-      <div className="lp-reveal lp-fit order-2 relative h-[415px] w-full min-w-0 max-w-[560px] lg:flex-1">
-        <div className="absolute left-0 top-10 flex h-[190px] w-[300px] [transform:rotate(-6deg)] items-center justify-center rounded-[30px] bg-white shadow-landing-card">
-          <span lang="en" className="font-display text-[44px] font-black tracking-[-0.03em]">
+      <div className="relative order-2 h-104 w-full max-w-140 min-w-0 tm-fit tm-scroll-in lg:flex-1">
+        <div className="absolute top-10 left-0 flex h-47.5 w-75 -rotate-6 items-center justify-center rounded-card bg-raised shadow-card">
+          <span lang="en" className="font-display text-card font-black">
             heartbroken
           </span>
         </div>
-        <div className="absolute left-[100px] top-[210px] flex h-[190px] w-[300px] [transform:rotate(5deg)] items-center justify-center rounded-[30px] bg-miel px-5 text-center shadow-landing-card sm:left-[130px]">
-          <span
-            lang="es"
-            className="font-display text-[34px] font-black leading-none tracking-[-0.03em]"
-          >
+        <div className="absolute top-52.5 left-25 flex h-47.5 w-75 rotate-5 items-center justify-center rounded-card bg-mustard px-5 text-center text-ink shadow-card sm:left-32.5">
+          <span lang="es" className="font-display text-name font-black">
             con el corazón roto
           </span>
         </div>
         <img
-          src={PERSONAJES.vex}
-          alt="Vex"
-          className="absolute right-0 top-0 h-auto w-[130px] [transform:rotate(18deg)] sm:-right-10 sm:w-[200px]"
+          src={CHARACTERS.vex}
+          alt=""
+          className="absolute top-0 right-0 h-auto w-32.5 rotate-18 sm:-right-10 sm:w-50"
         />
       </div>
     </section>

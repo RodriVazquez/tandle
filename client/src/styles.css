@@ -40,6 +40,9 @@
   --tm-session-head: #a8c8e0;
   --tm-on-session-head: #1c0c1d;
   --tm-track: rgb(31 39 69 / 0.18);
+  --tm-hl-blue: #5c8fb5;
+  --tm-hl-plum: #7a4a78;
+  --tm-hl-moss: #7a9070;
   --tm-shadow-soft: 0 1px 1px rgb(28 12 29 / 0.08), 0 6px 12px rgb(106 59 184 / 0.14);
   --tm-shadow-lift: 0 2px 2px rgb(28 12 29 / 0.06), 0 10px 18px -4px rgb(106 59 184 / 0.22);
   --tm-shadow-rest: 0 0 0 rgb(28 12 29 / 0), 0 0 0 -4px rgb(106 59 184 / 0);
@@ -80,6 +83,9 @@
   --tm-session-head: #17101a;
   --tm-on-session-head: #fff1e3;
   --tm-track: rgb(243 238 226 / 0.2);
+  --tm-hl-blue: #a8c8e0;
+  --tm-hl-plum: #c9b8e8;
+  --tm-hl-moss: #a3b899;
   --tm-shadow-soft: 0 0 0 rgb(0 0 0 / 0), 0 0 0 rgb(0 0 0 / 0);
   --tm-shadow-lift: 0 0 0 rgb(0 0 0 / 0), 0 0 0 -4px rgb(0 0 0 / 0);
   --tm-shadow-rest: 0 0 0 rgb(0 0 0 / 0), 0 0 0 -4px rgb(106 59 184 / 0);
@@ -126,6 +132,10 @@
   --color-session-head: var(--tm-session-head);
   --color-on-session-head: var(--tm-on-session-head);
   --color-track: var(--tm-track);
+  /* Palabras destacadas en títulos grandes (landing): tono profundo en claro, pastel en oscuro. */
+  --color-hl-blue: var(--tm-hl-blue);
+  --color-hl-plum: var(--tm-hl-plum);
+  --color-hl-moss: var(--tm-hl-moss);
 
   /* Acentos pastel: iguales en claro y oscuro. Sobre ellos el texto es siempre `ink`. */
   --color-ink: #1c0c1d;
@@ -141,21 +151,6 @@
   --color-sage: #a3b899;
   --color-logo-violet: #6a3bb8;
   --color-logo-orange: #f28a1e;
-
-  /* Paleta de la landing (pages/landing), con los nombres de su diseño original. */
-  --color-crema: #faf8f5;
-  --color-tinta: #1c0c1d;
-  --color-suave: #5c4a5a;
-  --color-miel: #ebb84f;
-  --color-naranja: #e5985e;
-  --color-terracota: #d4654a;
-  --color-lila: #c9b8e8;
-  --color-violeta: #6a3bb8;
-  --color-ciruela: #7a4a78;
-  --color-celeste: #a8c8e0;
-  --color-azul: #5c8fb5;
-  --color-salvia: #a3b899;
-  --color-musgo: #7a9070;
 
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Gabarito", "Figtree", ui-sans-serif, system-ui, sans-serif;
@@ -184,6 +179,16 @@
   --text-mid: 40px;
   --text-mid--line-height: 0.95;
   --text-mid--letter-spacing: -0.04em;
+  /* Títulos de la landing: el del inicio, los de cada sección y el del cierre. */
+  --text-mega: clamp(64px, 13vw, 176px);
+  --text-mega--line-height: 0.86;
+  --text-mega--letter-spacing: -0.05em;
+  --text-showcase: clamp(48px, 6vw, 92px);
+  --text-showcase--line-height: 0.95;
+  --text-showcase--letter-spacing: -0.04em;
+  --text-closing: clamp(52px, 8vw, 128px);
+  --text-closing--line-height: 0.88;
+  --text-closing--letter-spacing: -0.045em;
 
   --radius-card: 32px;
   --radius-tile: 22px;
@@ -192,16 +197,16 @@
   --radius-chip: 10px;
   --radius-bubble: 18px;
   --radius-header: 36px;
+  --radius-phone: 46px;
 
   --shadow-card: var(--tm-shadow-soft);
   --shadow-soft: var(--tm-shadow-soft);
   --shadow-frame: var(--tm-shadow-frame);
   --shadow-modal: var(--tm-shadow-modal);
-  --shadow-landing-card: 0 20px 44px rgba(28, 12, 29, 0.14);
-  --shadow-landing-phone: 0 30px 60px rgba(28, 12, 29, 0.28);
 
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Entrada de página: aparece con un fundido y sube apenas. Sólo `backwards`: al terminar no queda
      ningún transform, así los diálogos con position: fixed de la página siguen ocupando la pantalla. */
@@ -668,6 +673,106 @@
     animation:
       var(--tm-float, none),
       poke 650ms var(--ease-smooth);
+  }
+}
+
+/* Bloque que aparece al entrar en pantalla (landing): sube y se funde. Lo activa useScrollIn con
+   `data-visible`. Usa `transform`: no se pone en piezas que flotan. */
+@utility tm-scroll-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+  &[data-visible] {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tarjeta que se levanta al pasar el mouse (landing): sube, crece un poco y se endereza (el giro
+   propio va en la propiedad `rotate`); su personaje saluda. Vuelve con un rebote. */
+@keyframes wave {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -12deg;
+  }
+  60% {
+    rotate: 9deg;
+  }
+  85% {
+    rotate: -4deg;
+  }
+}
+@utility tm-lift {
+  transition:
+    translate 0.45s var(--ease-bounce),
+    scale 0.45s var(--ease-bounce),
+    rotate 0.45s var(--ease-bounce),
+    box-shadow 0.35s ease;
+  &:hover {
+    z-index: 10;
+    translate: 0 -12px;
+    scale: 1.04;
+    rotate: 0deg;
+    box-shadow: var(--tm-shadow-lift);
+  }
+  &:hover img {
+    animation: wave 0.7s ease-in-out;
+  }
+}
+
+/* Pieza de la ola de saludos (landing): useHolaWave mueve `top`, `scale` y `rotate`. */
+@utility tm-wave-item {
+  position: relative;
+  top: 0;
+  transition:
+    top 0.5s var(--ease-bounce),
+    scale 0.5s var(--ease-bounce),
+    rotate 0.5s var(--ease-bounce);
+}
+
+/* Estrella de logro que se balancea y late. */
+@keyframes twinkle-sway {
+  from {
+    rotate: -10deg;
+  }
+  to {
+    rotate: 10deg;
+  }
+}
+@keyframes twinkle-pulse {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.14;
+  }
+}
+@utility tm-twinkle {
+  transform-origin: center;
+  animation:
+    twinkle-sway 1.8s ease-in-out infinite alternate,
+    twinkle-pulse 2.4s ease-in-out infinite;
+}
+
+/* Ilustraciones de la landing con medidas fijas: en celular se achican enteras para entrar. */
+@utility tm-fit {
+  @media (max-width: 640px) {
+    zoom: 0.76;
+  }
+}
+@utility tm-fit-tight {
+  @media (max-width: 640px) {
+    zoom: 0.62;
   }
 }
 

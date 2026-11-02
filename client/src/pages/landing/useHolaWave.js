@@ -4,10 +4,12 @@ const LIFT = 26; // cuánto sube el más cercano (px)
 const GROW = 0.16; // cuánto crece (16 %)
 const TILT = 7; // cuánto se inclina hacia el cursor (grados)
 
+// El giro de la ola se suma al giro propio de cada saludo (`data-tilt`).
 function shape(li, f, side) {
+  const tilt = Number(li.dataset.tilt ?? 0);
   li.style.top = `${(-LIFT * f).toFixed(1)}px`;
   li.style.scale = (1 + GROW * f).toFixed(3);
-  li.style.rotate = `${(TILT * f * side).toFixed(1)}deg`;
+  li.style.rotate = `${(tilt + TILT * f * side).toFixed(1)}deg`;
 }
 
 function centerOf(li) {
@@ -15,7 +17,7 @@ function centerOf(li) {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
-// Ola de los "Hola" (de js/main.js de la landing original). Con el mouse: los más cercanos al
+// Ola de los "Hola". Con el mouse: los más cercanos al
 // cursor suben, crecen y se inclinan hacia él, y el efecto se apaga con la distancia. Con un toque:
 // una ola recorre los "Hola" desde ese punto. Con "reducir movimiento" no se mueven.
 export default function useHolaWave() {

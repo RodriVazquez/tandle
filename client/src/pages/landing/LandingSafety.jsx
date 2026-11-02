@@ -1,16 +1,5 @@
+import { CHARACTERS } from "../../components/characters.js";
 import { useI18n } from "../../i18n/index.jsx";
-import { PERSONAJES } from "./landingAssets.js";
-
-const ICON = {
-  width: 30,
-  height: 30,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "#1C0C1D",
-  strokeWidth: 2.4,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-};
 
 const ICONS = {
   block: (
@@ -24,44 +13,55 @@ const ICONS = {
 };
 
 const ACTIONS = [
-  ["block", "bg-lila", "text-[34px]"],
-  ["report", "bg-miel", "text-[34px]"],
-  ["unfriend", "bg-naranja", "text-[30px] leading-tight sm:text-[34px]"],
+  { key: "block", tile: "bg-lilac" },
+  { key: "report", tile: "bg-mustard" },
+  { key: "unfriend", tile: "bg-orange" },
 ];
 
 // "Seguridad primero": las tres acciones de seguridad.
 export default function LandingSafety() {
   const { t } = useI18n();
   return (
-    <section className="mx-auto flex max-w-[1320px] flex-col items-center gap-12 px-5 pb-12 pt-12 sm:px-8 lg:flex-row lg:pt-20">
-      <div className="lp-reveal order-1 flex min-w-0 lg:flex-1 flex-col gap-5">
-        <h2 className="font-display text-[clamp(48px,6vw,92px)] font-black leading-[0.95] tracking-[-0.04em]">
-          <span className="text-ciruela">{t("landing.safety.titleHighlight")}</span>
+    <section className="mx-auto flex max-w-330 flex-col items-center gap-12 px-5 py-12 sm:px-8 lg:flex-row lg:pt-20">
+      <div className="order-1 flex min-w-0 flex-col gap-5 tm-scroll-in lg:flex-1">
+        <h2 className="font-display text-showcase font-black">
+          <span className="text-hl-plum">{t("landing.safety.titleHighlight")}</span>
           {t("landing.safety.titleAfter")}
         </h2>
-        <p className="max-w-[540px] text-2xl leading-snug text-suave">{t("landing.safety.text")}</p>
+        <p className="max-w-135 text-2xl leading-snug text-text-muted">
+          {t("landing.safety.text")}
+        </p>
       </div>
-      <div className="lp-reveal lp-fit order-2 relative h-[390px] w-full min-w-0 max-w-[560px] lg:flex-1">
-        <div className="absolute left-2 top-10 flex w-[min(470px,94%)] [transform:rotate(-3deg)] flex-col gap-[30px] rounded-[30px] bg-white p-[38px] shadow-landing-card sm:left-[30px]">
-          {ACTIONS.map(([key, tile, size]) => (
-            <div key={key} className="flex items-center gap-4">
+      <div className="relative order-2 h-97.5 w-full max-w-140 min-w-0 tm-fit tm-scroll-in lg:flex-1">
+        <ul className="absolute top-10 left-2 flex w-[min(470px,94%)] -rotate-3 flex-col gap-7.5 rounded-card bg-raised p-9.5 shadow-card sm:left-7.5">
+          {ACTIONS.map(({ key, tile }) => (
+            <li key={key} className="flex items-center gap-4">
               <span
-                className={`flex h-[58px] w-[58px] items-center justify-center rounded-[18px] ${tile}`}
+                className={`flex h-14.5 w-14.5 flex-none items-center justify-center rounded-tile text-ink ${tile}`}
               >
-                <svg aria-hidden="true" {...ICON}>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-7.5 w-7.5"
+                >
                   {ICONS[key]}
                 </svg>
               </span>
-              <span className={`font-display font-extrabold tracking-[-0.02em] ${size}`}>
+              <span className="font-display text-title font-extrabold sm:text-name">
                 {t(`landing.safety.${key}`)}
               </span>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
         <img
-          src={PERSONAJES.ode}
-          alt="Ode"
-          className="absolute right-0 top-[-60px] h-auto w-[170px] [transform:rotate(26deg)] sm:-right-6 sm:w-[270px]"
+          src={CHARACTERS.ode}
+          alt=""
+          className="absolute -top-15 right-0 h-auto w-42.5 rotate-26 sm:-right-6 sm:w-67.5"
         />
       </div>
     </section>

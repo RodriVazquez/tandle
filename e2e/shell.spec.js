@@ -48,10 +48,14 @@ test("a 375px no hay scroll horizontal y los CTA miden 44px", async ({ page }) =
     return root.scrollWidth - root.clientWidth;
   });
   expect(overflow).toBe(0);
-  // La landing (diseño original) tiene "Crear cuenta" en el encabezado, el inicio y el cierre.
-  const registers = page.getByRole("link", { name: "Crear cuenta", exact: true });
-  await expect(registers).toHaveCount(3);
-  for (const link of await registers.all()) {
+  // En celular, "Crear cuenta" está en el inicio y el cierre, e "Iniciar sesión" debajo del botón del
+  // inicio (los del encabezado se ocultan).
+  const links = [
+    ...(await page.getByRole("link", { name: "Crear cuenta", exact: true }).all()),
+    ...(await page.getByRole("link", { name: "Iniciar sesión", exact: true }).all()),
+  ];
+  expect(links).toHaveLength(3);
+  for (const link of links) {
     const box = await link.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
