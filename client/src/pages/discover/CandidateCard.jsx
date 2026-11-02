@@ -1,4 +1,5 @@
 import { cardBackground, characterImage } from "../../components/characters.js";
+import IntroAudioPlayer from "../../components/IntroAudioPlayer.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 
 // Tarjeta del candidato: tarjeta pastel con nombre y edad, ciudad (si el servidor la manda),
@@ -91,6 +92,13 @@ export default function CandidateCard({ candidate, catalog }) {
               ))}
             </ul>
           </div>
+        )}
+        {candidate.introAudioMs && (
+          <IntroAudioPlayer
+            userId={candidate.id}
+            durationMs={candidate.introAudioMs}
+            name={candidate.displayName}
+          />
         )}
         {/* Si la persona no escribió nada, se muestra un texto decorativo de muestra (sólo visual,
             para la presentación; no viene de la base). */}

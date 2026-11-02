@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router";
 import { formatClock } from "../../components/Countdown.jsx";
+import IntroAudioPlayer from "../../components/IntroAudioPlayer.jsx";
 import SafetyMenu from "../../components/SafetyMenu.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
@@ -84,6 +85,13 @@ export default function FriendProfilePage() {
           onFriendshipEnded={() => navigate("/amigos", { replace: true })}
         />
       </div>
+      {friend?.introAudioMs && (
+        <IntroAudioPlayer
+          userId={userId}
+          durationMs={friend.introAudioMs}
+          name={friend.displayName}
+        />
+      )}
       <h2 className="text-lg font-semibold text-text-muted">{t("history.sessions")}</h2>
       {history.isPending && (
         <ul role="status" aria-label={t("common.loading")} className="flex flex-col gap-2">

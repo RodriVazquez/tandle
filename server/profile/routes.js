@@ -15,6 +15,7 @@ import {
   saveUpload,
   sniffImage,
 } from "../lib/uploads.js";
+import { registerIntroAudioRoutes } from "./intro-audio.js";
 
 const deleteAccountSchema = z.object({ password: z.string().min(1).max(200) });
 
@@ -226,6 +227,9 @@ export function createProfileRouter() {
           bio: null,
           avatar_preset: null,
           avatar_path: null,
+          intro_audio_path: null,
+          intro_audio_mime: null,
+          intro_audio_duration_ms: null,
           password_hash: unusableHash,
           status: "deleted",
           deleted_at: trx.fn.now(),
@@ -234,6 +238,7 @@ export function createProfileRouter() {
       await trx.raw(`delete from "session" where sess->>'userId' = ?`, [String(userId)]);
     });
     await deleteUpload(req.user.avatar_path);
+    await deleteUpload(req.user.intro_audio_path);
     // io.js lo pasa a offline para sus amigos y corta sus sockets abiertos.
     events.emit(EVENTS.USER_STATUS_CHANGED, { userId, status: "deleted" });
     await new Promise((resolve, reject) => {
@@ -254,6 +259,8 @@ export function createProfileRouter() {
     res.set("Cache-Control", "private, max-age=300");
     res.sendFile(absoluteUploadPath(user.avatar_path));
   });
+
+  registerIntroAudioRoutes(router);
 
   return router;
 }

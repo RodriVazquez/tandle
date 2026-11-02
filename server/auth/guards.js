@@ -115,6 +115,7 @@ export function serializeUser(row, interestIds = []) {
     timezone: row.timezone,
     avatarPreset: row.avatar_preset,
     hasPhoto: row.avatar_path !== null,
+    introAudioMs: row.intro_audio_duration_ms ?? null,
     bio: row.bio,
     interestIds,
   };
@@ -130,6 +131,7 @@ export function serializePublicUser(row) {
     level: row.level,
     avatarPreset: row.avatar_preset,
     hasPhoto: row.avatar_path !== null,
+    introAudioMs: row.intro_audio_duration_ms ?? null,
     bio: row.bio,
   };
 }

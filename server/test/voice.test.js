@@ -115,9 +115,19 @@ describe("notas de voz en sesiones extendidas", () => {
     expect((await upload(agentA, sessionId, { type: "audio/mp4" })).status).toBe(201);
   });
 
-  it("rechaza sin guardar nada: no extendida, tipo, tamaño, duración y ajenos", async () => {
+  it("acepta notas desde el inicio, sin extender la sesión", async () => {
+    const { agentA, sessionId } = await openSession({ extended: false });
+    const res = await upload(agentA, sessionId);
+    expect(res.status).toBe(201);
+    expect(res.body.data.message.kind).toBe("voice");
+  });
+
+  it("rechaza sin guardar nada: terminada, tipo, tamaño, duración y ajenos", async () => {
     const before = voiceFiles().length;
     const locked = await openSession({ extended: false });
+    await db("tandem_sessions")
+      .where({ id: locked.sessionId })
+      .update({ ended_at: db.fn.now(), end_reason: "completed" });
     const lockedRes = await upload(locked.agentA, locked.sessionId);
     expect(lockedRes.status).toBe(403);
     expect(lockedRes.body.error.code).toBe("VOICE_LOCKED");

@@ -121,7 +121,7 @@ export default function SessionPage() {
         onLeave={() => setConfirmingLeave(true)}
         actions={<SafetyMenu userId={partnerId} name={partnerName} sessionId={sessionId} />}
       />
-      <SuggestionCard sessionId={sessionId} isHelper={state.session.helperId === me?.id} />
+      <SuggestionCard sessionId={sessionId} />
       <VideoCallSection sessionId={sessionId} />
       {partnerAway && (
         <p
@@ -134,13 +134,14 @@ export default function SessionPage() {
         </p>
       )}
       <SessionChat
+        sessionId={sessionId}
         messages={state.messages}
         meId={me?.id}
         onSend={send}
         partnerAvatar={partner && !partner.hasPhoto ? characterImage(partner.avatarPreset) : null}
         languageName={languageName}
       />
-      {state.session.extended && <VoiceRecorder sessionId={sessionId} onSent={addMessage} />}
+      <VoiceRecorder sessionId={sessionId} onSent={addMessage} />
       {confirmingLeave && (
         <LeaveDialog onConfirm={confirmLeave} onCancel={() => setConfirmingLeave(false)} />
       )}

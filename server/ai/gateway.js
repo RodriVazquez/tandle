@@ -38,3 +38,40 @@ export async function generateTutorReply(client, { system, messages }) {
     outputTokens: response.usage?.output_tokens ?? 0,
   };
 }
+
+// Pedido con salida JSON estructurada (output_config.format): el modelo responde un objeto que
+// cumple `schema` (JSON Schema). Devuelve `data` ya parseado, o null si declinó o no hay JSON
+// válido; quien llama valida la forma con zod. Mismo esfuerzo bajo que el tutor.
+export async function generateStructured(client, { system, messages, schema, maxTokens }) {
+  let response;
+  try {
+    response = await client.messages.create({
+      model: config.ai.model,
+      max_tokens: maxTokens,
+      system,
+      messages,
+      output_config: { effort: "low", format: { type: "json_schema", schema } },
+    });
+  } catch (err) {
+    logger.error("ai_provider_failed", { model: config.ai.model, err });
+    throw new AppError(503, "AI_UNAVAILABLE", "La IA no está disponible ahora");
+  }
+  const text = response.content
+    .filter((block) => block.type === "text")
+    .map((block) => block.text)
+    .join("");
+  let data = null;
+  if (response.stop_reason !== "refusal") {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+  }
+  return {
+    data,
+    stopReason: response.stop_reason,
+    inputTokens: response.usage?.input_tokens ?? 0,
+    outputTokens: response.usage?.output_tokens ?? 0,
+  };
+}

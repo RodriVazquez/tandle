@@ -30,11 +30,16 @@ const schema = z.object({
   AI_DAILY_SESSIONS_FREE: positiveInt(2),
   AI_DAILY_SESSIONS_PLUS: positiveInt(10),
   AI_GLOBAL_DAILY_SESSION_CAP: positiveInt(150),
+  AI_DAILY_TRANSLATIONS_FREE: positiveInt(10),
+  AI_DAILY_TRANSLATIONS_PLUS: positiveInt(50),
+  AI_GLOBAL_DAILY_TRANSLATION_CAP: positiveInt(2000),
+  AI_SESSION_SUGGESTIONS_FREE: positiveInt(1),
+  AI_SESSION_SUGGESTIONS_PLUS: positiveInt(3),
+  AI_GLOBAL_DAILY_SUGGESTION_CAP: positiveInt(300),
   SESSION_DURATION_SEC: positiveInt(900),
   INVITE_TTL_SEC: positiveInt(30),
   RECONNECT_GRACE_SEC: positiveInt(60),
   EXTENSION_WINDOW_SEC: positiveInt(30),
-  SUGGESTION_IDLE_SEC: positiveInt(45),
   STREAK_MIN_PEER_SESSION_SEC: positiveInt(600),
   STREAK_MIN_AI_USER_MSGS: positiveInt(5),
   STREAK_MIN_FLASHCARD_REVIEWS: positiveInt(10),
@@ -116,6 +121,7 @@ export const config = {
   uploads: {
     maxBytes: 2 * 1024 * 1024,
     maxVoiceMs: 60 * 1000,
+    maxIntroMs: 30 * 1000,
   },
   ai: {
     apiKey: env.ANTHROPIC_API_KEY,
@@ -127,6 +133,18 @@ export const config = {
     dailySessionsFree: env.AI_DAILY_SESSIONS_FREE,
     dailySessionsPlus: env.AI_DAILY_SESSIONS_PLUS,
     globalDailySessionCap: env.AI_GLOBAL_DAILY_SESSION_CAP,
+    dailyTranslationsFree: env.AI_DAILY_TRANSLATIONS_FREE,
+    dailyTranslationsPlus: env.AI_DAILY_TRANSLATIONS_PLUS,
+    globalDailyTranslationCap: env.AI_GLOBAL_DAILY_TRANSLATION_CAP,
+    // Mensajes previos de la sesión que se mandan como contexto de una traducción.
+    translationContextMessages: 10,
+    translationMaxTokens: 1024,
+    sessionSuggestionsFree: env.AI_SESSION_SUGGESTIONS_FREE,
+    sessionSuggestionsPlus: env.AI_SESSION_SUGGESTIONS_PLUS,
+    globalDailySuggestionCap: env.AI_GLOBAL_DAILY_SUGGESTION_CAP,
+    // Mensajes previos de la sesión que se mandan como contexto de una sugerencia.
+    suggestionContextMessages: 20,
+    suggestionMaxTokens: 1024,
   },
   timings: {
     sessionDurationSec: env.SESSION_DURATION_SEC,
@@ -134,7 +152,6 @@ export const config = {
     inviteTtlSec: env.INVITE_TTL_SEC,
     reconnectGraceSec: env.RECONNECT_GRACE_SEC,
     extensionWindowSec: env.EXTENSION_WINDOW_SEC,
-    suggestionIdleSec: env.SUGGESTION_IDLE_SEC,
   },
   streaks: {
     minPeerSessionSec: env.STREAK_MIN_PEER_SESSION_SEC,

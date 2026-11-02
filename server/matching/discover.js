@@ -2,6 +2,7 @@ import { db } from "../db.js";
 import { ageFrom } from "../lib/age.js";
 import { EVENTS, events } from "../lib/events.js";
 import { AppError } from "../lib/http.js";
+import { introAudioMsByUser } from "../profile/intro-audio.js";
 import { isBlockedEitherWay, isVisibleAccount } from "../safety/visibility.js";
 
 // Consulta literal del blueprint §5 ("GET /api/discover"). No reescribir.
@@ -37,6 +38,8 @@ export async function findCandidates(user) {
     myNative: user.native_language,
     myLearning: user.learning_language,
   });
+  // La consulta de arriba es literal del blueprint: el audio de presentación se suma aparte.
+  const introAudio = await introAudioMsByUser(result.rows.map((row) => row.id));
   return result.rows.map((row) => ({
     id: row.id,
     displayName: row.display_name,
@@ -47,6 +50,7 @@ export async function findCandidates(user) {
     bio: row.bio,
     avatarPreset: row.avatar_preset,
     hasPhoto: row.has_photo,
+    introAudioMs: introAudio.get(row.id) ?? null,
     sharedInterestIds: row.shared_interest_ids,
   }));
 }

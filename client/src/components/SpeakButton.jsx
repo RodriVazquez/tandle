@@ -1,0 +1,104 @@
+import { useEffect, useState } from "react";
+
+// Lector de voz del navegador (Web Speech API): sin servidor ni claves. Si el navegador no lo
+// tiene, o ya cargó sus voces y ninguna es del idioma pedido, el botón no se muestra.
+function speechAvailable() {
+  return (
+    typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    "SpeechSynthesisUtterance" in window
+  );
+}
+
+// Las voces llegan después de cargar la página en algunos navegadores (evento voiceschanged).
+function useVoices() {
+  const [voices, setVoices] = useState(() =>
+    speechAvailable() ? window.speechSynthesis.getVoices() : [],
+  );
+  useEffect(() => {
+    if (!speechAvailable()) {
+      return undefined;
+    }
+    const synth = window.speechSynthesis;
+    const update = () => setVoices(synth.getVoices());
+    synth.addEventListener?.("voiceschanged", update);
+    return () => synth.removeEventListener?.("voiceschanged", update);
+  }, []);
+  return voices;
+}
+
+function voiceFor(voices, language) {
+  return voices.find((voice) => voice.lang?.toLowerCase().startsWith(language));
+}
+
+function canSpeakWith(voices, language) {
+  if (!speechAvailable()) {
+    return false;
+  }
+  // Lista vacía: el navegador no informa sus voces, pero puede leer igual con la de defecto.
+  return voices.length === 0 || Boolean(voiceFor(voices, language));
+}
+
+export function useCanSpeak(language) {
+  return canSpeakWith(useVoices(), language);
+}
+
+// Botón redondo con el ícono de parlante: lee `text` en `language` ("es" | "en").
+export default function SpeakButton({ text, language, label }) {
+  const voices = useVoices();
+  if (!canSpeakWith(voices, language)) {
+    return null;
+  }
+
+  function speak() {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utterance = new window.SpeechSynthesisUtterance(text);
+    utterance.lang = language;
+    const voice = voiceFor(voices, language);
+    if (voice) {
+      utterance.voice = voice;
+    }
+    utterance.rate = 0.9;
+    synth.speak(utterance);
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={speak}
+      data-testid="speak-button"
+      className="tm-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-cream"
+    >
+      <SpeakerIcon />
+    </button>
+  );
+}
+
+// Mismo círculo pero sin acción: para la cara de la próxima tarjeta, que es sólo decorativa.
+export function SpeakerBadge() {
+  return (
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-cream">
+      <SpeakerIcon />
+    </span>
+  );
+}
+
+function SpeakerIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-5.5 w-5.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+    </svg>
+  );
+}

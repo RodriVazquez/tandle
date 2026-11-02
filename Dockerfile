@@ -1,4 +1,4 @@
-# Imagen de producción de Tandem Match (la usa Northflank; ver docs/deploy-northflank.md).
+# Imagen de producción de Tandem Match: sirve para cualquier hosting que acepte Docker.
 # Etapa 1: instala todo, construye el SPA y deja sólo las dependencias de producción.
 FROM node:24-slim AS build
 WORKDIR /app
