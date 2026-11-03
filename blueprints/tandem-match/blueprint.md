@@ -24,13 +24,15 @@ nativo y aprende inglés con quien habla inglés nativo y aprende español, siem
 menos un interés declarado. Después de un like mutuo quedan como amigos; cuando los dos están en
 verde (conectados y disponibles) pueden invitarse a una sesión tándem de 15 minutos: la primera
 mitad en el idioma que aprende quien recibió la invitación y la segunda en el otro, con un reloj que
-manda el servidor y sugerencias de conversación que sólo ve el hablante nativo del idioma activo,
-elegidas según un interés compartido y el nivel del otro.
+manda el servidor y sugerencias de conversación a pedido (1 por sesión en free, 3 en plus) que arma
+Claude Haiku 5.5 con lo que vienen hablando, sus intereses compartidos y el nivel del aprendiz, con
+palabras clave traducidas (sin IA, una pregunta del banco). Cada mensaje del chat se puede traducir en
+contexto con un cupo diario (10 en free, 50 en plus).
 
 Dentro de una sesión activa cualquiera de los dos puede proponer una **videollamada** 1:1 (WebRTC,
 calidad adaptativa 1080p/720p/480p); ambos aceptan antes un aviso que prohíbe grabar o capturar sin
 consentimiento. Si al terminar los dos quieren seguir, la sesión se extiende sin límite y se
-desbloquean las notas de voz. Alrededor del núcleo hay práctica individual (test de nivel, tarjetas con repetición espaciada
+sigue con chat y notas de voz (disponibles desde el inicio de la sesión). Alrededor del núcleo hay práctica individual (test de nivel, tarjetas con repetición espaciada
 SM-2, tutor IA con Claude Haiku 5.5 con límites diarios) y gamificación (rachas y 8 logros). La
 seguridad con desconocidos es parte del producto: 18+ declarado, bloqueo, reporte que oculta la
 cuenta al primer reporte hasta que un admin la revisa.
@@ -50,7 +52,7 @@ cuenta al primer reporte hasta que un admin la revisa.
 2. Onboarding completo (idiomas, 3–8 intereses, avatar, bio, zona horaria, tema, idioma de UI) y test de nivel obligatorio de 10 preguntas.
 3. Feed de descubrimiento con idiomas complementarios + interés compartido, like/pass permanente y match mutuo idempotente.
 4. Lista de amigos con presencia en tiempo real (verde/rojo/gris, multi-pestaña, "No disponible").
-5. Sesión tándem de 15 minutos con reloj del servidor, dos fases de idioma, chat persistido, sugerencias para el nativo, reconexión con gracia, extensión con notas de voz y videollamada 1:1 integrada (aceptación mutua, aviso anti-grabación, calidad adaptativa, TURN de Cloudflare).
+5. Sesión tándem de 15 minutos con reloj del servidor, dos fases de idioma, chat persistido, sugerencias y traducciones contextuales con IA, reconexión con gracia, extensión con notas de voz y videollamada 1:1 integrada (aceptación mutua, aviso anti-grabación, calidad adaptativa, TURN de Cloudflare).
 6. Seguridad: bloqueo, unmatch, reporte con auto-ocultamiento, panel admin, eliminación de cuenta.
 7. Práctica individual: tarjetas SM-2 y tutor IA con límites por plan, por día y globales.
 8. Rachas y 8 logros con aviso en tiempo real.
@@ -840,7 +842,7 @@ export async function down(knex) {
 | `PLACEMENT_REQUIRED` | 403 | feed sin test de nivel hecho |
 | `ACCOUNT_SUSPENDED` | 403 | login de cuenta suspendida |
 | `CSRF_HEADER_MISSING` | 403 | falta `X-Tandem-Client: 1` |
-| `VOICE_LOCKED` | 403 | nota de voz en sesión no extendida o terminada |
+| `VOICE_LOCKED` | 403 | nota de voz en una sesión terminada |
 | `NOT_FOUND` | 404 | ruta o recurso inexistente (o no visible para quien pide) |
 | `EMAIL_TAKEN` | 409 | registro con email ya usado |
 | `ALREADY_DECIDED` | 409 | like/pass repetido sobre la misma persona |
@@ -947,8 +949,6 @@ Conexión autenticada por la cookie `tandem.sid` (middleware de sesión comparti
 | S→C | `session:partner-reconnected` | `{ userId }` | 25 |
 | C→S | `session:leave` | `{ sessionId }` → ack | 25 |
 | S→C | `session:ended` | `{ sessionId, reason }` | 25 |
-| C→S | `session:suggest` | `{ sessionId }` → ack `{ ok }` o `NOT_HELPER` | 29 |
-| S→C | `session:suggestion` | `{ sessionId, question: { id, text, interestKey, level }, language }` (sólo al helper) | 29 |
 | S→C | `session:extend-prompt` | `{ sessionId, deadline, serverNow }` | 31 |
 | C→S | `session:extend-response` | `{ sessionId, accept }` → ack | 31 |
 | S→C | `session:extended` | `{ sessionId }` | 31 |
@@ -1039,7 +1039,7 @@ Respuesta: `{ data: [{ id, displayName, age, nativeLanguage, learningLanguage, l
 - Une los sockets de ambos a `session:<id>`, los marca ocupados en presencia, emite `session:started` a los dos.
 
 **POST /api/sessions/:id/voice**
-- Multipart: `audio` (archivo) + `durationMs` (entero 1..60000). Sólo participantes (403 `FORBIDDEN` si no) de una sesión con `extended = true` y `ended_at` null (403 `VOICE_LOCKED`). Tipo base (sin parámetros `;codecs=`) en `audio/webm`, `audio/ogg`, `audio/mp4` (415 `UNSUPPORTED_MEDIA`); > 2 MB → 413 `PAYLOAD_TOO_LARGE`; `durationMs` fuera de rango → 422.
+- Multipart: `audio` (archivo) + `durationMs` (entero 1..60000). Sólo participantes (403 `FORBIDDEN` si no) de una sesión con `ended_at` null, extendida o no (403 `VOICE_LOCKED` si terminó). Tipo base (sin parámetros `;codecs=`) en `audio/webm`, `audio/ogg`, `audio/mp4` (415 `UNSUPPORTED_MEDIA`); > 2 MB → 413 `PAYLOAD_TOO_LARGE`; `durationMs` fuera de rango → 422.
 - Guarda en `UPLOAD_DIR/voice/<uuid>.<webm|ogg|m4a>`, inserta `session_messages` `kind = 'voice'`, emite `session:message` a la sala. 201 `{ data: { message } }`.
 
 **POST /api/ai/sessions** y **POST /api/ai/sessions/:id/messages**
@@ -3935,6 +3935,11 @@ git rev-parse -q --verify refs/tags/step-28-friend-history-client   # expect: ex
 
 #### Step 29 — Sugerencias para el nativo del idioma activo
 
+> **Reemplazado después del build:** las sugerencias automáticas (al empezar, al cambiar de fase y
+> por inactividad) y el evento `session:suggest` se sacaron. Ahora cada participante pide una
+> pregunta por `POST /api/ai/suggestions` (Haiku con el contexto de la charla, o el banco de
+> `server/ai/question-bank.js` si no hay IA). Este paso queda como historia del build.
+
 **Objetivo:** Existen las sugerencias de conversación que recibe sólo el nativo del idioma activo, elegidas por interés compartido y nivel del compañero, sin repetir por par, con pedido manual e inactividad.
 
 **Depende de:** paso 25, paso 14 · **Tarea:** `E4-T7` (épica `04-sesion-tandem`) · **Checkpoint:** `step-29-suggestions-server`
@@ -4018,6 +4023,11 @@ git rev-parse -q --verify refs/tags/step-29-suggestions-server   # expect: exit 
 ---
 
 #### Step 30 — Tarjeta de sugerencias en la sesión
+
+> **Reemplazado después del build:** las sugerencias automáticas (al empezar, al cambiar de fase y
+> por inactividad) y el evento `session:suggest` se sacaron. Ahora cada participante pide una
+> pregunta por `POST /api/ai/suggestions` (Haiku con el contexto de la charla, o el banco de
+> `server/ai/question-bank.js` si no hay IA). Este paso queda como historia del build.
 
 **Objetivo:** Existe la tarjeta de sugerencias visible sólo para el helper, con el botón para pedir otra.
 
@@ -6132,7 +6142,8 @@ Todas están en `.env.example` (emitido en §19.6) con valores locales; el Boots
 | `INVITE_TTL_SEC` | vencimiento de invitaciones (30) | — | 23 | no |
 | `RECONNECT_GRACE_SEC` | gracia de reconexión (60) | — | 25 | no |
 | `EXTENSION_WINDOW_SEC` | ventana para aceptar la extensión (30) | — | 31 | no |
-| `SUGGESTION_IDLE_SEC` | inactividad antes de una sugerencia automática (45) | — | 29 | no |
+| `AI_SESSION_SUGGESTIONS_FREE` / `AI_SESSION_SUGGESTIONS_PLUS` / `AI_GLOBAL_DAILY_SUGGESTION_CAP` | sugerencias por persona y sesión, y tope global por día UTC (1 / 3 / 300) | — | post-build | no |
+| `AI_DAILY_TRANSLATIONS_FREE` / `AI_DAILY_TRANSLATIONS_PLUS` / `AI_GLOBAL_DAILY_TRANSLATION_CAP` | traducciones por día local y tope global por día UTC (10 / 50 / 2000) | — | post-build | no |
 | `STREAK_MIN_PEER_SESSION_SEC` / `STREAK_MIN_AI_USER_MSGS` / `STREAK_MIN_FLASHCARD_REVIEWS` | umbrales de día activo (600 / 5 / 10) | — | 51 | no |
 | `DEMO_PASSWORD` | contraseña de los 6 usuarios demo (`npm run db:seed:demo`) | `.env.example` (valor de demo) | 18 | no (sólo demo) |
 | `SMOKE_PORT` | puerto de `npm run smoke` (opcional, default 3199); lo lee `scripts/smoke.js` de la shell, no de `.env` (en `.env.example` figura comentado) | — (ej.: `SMOKE_PORT=3299 npm run smoke`) | 1 | no |

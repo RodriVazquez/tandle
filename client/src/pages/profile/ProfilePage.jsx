@@ -7,9 +7,9 @@ import { api, useMe } from "../../lib/api.js";
 import { useMediaQuery } from "../../lib/useMediaQuery.js";
 import DeleteAccountDialog from "./DeleteAccountDialog.jsx";
 import PreferencesSection from "./PreferencesSection.jsx";
+import ProfileCard from "./ProfileCard.jsx";
 import ProfileDesktop from "./ProfileDesktop.jsx";
 import ProfileEditor from "./ProfileEditor.jsx";
-import ProfileSummary from "./ProfileSummary.jsx";
 import ProgressSection from "./ProgressSection.jsx";
 
 export const route = { path: "/perfil", layout: "app", guard: "onboarded" };
@@ -76,15 +76,18 @@ export default function ProfilePage() {
         </div>
       )}
       {catalog.data && user && !editing && (
-        <ProfileSummary user={user} catalog={catalog.data} onEdit={() => setEditing(true)} />
+        <ProfileCard user={user} catalog={catalog.data} onEdit={() => setEditing(true)} />
       )}
       {catalog.data && user && editing && (
         <ProfileEditor user={user} catalog={catalog.data} onDone={() => setEditing(false)} />
       )}
       {user && <ProgressSection />}
-      {user && <PreferencesSection user={user} />}
+      {user && <PreferencesSection user={user} plain />}
       {user?.role === "admin" && (
-        <Link to="/admin" className="tm-btn mt-3.5 border-2 border-outline hover:bg-surface">
+        <Link
+          to="/admin"
+          className="tm-btn mt-3.5 border-2 border-outline bg-raised hover:bg-surface"
+        >
           {t("admin.title")}
         </Link>
       )}

@@ -2,7 +2,7 @@ import { Link, NavLink } from "react-router";
 import { useI18n } from "../../i18n/index.jsx";
 import { useMe } from "../../lib/api.js";
 import Logo from "../Logo.jsx";
-import TabIcon, { TABS } from "../NavTabs.jsx";
+import TabIcon, { ADMIN_TAB, TABS } from "../NavTabs.jsx";
 import StreakBadge from "../StreakBadge.jsx";
 import PracticingPill from "./PracticingPill.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
@@ -42,7 +42,7 @@ export default function TopBar() {
         </Link>
         <nav aria-label={t("nav.label")} className="lg:ml-4">
           <ul className="flex gap-1">
-            {TABS.map((tab) => (
+            {(user?.role === "admin" ? [...TABS, ADMIN_TAB] : TABS).map((tab) => (
               <li key={tab.to}>
                 <NavLink to={tab.to} className={tabClass}>
                   {({ isActive }) => (
@@ -64,7 +64,12 @@ export default function TopBar() {
         </nav>
         {user && (
           <div className="ml-auto flex items-center gap-2 lg:gap-2.5">
-            <div className="hidden min-[1380px]:block">
+            {/* Con la pestaña Admin la barra tiene una pestaña más: la píldora aparece más ancho. */}
+            <div
+              className={
+                user.role === "admin" ? "hidden min-[1560px]:block" : "hidden min-[1380px]:block"
+              }
+            >
               <PracticingPill user={user} />
             </div>
             <StreakBadge testId={null} flat />

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import IntroAudioPlayer from "../../components/IntroAudioPlayer.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 import ConfirmDialog from "./ConfirmDialog.jsx";
@@ -80,6 +81,13 @@ export default function ReportDetail({ reportId, onResolved }) {
         {reportedUser.email} · {t(`admin.status.${reportedUser.status}`)}
       </p>
       {reportedUser.bio && <p>{reportedUser.bio}</p>}
+      {reportedUser.introAudioMs && (
+        <IntroAudioPlayer
+          userId={reportedUser.id}
+          durationMs={reportedUser.introAudioMs}
+          name={reportedUser.displayName}
+        />
+      )}
       <p>
         <span className="text-text-muted">{t("admin.reason")}: </span>
         {t(`safety.reasons.${report.reason}`)}

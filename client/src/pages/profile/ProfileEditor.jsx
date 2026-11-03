@@ -4,6 +4,7 @@ import AvatarPicker, { avatarValid } from "../../components/AvatarPicker.jsx";
 import InterestPicker, { interestsValid } from "../../components/InterestPicker.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
+import IntroAudioSection from "./IntroAudioSection.jsx";
 
 const MAX_BIO = 160;
 const input = "tm-field w-full border-outline";
@@ -61,15 +62,19 @@ export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
       <label htmlFor="profile-bio" className="font-semibold">
         {t("onboarding.bio.label")}
       </label>
-      <textarea
-        id="profile-bio"
-        rows={wide ? 4 : 3}
-        maxLength={MAX_BIO}
-        aria-describedby="profile-bio-count"
-        className={`tm-area w-full border-outline ${wide ? "min-h-28 flex-1 resize-none" : ""}`}
-        value={bio}
-        onChange={(event) => setBio(event.target.value)}
-      />
+      {/* El alto del texto es siempre un número entero de líneas: nunca queda una cortada a la mitad;
+          lo que no entra aparece al bajar. */}
+      <div className={`tm-area-box border-outline ${wide ? "min-h-28 flex-1" : ""}`}>
+        <textarea
+          id="profile-bio"
+          rows={wide ? 4 : 3}
+          maxLength={MAX_BIO}
+          aria-describedby="profile-bio-count"
+          className={`tm-area-field ${wide ? "h-[round(down,100%,1lh)] min-h-[3lh]" : "h-[3lh]"}`}
+          value={bio}
+          onChange={(event) => setBio(event.target.value)}
+        />
+      </div>
       <p id="profile-bio-count" className="text-right text-sm text-text-muted">
         {t("onboarding.bio.count", { count: bio.length, max: MAX_BIO })}
       </p>
@@ -117,22 +122,27 @@ export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
     return (
       <form
         data-theme="light"
-        className="tm-card flex max-h-[calc(100dvh-3rem)] animate-page-in flex-col bg-cream"
+        className="tm-card flex max-h-[calc(100dvh-3rem)] animate-page-in flex-col bg-cream short:max-h-[calc(100dvh-1.5rem)]"
         onSubmit={handleSubmit}
         noValidate
       >
-        <h2 className="px-7 pt-6 pb-4 font-display text-2xl font-extrabold tracking-tight">
+        <h2 className="px-7 pt-6 pb-4 font-display text-2xl font-extrabold tracking-tight short:pt-4 short:pb-2.5 short:text-xl">
           {t("profile.edit")}
         </h2>
-        <div className="grid min-h-0 flex-1 grid-cols-3 items-stretch gap-x-8 overflow-y-auto px-7 pb-2">
+        <div className="grid min-h-0 flex-1 grid-cols-3 items-stretch gap-x-8 overflow-y-auto px-7 pb-5 short:pb-3">
           <div className="flex flex-col gap-5">
             {nameField}
             {bioField}
           </div>
           <div>{interestsField}</div>
-          <div>{avatarField}</div>
+          <div>
+            {avatarField}
+            <IntroAudioSection user={user} inline />
+          </div>
         </div>
-        <div className="flex flex-col gap-3 border-t border-ink/15 px-7 pt-4 pb-6">{footer}</div>
+        <div className="flex flex-col gap-3 border-t border-ink/15 px-7 pt-4 pb-6 short:pt-3 short:pb-4">
+          {footer}
+        </div>
       </form>
     );
   }
@@ -140,7 +150,7 @@ export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
   return (
     <form
       data-theme="light"
-      className="tm-card flex animate-page-in flex-col gap-4 bg-sage p-5"
+      className="tm-card flex animate-page-in flex-col gap-4 bg-cream p-5"
       onSubmit={handleSubmit}
       noValidate
     >
@@ -149,6 +159,7 @@ export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
       {bioField}
       {interestsField}
       {avatarField}
+      <IntroAudioSection user={user} inline />
       {footer}
     </form>
   );

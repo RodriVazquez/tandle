@@ -43,3 +43,77 @@ test("un usuario nuevo repasa sus 10 tarjetas del día", async ({ browser }) => 
   expect(await db("flashcard_reviews").where({ user_id: user.id })).toHaveLength(10);
   await context.close();
 });
+
+// Lector de voz: el navegador se reemplaza por uno falso que anota lo que lee, así el test no
+// depende de las voces instaladas en la máquina.
+const FAKE_SPEECH = ({ voices }) => {
+  window.__spoken = [];
+  const synth = {
+    getVoices: () => voices,
+    speak: (utterance) =>
+      window.__spoken.push({
+        text: utterance.text,
+        lang: utterance.lang,
+        voice: utterance.voice?.name,
+      }),
+    cancel: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  };
+  Object.defineProperty(window, "speechSynthesis", { configurable: true, value: synth });
+  window.SpeechSynthesisUtterance = class {
+    constructor(text) {
+      this.text = text;
+    }
+  };
+};
+
+const NO_SPEECH = () => {
+  delete Window.prototype.speechSynthesis;
+  delete window.speechSynthesis;
+  delete window.SpeechSynthesisUtterance;
+};
+
+async function openFlashcards(browser, initScript, arg) {
+  const user = await createReadyUser({ native: "es", learning: "en" });
+  const context = await loginContext(browser, user);
+  await context.addInitScript(initScript, arg);
+  const page = await context.newPage();
+  await page.goto("/practicar/tarjetas");
+  await expect(page.getByTestId("flashcard-word")).toBeVisible();
+  return { context, page };
+}
+
+test("el botón de parlante lee la palabra con una voz del idioma de la tarjeta", async ({
+  browser,
+}) => {
+  const voices = [
+    { lang: "es-ES", name: "Voz ES" },
+    { lang: "en-US", name: "Voz EN" },
+  ];
+  const { context, page } = await openFlashcards(browser, FAKE_SPEECH, { voices });
+  const word = (await page.getByTestId("flashcard-word").textContent()).trim();
+
+  await page.getByRole("button", { name: `Escuchar «${word}»` }).click();
+  expect(await page.evaluate(() => window.__spoken)).toEqual([
+    { text: word, lang: "en", voice: "Voz EN" },
+  ]);
+  // Escuchar no cambia el flujo de la tarjeta.
+  await page.getByRole("button", { name: "Mostrar respuesta" }).click();
+  await expect(page.getByTestId("flashcard-translation")).not.toBeEmpty();
+  await context.close();
+});
+
+test("sin lector de voz, o sin voz del idioma, el botón de parlante no aparece", async ({
+  browser,
+}) => {
+  const noApi = await openFlashcards(browser, NO_SPEECH);
+  await expect(noApi.page.getByTestId("speak-button")).toHaveCount(0);
+  await noApi.context.close();
+
+  const onlySpanish = await openFlashcards(browser, FAKE_SPEECH, {
+    voices: [{ lang: "es-AR", name: "Voz ES" }],
+  });
+  await expect(onlySpanish.page.getByTestId("speak-button")).toHaveCount(0);
+  await onlySpanish.context.close();
+});

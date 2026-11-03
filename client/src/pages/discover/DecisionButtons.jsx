@@ -1,8 +1,9 @@
 import { useI18n } from "../../i18n/index.jsx";
 
 // Pasar y Quiero practicar: los dos botones redondos de siempre. `dark`: la X rellena en oscuro
-// (dentro de la tarjeta de escritorio, sobre el color del personaje).
-export default function DecisionButtons({ onPass, onLike, dark = false }) {
+// (dentro de la tarjeta de escritorio, sobre el color del personaje). `onPage` (celular, fuera de la
+// tarjeta): en modo oscuro la X pasa a crema, para que se vea sobre el fondo oscuro de la página.
+export default function DecisionButtons({ onPass, onLike, dark = false, onPage = false }) {
   const { t } = useI18n();
   return (
     <div className="flex items-center justify-center gap-6">
@@ -11,7 +12,9 @@ export default function DecisionButtons({ onPass, onLike, dark = false }) {
         aria-label={t("discover.pass")}
         onClick={onPass}
         className={`group tm-press flex h-16 w-16 items-center justify-center rounded-full ${
-          dark ? "bg-ink text-cream" : "border-2 border-outline hover:bg-surface"
+          dark
+            ? `bg-ink text-cream ${onPage ? "dark:bg-cream dark:text-ink" : ""}`
+            : "border-2 border-outline hover:bg-surface"
         }`}
       >
         <svg

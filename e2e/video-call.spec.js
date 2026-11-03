@@ -48,7 +48,7 @@ async function startCall({ a, pageA, pageB }) {
   await pageA.getByRole("button", { name: "Videollamada", exact: true }).click();
   const callerNotice = pageA.getByRole("dialog", { name: "Iniciar videollamada" });
   await expect(callerNotice).toContainText(NOTICE);
-  await callerNotice.getByRole("button", { name: "Acepto y llamar" }).click();
+  await callerNotice.getByRole("button", { name: "Llamar", exact: true }).click();
   await expect(pageA.getByText("Llamando…")).toBeVisible();
 
   const receiverNotice = pageB.getByRole("dialog", {
@@ -71,11 +71,17 @@ test("los dos aceptan el aviso, se ven, prueban los controles y cuelgan", async 
   const session = await startExtendedSession(browser, "Llama");
   const { pageA, pageB } = session;
   const receiverNotice = await startCall(session);
-  await receiverNotice.getByRole("button", { name: "Acepto y me uno" }).click();
+  await receiverNotice.getByRole("button", { name: "Aceptar", exact: true }).click();
 
   await expectRemoteVideo(pageA);
   await expectRemoteVideo(pageB);
   await expect(pageA.getByTestId("local-video")).toBeVisible();
+
+  // Cambiar de tamaño a mitad de la llamada (celular ↔ escritorio) no la corta.
+  await pageA.setViewportSize({ width: 1280, height: 800 });
+  await expectRemoteVideo(pageA);
+  await pageA.setViewportSize({ width: 390, height: 844 });
+  await expectRemoteVideo(pageA);
 
   const mic = pageA.getByRole("button", { name: "Micrófono", exact: true });
   await expect(mic).toHaveAttribute("aria-pressed", "true");
@@ -84,11 +90,15 @@ test("los dos aceptan el aviso, se ven, prueban los controles y cuelgan", async 
   const camera = pageA.getByRole("button", { name: "Cámara", exact: true });
   await camera.click();
   await expect(camera).toHaveAttribute("aria-pressed", "false");
+  // Sin cámara, el otro ve el personaje de quien la apagó en lugar del video; al prenderla, vuelve.
+  await expect(pageB.getByTestId("call-partner-face")).toBeVisible();
+  await camera.click();
+  await expect(pageB.getByTestId("call-partner-face")).toHaveCount(0);
 
   await pageA.getByRole("button", { name: "Colgar", exact: true }).click();
   for (const page of [pageA, pageB]) {
     await expect(page.getByTestId("remote-video")).toHaveCount(0);
-    await expect(page.getByText("La videollamada terminó")).toBeVisible();
+    await expect(page.getByText("La videollamada finalizó")).toBeVisible();
   }
   await session.close();
 });
@@ -99,7 +109,7 @@ test("si el invitado rechaza, quien llama lo ve y puede volver a llamar", async 
   const receiverNotice = await startCall(session);
   await receiverNotice.getByRole("button", { name: "Rechazar" }).click();
 
-  await expect(pageA.getByText("Rechazó la videollamada")).toBeVisible();
+  await expect(pageA.getByText(/^Beto .+ rechazó la videollamada$/)).toBeVisible();
   await expect(pageA.getByRole("button", { name: "Videollamada", exact: true })).toBeVisible();
   await session.close();
 });
@@ -107,12 +117,16 @@ test("si el invitado rechaza, quien llama lo ve y puede volver a llamar", async 
 test("si la sesión termina con la llamada activa, termina para los dos", async ({ browser }) => {
   const session = await startExtendedSession(browser, "Sale");
   const { pageA, pageB } = session;
+  // Durante la llamada no hay "Salir": la sesión se termina bloqueando desde el menú "…" de la
+  // tarjeta del chat, en escritorio (video grande a la izquierda y chat a la derecha).
+  await pageA.setViewportSize({ width: 1280, height: 800 });
   const receiverNotice = await startCall(session);
-  await receiverNotice.getByRole("button", { name: "Acepto y me uno" }).click();
+  await receiverNotice.getByRole("button", { name: "Aceptar", exact: true }).click();
   await expectRemoteVideo(pageA);
 
-  await pageA.getByRole("button", { name: "Salir", exact: true }).click();
-  await pageA.getByRole("dialog").getByRole("button", { name: "Sí, salir" }).click();
+  await pageA.getByRole("button", { name: "Opciones", exact: true }).click();
+  await pageA.getByRole("menuitem", { name: "Bloquear" }).click();
+  await pageA.getByRole("dialog").getByRole("button", { name: "Bloquear" }).click();
   for (const page of [pageA, pageB]) {
     await expect(page.getByTestId("session-ended")).toBeVisible();
     await expect(page.getByTestId("remote-video")).toHaveCount(0);

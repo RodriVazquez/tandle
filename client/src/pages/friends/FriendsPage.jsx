@@ -8,6 +8,7 @@ import { emitWithAck, useSocketConnected, useSocketEvent } from "../../lib/socke
 import BusySwitch from "./BusySwitch.jsx";
 import FriendRow from "./FriendRow.jsx";
 import FriendsEmptyCard from "./FriendsEmptyCard.jsx";
+import FriendsList from "./FriendsList.jsx";
 import FriendsPickCard from "./FriendsPickCard.jsx";
 import SuggestionsPreview from "./SuggestionsPreview.jsx";
 import { useOutgoingInvites } from "./useOutgoingInvites.js";
@@ -53,24 +54,25 @@ export default function FriendsPage() {
 
   // Celular: una columna (disponibilidad, lista o tarjeta vacía). Tablet: la lista a la izquierda y
   // al centro la tarjeta vacía o "Elige con quién practicar". Escritorio: además, las sugerencias.
-  // En tablet y escritorio todo entra en la ventana: si la lista es larga, baja dentro de su columna.
+  // La lista de amigos va en una tarjeta en todos los tamaños y muestra dos amigos completos; si hay
+  // más, se desplaza dentro de la lista (FriendsList).
   return (
-    <div className="flex flex-1 flex-col gap-3.5 md:grid md:flex-none md:grid-cols-[19rem_minmax(0,1fr)] md:items-start md:gap-6 lg:grid-cols-[20rem_minmax(0,1fr)_21rem]">
+    <div className="flex flex-1 flex-col gap-3.5 md:-mb-6 md:grid md:flex-none md:grid-cols-[19rem_minmax(0,1fr)] md:items-stretch md:gap-6 lg:grid-cols-[20rem_minmax(0,1fr)_21rem]">
       <div className="md:col-span-full">
         <PageHeader title={t("nav.friends")} />
       </div>
-      <div className="flex flex-col gap-3.5 md:max-h-[calc(100dvh-16rem)] md:overflow-y-auto md:rounded-card md:bg-raised md:p-4 md:shadow-soft">
+      <div className="flex flex-col gap-3.5 rounded-card bg-raised p-4 shadow-soft md:gap-2.5">
         {friends.data && (
-          <p
-            className={`text-sm font-bold text-text-muted md:order-first md:mt-0 md:px-1 ${
-              empty ? "hidden md:block" : "mt-2"
-            }`}
-          >
+          <p className="order-first px-1 text-sm font-bold text-text-muted">
             {t("friends.count", { count: friends.data.length })}
           </p>
         )}
         <BusySwitch busy={busy} onToggle={toggleBusy} />
-        <p className="hidden px-1 text-sm text-text-muted md:block">{t("friends.busyHint")}</p>
+        {/* En pantallas bajas de escritorio la explicación pasa al título del interruptor (al pasar el
+            mouse) y a lectores de pantalla, para que la lista entre sin bajar. */}
+        <p className="px-1 text-sm text-text-muted md:text-xs md:[@media(max-height:760px)]:sr-only">
+          {t("friends.busyHint")}
+        </p>
         {friends.isPending && (
           <ul role="status" aria-label={t("common.loading")} className="flex flex-col gap-2">
             {[0, 1, 2].map((key) => (
@@ -94,7 +96,7 @@ export default function FriendsPage() {
         )}
         {friends.data?.length > 0 && (
           <>
-            <ul className="flex flex-col border-b-2 border-border">
+            <FriendsList count={friends.data.length}>
               {friends.data.map((friend) => (
                 <FriendRow
                   key={friend.userId}
@@ -106,10 +108,10 @@ export default function FriendsPage() {
                   onInvite={() => outgoing.send(friend.userId)}
                 />
               ))}
-            </ul>
+            </FriendsList>
             <Link
               to="/descubrir"
-              className="tm-btn mt-3.5 border-2 border-outline hover:bg-surface md:mt-0"
+              className="tm-btn border-2 border-outline hover:bg-surface md:min-h-11 md:text-base"
             >
               <svg
                 aria-hidden="true"
@@ -129,12 +131,12 @@ export default function FriendsPage() {
       </div>
       {empty && <FriendsEmptyCard />}
       {friends.data?.length > 0 && (
-        <div className="hidden md:block">
+        <div className="hidden md:block md:self-stretch">
           <FriendsPickCard />
         </div>
       )}
       {friends.data && (
-        <div className="hidden lg:block">
+        <div className="hidden lg:block lg:self-stretch">
           <SuggestionsPreview />
         </div>
       )}

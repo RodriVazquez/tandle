@@ -48,7 +48,7 @@ function Achievement({ achievement, plain }) {
       className={`flex items-center gap-3.5 rounded-tile p-3.5 transition-transform duration-300 ease-smooth hover:scale-103 ${
         plain
           ? "min-h-0 gap-3 overflow-hidden border border-border bg-raised px-4 py-2.5 shadow-soft short:py-1.5 max-[1439px]:gap-2 max-[1439px]:px-3 min-[1440px]:px-5"
-          : "bg-cream/55"
+          : "bg-surface dark:bg-tile"
       }`}
     >
       <AchievementIcon
@@ -70,18 +70,12 @@ function Achievement({ achievement, plain }) {
           {description}
         </p>
       </div>
-      {locked &&
-        (plain ? (
-          <span className="shrink-0 self-start pt-1 text-text-muted">
-            <LineIcon paths={LOCK_PATHS} className="h-4.5 w-4.5" />
-            <span className="sr-only">{t("achievement.locked")}</span>
-          </span>
-        ) : (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-text-muted px-2 py-1 text-xs font-bold text-text-muted">
-            <LineIcon paths={LOCK_PATHS} className="h-3.5 w-3.5" />
-            {t("achievement.locked")}
-          </span>
-        ))}
+      {locked && (
+        <span className="shrink-0 self-start pt-1 text-text-muted">
+          <LineIcon paths={LOCK_PATHS} className="h-4.5 w-4.5" />
+          <span className="sr-only">{t("achievement.locked")}</span>
+        </span>
+      )}
     </li>
   );
 }
@@ -91,7 +85,9 @@ function Stat({ testId, label, value, iconPaths, plain }) {
     <div
       data-testid={testId}
       className={`flex flex-col gap-0.5 rounded-3xl px-4.5 py-4 ${
-        plain ? "border border-border bg-raised px-5 py-5 shadow-soft short:py-3" : "bg-cream/55"
+        plain
+          ? "border border-border bg-raised px-5 py-5 shadow-soft short:py-3"
+          : "bg-surface dark:bg-tile"
       }`}
     >
       <dt className="flex items-center gap-1.5 text-sm font-bold">
@@ -185,20 +181,20 @@ export function achievementCounts(progress) {
   return { unlocked, total };
 }
 
-// Celular y tablet: racha y logros juntos en la tarjeta naranja.
+// Celular y tablet: racha y logros juntos en una tarjeta, con la misma paleta que escritorio.
 export default function ProgressSection() {
   const { t } = useI18n();
   const progress = useProgress();
   const { unlocked, total } = achievementCounts(progress);
 
   return (
-    <section data-theme="light" className="tm-card flex flex-col gap-3.5 bg-orange p-5">
+    <section className="flex flex-col gap-3.5 rounded-card border border-border bg-raised p-5 shadow-soft">
       <h2 className="tm-section">{t("progress.title")}</h2>
       {progress.isPending && (
         <div
           role="status"
           aria-label={t("common.loading")}
-          className="h-28 animate-pulse rounded-3xl bg-cream/55"
+          className="h-28 animate-pulse rounded-3xl bg-surface dark:bg-tile"
         />
       )}
       {progress.isError && <ProgressError progress={progress} />}

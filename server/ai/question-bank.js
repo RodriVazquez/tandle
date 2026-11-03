@@ -1,5 +1,7 @@
 import { db } from "../db.js";
 
+// Banco de preguntas sembradas (db/content/topic-questions.json): respaldo de las sugerencias
+// contextuales cuando no hay IA o falla. Antes vivía en server/realtime/suggestions.js.
 // Consulta literal del blueprint (paso 29). Los intereses compartidos se calculan en SQL con
 // `intersect`: knex expande los arrays de bindings en listas, así que nunca se pasan como binding.
 // Primero las preguntas que el par nunca usó (en orden aleatorio); agotadas, la de uso más viejo.
@@ -60,43 +62,4 @@ export async function pickQuestion({ matchId, language, level, helperId, learner
     }
   }
   return null;
-}
-
-// Sugiere una pregunta al nativo del idioma activo (el helper), nunca a la sala de la sesión.
-// `engineSession` es el estado en memoria del motor; devuelve la pregunta o null.
-export async function suggest(engineSession, io) {
-  const { id: sessionId, row, phase, helperId, participants } = engineSession;
-  const learnerId = participants.find((userId) => userId !== helperId);
-  if (!helperId || !learnerId) {
-    return null;
-  }
-  const language = phase === 1 ? row.first_language : row.second_language;
-  const learner = await db("users").where({ id: learnerId }).first("level");
-  const question = await pickQuestion({
-    matchId: row.match_id,
-    language,
-    level: learner?.level ?? "beginner",
-    helperId,
-    learnerId,
-  });
-  if (!question) {
-    return null;
-  }
-  await db("session_suggestions").insert({
-    session_id: sessionId,
-    match_id: row.match_id,
-    question_id: question.id,
-    helper_id: helperId,
-  });
-  io.to(`user:${helperId}`).emit("session:suggestion", {
-    sessionId,
-    question: {
-      id: question.id,
-      text: question.text,
-      interestKey: question.interest_key,
-      level: question.level,
-    },
-    language,
-  });
-  return question;
 }

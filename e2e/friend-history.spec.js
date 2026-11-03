@@ -39,13 +39,23 @@ async function insertEndedSession(matchId, a, b) {
       created_at: new Date(startedAt.getTime() + 120 * 1000),
     },
   ]);
+  return session;
 }
 
 test("historial de un amigo en sólo lectura y amigo sin sesiones", async ({ browser }) => {
   const a = await createReadyUser({ native: "es", learning: "en", displayName: "Ana Historia" });
   const b = await createReadyUser({ native: "en", learning: "es", displayName: "Bea Historia" });
   const c = await createReadyUser({ native: "en", learning: "es", displayName: "Ciro Historia" });
-  await insertEndedSession(await createMatch(a, b), a, b);
+  const past = await insertEndedSession(await createMatch(a, b), a, b);
+  // A llamó y B rechazó, entre los dos mensajes: el aviso queda en su lugar de la charla.
+  const started = new Date(past.started_at).getTime();
+  await db("video_calls").insert({
+    session_id: past.id,
+    proposer_id: a.id,
+    status: "rejected",
+    created_at: new Date(started + 80 * 1000),
+    ended_at: new Date(started + 90 * 1000),
+  });
   await createMatch(a, c);
 
   const context = await loginContext(browser, a);
@@ -61,6 +71,26 @@ test("historial de un amigo en sólo lectura y amigo sin sesiones", async ({ bro
   await expect(messages.nth(1)).toContainText("Fui a la playa con mi familia.");
   await expect(page.getByText("15:00")).toBeVisible();
   await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(page.getByTestId("chat-notice")).toHaveText("Bea Historia rechazó la videollamada");
+
+  // Los mensajes de una sesión pasada también se traducen (respuesta simulada, como en la sesión).
+  await page.route("**/api/ai/translations", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          text: "Fui a la playa con mi familia.",
+          translation: "I went to the beach with my family.",
+          note: null,
+          usage: { dailyLimit: 10, remainingToday: 9, resetAt: new Date().toISOString() },
+        },
+      },
+    }),
+  );
+  const second = messages.nth(1);
+  await second.getByRole("button", { name: "Traducir «Fui a la playa con mi familia.»" }).click();
+  await expect(second.getByTestId("translation-result")).toHaveText(
+    "I went to the beach with my family.",
+  );
 
   await page.goto("/amigos");
   await page.getByRole("link", { name: "Ciro Historia" }).click();

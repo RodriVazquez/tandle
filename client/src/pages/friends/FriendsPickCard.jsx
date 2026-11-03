@@ -7,7 +7,7 @@ import { useI18n } from "../../i18n/index.jsx";
 export default function FriendsPickCard() {
   const { t } = useI18n();
   return (
-    <div className="tm-card flex h-[clamp(18rem,calc(100dvh-16rem),34rem)] flex-col bg-orange p-10">
+    <div className="tm-card flex h-full min-h-72 flex-col bg-orange p-10">
       <img
         src={CHARACTERS.auri}
         alt=""

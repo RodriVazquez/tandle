@@ -1,14 +1,24 @@
 import { expect, test } from "@playwright/test";
 import { closeDb, createMatch, createReadyUser, db, loginContext } from "./helpers.js";
 
-// Contrato del paso 33: diálogo de extensión y notas de voz en la sesión extendida.
+// Contrato del paso 33 (ampliado): notas de voz desde el inicio y diálogo de extensión.
 // Tiempos E2E (playwright.config.js): sesión 20 s, ventana de extensión 15 s.
 // La nota se sube con page.request (multipart) para no depender de un micrófono real.
 // Los specs comparten proceso y el pool de helpers.js: el closeDb de un spec anterior lo cierra.
 test.beforeAll(() => db.initialize());
 test.afterAll(closeDb);
 
-test("los dos extienden y se mandan una nota de voz", async ({ browser }) => {
+function sendVoiceNote(page, sessionId) {
+  return page.request.post(`/api/sessions/${sessionId}/voice`, {
+    multipart: {
+      audio: { name: "nota.webm", mimeType: "audio/webm", buffer: Buffer.from("nota-de-prueba") },
+      durationMs: "1500",
+    },
+    headers: { "X-Tandem-Client": "1" },
+  });
+}
+
+test("se mandan notas de voz desde el inicio y siguen al extender", async ({ browser }) => {
   const a = await createReadyUser({ native: "es", learning: "en", displayName: "Ana Extiende" });
   const b = await createReadyUser({ native: "en", learning: "es", displayName: "Bruno Extiende" });
   await createMatch(a, b);
@@ -30,10 +40,14 @@ test("los dos extienden y se mandan una nota de voz", async ({ browser }) => {
   await expect(pageB).toHaveURL(/\/sesion\/\d+$/);
   const sessionId = Number(new URL(pageA.url()).pathname.split("/").pop());
 
-  // Antes del fin no se puede grabar.
+  // Las notas de voz están desde el primer minuto, sin extender.
   for (const page of [pageA, pageB]) {
     await expect(page.getByTestId("session-language")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Grabar nota de voz" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Grabar nota de voz" })).toBeVisible();
+  }
+  expect((await sendVoiceNote(pageA, sessionId)).status()).toBe(201);
+  for (const page of [pageA, pageB]) {
+    await expect(page.locator('[data-testid="message"][data-kind="voice"] audio')).toHaveCount(1);
   }
 
   // Al llegar el fin los dos ven la propuesta y extienden.
@@ -50,17 +64,10 @@ test("los dos extienden y se mandan una nota de voz", async ({ browser }) => {
     await expect(page.getByRole("button", { name: "Grabar nota de voz" })).toBeVisible();
   }
 
-  // A sube una nota: los dos la ven como <audio> sin recargar.
-  const res = await pageA.request.post(`/api/sessions/${sessionId}/voice`, {
-    multipart: {
-      audio: { name: "nota.webm", mimeType: "audio/webm", buffer: Buffer.from("nota-de-prueba") },
-      durationMs: "1500",
-    },
-    headers: { "X-Tandem-Client": "1" },
-  });
-  expect(res.status()).toBe(201);
+  // Ya extendida, B sube otra: los dos ven las dos notas como <audio> sin recargar.
+  expect((await sendVoiceNote(pageB, sessionId)).status()).toBe(201);
   for (const page of [pageA, pageB]) {
-    await expect(page.locator('[data-testid="message"][data-kind="voice"] audio')).toHaveCount(1);
+    await expect(page.locator('[data-testid="message"][data-kind="voice"] audio')).toHaveCount(2);
   }
 
   await pageA.getByRole("button", { name: "Salir", exact: true }).click();

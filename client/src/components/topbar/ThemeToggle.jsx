@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useI18n } from "../../i18n/index.jsx";
+import { applyTheme } from "../../lib/theme.js";
 import { usePreferences } from "../../lib/usePreferences.js";
 
 const SUN =
@@ -13,15 +15,25 @@ const OPTIONS = [
 // Sol y luna de la barra superior. Si la preferencia es "Sistema", se marca el modo que se ve ahora;
 // tocar uno lo fija (en Perfil se puede volver a "Sistema"). Una píldora se desliza hasta el elegido,
 // como en Preferencias.
-export default function ThemeToggle({ theme }) {
+// `local` (pantallas sin sesión, como entrar o registrarse): se aplica y se guarda sólo en el
+// navegador, sin tocar el perfil.
+export default function ThemeToggle({ theme, local = false }) {
   const { t } = useI18n();
-  const { chooseTheme } = usePreferences();
+  const { chooseTheme: saveTheme } = usePreferences();
+  const [localTheme, setLocalTheme] = useState(null);
+  const chooseTheme = local
+    ? (value) => {
+        applyTheme(value);
+        setLocalTheme(value);
+      }
+    : saveTheme;
+  const current = local ? (localTheme ?? "system") : theme;
   const shown =
-    theme === "system"
+    current === "system"
       ? document.documentElement.getAttribute("data-theme") === "dark"
         ? "dark"
         : "light"
-      : theme;
+      : current;
   return (
     <fieldset className="relative m-0 flex min-w-0 gap-1 rounded-2xl border border-border bg-raised p-1">
       <legend className="sr-only">{t("topbar.theme")}</legend>

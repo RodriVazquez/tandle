@@ -12,7 +12,11 @@ const ICON_PATHS = {
     "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z",
   ],
   profile: ["M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z", "M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"],
+  admin: ["M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z", "m9 12 2 2 4-4"],
 };
+
+// Pestaña extra de la barra superior, sólo para administradores.
+export const ADMIN_TAB = { to: "/admin", key: "nav.admin", icon: "admin" };
 
 export const TABS = [
   { to: "/descubrir", key: "nav.discover", icon: "discover" },

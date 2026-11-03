@@ -12,7 +12,8 @@ const EYE_OFF = [
 ];
 
 // Campo de contraseña con un botón (ojo) para ver u ocultar lo que se escribe. El ojo muestra el
-// estado: abierto = se ve lo escrito; tachado = oculto.
+// estado: abierto = se ve lo escrito; tachado = oculto. Al pasar el mouse sólo se oscurece el
+// ícono (sin círculo de fondo, que no entraba en el alto del campo).
 // Recibe las mismas props que un <input>; `type` lo maneja el propio componente.
 export default function PasswordInput({ className = "", type: _type, ...props }) {
   const { t } = useI18n();
@@ -26,7 +27,7 @@ export default function PasswordInput({ className = "", type: _type, ...props })
         aria-pressed={visible}
         aria-controls={props.id}
         onClick={() => setVisible((value) => !value)}
-        className="absolute top-1/2 right-1.5 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors duration-200 ease-out hover:bg-surface hover:text-text"
+        className="absolute top-1/2 right-1.5 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors duration-200 ease-out hover:text-text"
       >
         <svg
           aria-hidden="true"

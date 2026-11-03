@@ -30,10 +30,10 @@ export default function ProfileDesktop({
   const progress = useProgress();
   const { unlocked, total } = achievementCounts(progress);
   return (
-    <div className="grid h-[calc(100dvh-14.5rem)] min-h-96 grid-cols-[minmax(0,1.2fr)_minmax(0,1.5fr)_minmax(0,1.05fr)] gap-8">
+    <div className="-mb-6 grid h-[calc(100dvh-13rem)] min-h-96 grid-cols-[minmax(0,1.2fr)_minmax(0,1.5fr)_minmax(0,1.05fr)] gap-8">
       <div className="flex min-h-0 flex-col gap-6 short:gap-4">
         <div className="min-h-0 flex-1">
-          <ProfileCard user={user} catalog={catalog} onEdit={onEdit} />
+          <ProfileCard user={user} catalog={catalog} onEdit={onEdit} fit />
         </div>
         <StreakStats progress={progress} plain />
       </div>
@@ -61,7 +61,7 @@ export default function ProfileDesktop({
       <PreferencesSection user={user} plain>
         <div className="mt-auto flex flex-col gap-3 pt-6 short:gap-2 short:pt-3">
           {user.role === "admin" && (
-            <Link to="/admin" className="tm-btn border-2 border-outline hover:bg-surface">
+            <Link to="/admin" className="tm-btn border-2 border-outline bg-raised hover:bg-surface">
               {t("admin.title")}
             </Link>
           )}

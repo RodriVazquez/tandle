@@ -1,21 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import Countdown from "../../components/Countdown.jsx";
-import { CHARACTERS, characterImage } from "../../components/characters.js";
-import SafetyMenu from "../../components/SafetyMenu.jsx";
+import { useVideoCall } from "../../call/useVideoCall.js";
+import { CHARACTERS } from "../../components/characters.js";
 import TopBar from "../../components/topbar/TopBar.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
+import { socket } from "../../lib/socket.js";
+import { useMediaQuery } from "../../lib/useMediaQuery.js";
+import { useCallNotices } from "./callNotices.js";
 import ExtendModal from "./ExtendModal.jsx";
 import LeaveDialog from "./LeaveDialog.jsx";
-import SessionChat from "./SessionChat.jsx";
-import SessionFriends from "./SessionFriends.jsx";
-import SessionHeader from "./SessionHeader.jsx";
-import SuggestionCard from "./SuggestionCard.jsx";
+import SessionDesktop from "./SessionDesktop.jsx";
+import SessionMobile from "./SessionMobile.jsx";
+import { useCallIdeas } from "./useCallIdeas.js";
 import { useSession } from "./useSession.js";
-import VideoCallSection from "./VideoCallSection.jsx";
-import VoiceRecorder from "./VoiceRecorder.jsx";
 
 export const route = { path: "/sesion/:id", layout: "bare", guard: "onboarded" };
 
@@ -78,6 +77,19 @@ export default function SessionPage() {
   const [confirmingLeave, setConfirmingLeave] = useState(false);
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: () => api.get("/api/catalog") });
   const friends = useQuery({ queryKey: ["friends"], queryFn: () => api.get("/api/friends") });
+  const desktop = useMediaQuery("(min-width: 1024px)");
+  // La videollamada vive acá, no dentro de la vista de celular o de escritorio: así no se corta si
+  // la pantalla cambia de tamaño (girar la tablet, achicar la ventana) a mitad de la llamada.
+  const call = useVideoCall({ sessionId, socket });
+  const onIdeaShown = useCallIdeas(call, send);
+  // Avisos de la llamada ("La videollamada finalizó"…) que se muestran dentro del chat.
+  const callNotices = useCallNotices(call);
+  // Si la sesión termina con la llamada abierta, se corta también acá.
+  useEffect(() => {
+    if (ended && call.status !== "idle") {
+      call.hangup();
+    }
+  }, [ended, call]);
 
   if (ended) {
     return <Ended reason={ended.reason} />;
@@ -115,79 +127,59 @@ export default function SessionPage() {
 
   const isHelper = state.session.helperId === me?.id;
 
-  // Celular: una sola columna (encabezado, sugerencia, chat). Tablet: charla y sugerencias.
-  // Escritorio: además, tus amigos a la izquierda. El bloque de la charla es `contents` en celular
-  // para que la sugerencia quede entre el encabezado y el chat (con `order`).
+  const dialogs = (
+    <>
+      {confirmingLeave && (
+        <LeaveDialog onConfirm={confirmLeave} onCancel={() => setConfirmingLeave(false)} />
+      )}
+      {extendPrompt && (
+        <ExtendModal
+          deadline={extendPrompt.deadline}
+          accepted={extendPrompt.accepted}
+          onRespond={respondExtension}
+        />
+      )}
+    </>
+  );
+
+  const viewProps = {
+    sessionId,
+    state,
+    meId: me?.id,
+    catalog: catalog.data,
+    partner,
+    partnerId,
+    partnerName,
+    isHelper,
+    languageName,
+    partnerAway,
+    onLeave: () => setConfirmingLeave(true),
+    onSend: send,
+    onVoiceSent: addMessage,
+    call,
+    onIdeaShown,
+    callNotices,
+  };
+
+  // Escritorio: tarjeta del chat con el compañero a la izquierda e ideas a la derecha.
+  if (desktop) {
+    return (
+      <div className="min-h-dvh bg-bg text-text">
+        <TopBar />
+        <main className="mx-auto h-[calc(100dvh-4.5rem-1px)] w-full max-w-350 px-8 py-6">
+          <SessionDesktop {...viewProps} />
+          {dialogs}
+        </main>
+      </div>
+    );
+  }
+
+  // Celular y tablet: el compañero arriba, la franja del idioma y el chat a todo el alto.
+  // Fondo blanco también a los costados en tablet (modo claro), igual que el chat.
   return (
-    <div className="min-h-dvh bg-bg text-text">
-      <TopBar />
-      <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-4 px-5 md:grid md:h-[calc(100dvh-4.5rem)] md:min-h-0 md:max-w-350 md:grid-cols-[minmax(0,1fr)_20rem] md:grid-rows-[auto_minmax(0,1fr)] md:gap-6 md:px-6 md:py-6 lg:grid-cols-[17.5rem_minmax(0,1fr)_21rem] lg:px-8">
-        <nav
-          aria-label={t("session.breadcrumb")}
-          className="hidden text-sm font-bold text-text-muted md:col-span-full md:block"
-        >
-          <Link to="/amigos" className="hover:text-text">
-            {t("nav.friends")}
-          </Link>
-          <span aria-hidden="true"> › </span>
-          <span className="text-text">{t("session.with", { name: partnerName })}</span>
-        </nav>
-        <div className="hidden lg:block">
-          <SessionFriends
-            friends={friends.data ?? []}
-            catalog={catalog.data}
-            partnerId={partnerId}
-          />
-        </div>
-        <div className="contents md:flex md:min-h-0 md:flex-col md:gap-4 md:overflow-hidden md:rounded-card md:bg-raised md:shadow-soft">
-          <div className="order-1">
-            <SessionHeader
-              session={state.session}
-              catalog={catalog.data}
-              isHelper={isHelper}
-              partnerName={partnerName}
-              onLeave={() => setConfirmingLeave(true)}
-              actions={<SafetyMenu userId={partnerId} name={partnerName} sessionId={sessionId} />}
-            />
-          </div>
-          <div className="order-3 flex min-h-0 flex-1 flex-col gap-4 md:px-6">
-            <VideoCallSection sessionId={sessionId} />
-            {partnerAway && (
-              <p
-                data-testid="partner-disconnected"
-                role="status"
-                className="rounded-tile border-2 border-terracotta bg-surface p-4 text-sm font-semibold"
-              >
-                {t("session.partnerAway")}{" "}
-                <Countdown deadline={partnerAway.graceEndsAt} className="font-semibold" />
-              </p>
-            )}
-            <SessionChat
-              messages={state.messages}
-              meId={me?.id}
-              onSend={send}
-              partnerAvatar={
-                partner && !partner.hasPhoto ? characterImage(partner.avatarPreset) : null
-              }
-              languageName={languageName}
-            />
-            {state.session.extended && <VoiceRecorder sessionId={sessionId} onSent={addMessage} />}
-          </div>
-        </div>
-        <aside className="order-2 md:min-h-0 md:overflow-y-auto">
-          <SuggestionCard sessionId={sessionId} isHelper={isHelper} onSend={send} />
-        </aside>
-        {confirmingLeave && (
-          <LeaveDialog onConfirm={confirmLeave} onCancel={() => setConfirmingLeave(false)} />
-        )}
-        {extendPrompt && (
-          <ExtendModal
-            deadline={extendPrompt.deadline}
-            accepted={extendPrompt.accepted}
-            onRespond={respondExtension}
-          />
-        )}
-      </main>
+    <div className="min-h-dvh bg-raised dark:bg-bg">
+      <SessionMobile {...viewProps} />
+      {dialogs}
     </div>
   );
 }

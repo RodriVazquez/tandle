@@ -6,7 +6,7 @@ import { useI18n } from "../../i18n/index.jsx";
 export default function SuggestionsPreview() {
   const { t } = useI18n();
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-raised p-5 shadow-soft">
+    <section className="flex h-full flex-col gap-4 rounded-card bg-raised p-5 shadow-soft">
       <h2 className="font-display text-xl font-extrabold">{t("friends.suggestionsTitle")}</h2>
       <div className="flex h-48 items-center justify-center rounded-tile bg-sage">
         <img src={CHARACTERS.ceri} alt="" className="w-36 -rotate-6 tm-float-soft-a" />

@@ -18,14 +18,13 @@ export default function FriendRow({ friend, catalog, canInvite, pending, notice,
   const language = (code) => catalog?.languages.find((l) => l.code === code);
   const native = language(friend.nativeLanguage);
   const learning = language(friend.learningLanguage);
-  // Dentro de una frase, en español el idioma va en minúscula ("Habla inglés").
-  const inSentence = (item) =>
-    lang === "en" ? item?.nameEn : item?.nameEs?.toLocaleLowerCase("es");
+  // Como en el chat: idioma que habla → idioma que aprende ("Inglés → Español").
+  const nameOf = (item) => (lang === "en" ? item?.nameEn : item?.nameEs);
 
   return (
     <li
       data-testid={`friend-${friend.userId}`}
-      className="flex flex-col gap-3 border-t-2 border-border py-4"
+      className="flex flex-col gap-3 border-t-2 border-border py-4 md:gap-2.5 md:py-3 md:[@media(max-height:760px)]:gap-2 md:[@media(max-height:760px)]:py-2.5"
     >
       <Link
         to={`/amigos/${friend.userId}`}
@@ -43,16 +42,20 @@ export default function FriendRow({ friend, catalog, canInvite, pending, notice,
           <span className="truncate font-display text-2xl leading-tight font-extrabold tracking-tight">
             {friend.displayName}
           </span>
+          {/* Idiomas en una línea y, debajo, el nivel (así nada se corta, también en celular). */}
           <span className="truncate text-sm font-bold text-text-muted">
-            {t("discover.speaks", { language: inSentence(native) })} ·{" "}
-            {t("discover.learning", { language: inSentence(learning) })}
-            {friend.level && ` · ${t(`level.${friend.level}`)}`}
+            {nameOf(native)} → {nameOf(learning)}
           </span>
+          {friend.level && (
+            <span className="truncate text-sm font-bold text-text-muted">
+              {t(`level.${friend.level}`)}
+            </span>
+          )}
           {friend.lastMessage && <span className="truncate">{friend.lastMessage}</span>}
         </span>
         <Chevron className="h-6 w-6 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1" />
       </Link>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 md:gap-2">
         <span
           data-testid={`status-${friend.userId}`}
           data-status={friend.status}
@@ -70,7 +73,7 @@ export default function FriendRow({ friend, catalog, canInvite, pending, notice,
             type="button"
             disabled={!canInvite}
             onClick={onInvite}
-            className="tm-btn min-h-11 rounded-2xl bg-primary-strong px-4 text-sm text-on-primary"
+            className="tm-btn min-h-11 rounded-2xl bg-primary-strong px-4 text-sm whitespace-nowrap text-on-primary md:px-3"
           >
             {t("invite.send")}
           </button>
