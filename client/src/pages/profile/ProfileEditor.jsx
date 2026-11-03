@@ -26,7 +26,7 @@ export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
         displayName: displayName.trim(),
         bio: bio.trim() === "" ? null : bio.trim(),
         interestIds,
-        ...(avatar.photo ? {} : { avatarPreset: avatar.preset }),
+        avatarPreset: avatar.preset,
       }),
     onSuccess: (data) => {
       queryClient.setQueryData(["me"], data.user);
@@ -92,7 +92,6 @@ export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
       userId={user.id}
       value={avatar}
       onChange={setAvatar}
-      onUploaded={(updated) => queryClient.setQueryData(["me"], updated)}
       idPrefix="profile"
     />
   );

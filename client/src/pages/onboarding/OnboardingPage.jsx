@@ -44,7 +44,7 @@ function Wizard({ catalog, user }) {
         nativeLanguage: languages.native,
         learningLanguage: languages.learning,
         interestIds,
-        ...(avatar.photo ? {} : { avatarPreset: avatar.preset }),
+        ...(avatar.preset ? { avatarPreset: avatar.preset } : {}),
         bio: bio.trim() === "" ? null : bio.trim(),
         timezone: browserTimezone(),
       }),

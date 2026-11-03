@@ -45,3 +45,35 @@ test("perfil: navegación, tema, idioma y cierre de sesión", async ({ browser }
   expect(me.status()).toBe(401);
   await context.close();
 });
+
+test("perfil: subir, cambiar y quitar la foto desde el lápiz del avatar", async ({ browser }) => {
+  const user = await createReadyUser({ displayName: "Foto E2E" });
+  const context = await loginContext(browser, user);
+  const page = await context.newPage();
+  await page.goto("/perfil");
+
+  const menuButton = page.getByRole("button", { name: "Editar foto de perfil" });
+  const png = {
+    name: "foto.png",
+    mimeType: "image/png",
+    buffer: Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.alloc(64, 1),
+    ]),
+  };
+  const photoOf = async () => (await db("users").where({ id: user.id }).first()).avatar_path;
+
+  await menuButton.click();
+  await expect(page.getByRole("menuitem", { name: "Quitar foto" })).toHaveCount(0);
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("menuitem", { name: "Subir foto" }).click();
+  await (await chooser).setFiles(png);
+  await expect.poll(photoOf).not.toBeNull();
+
+  await menuButton.click();
+  await page.getByRole("menuitem", { name: "Quitar foto" }).click();
+  await expect.poll(photoOf).toBeNull();
+  const row = await db("users").where({ id: user.id }).first();
+  expect(row.avatar_preset).toBe("zeli");
+  await context.close();
+});

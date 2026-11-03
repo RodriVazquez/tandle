@@ -19,18 +19,14 @@ const interests = [
 ];
 
 const avatars = [
-  { key: "fox", label_es: "Zorro", label_en: "Fox", sort_order: 1 },
-  { key: "owl", label_es: "Búho", label_en: "Owl", sort_order: 2 },
-  { key: "cat", label_es: "Gato", label_en: "Cat", sort_order: 3 },
-  { key: "dog", label_es: "Perro", label_en: "Dog", sort_order: 4 },
-  { key: "panda", label_es: "Panda", label_en: "Panda", sort_order: 5 },
-  { key: "koala", label_es: "Koala", label_en: "Koala", sort_order: 6 },
-  { key: "penguin", label_es: "Pingüino", label_en: "Penguin", sort_order: 7 },
-  { key: "rabbit", label_es: "Conejo", label_en: "Rabbit", sort_order: 8 },
-  { key: "bear", label_es: "Oso", label_en: "Bear", sort_order: 9 },
-  { key: "tiger", label_es: "Tigre", label_en: "Tiger", sort_order: 10 },
-  { key: "frog", label_es: "Rana", label_en: "Frog", sort_order: 11 },
-  { key: "whale", label_es: "Ballena", label_en: "Whale", sort_order: 12 },
+  { key: "zeli", label_es: "Zeli", label_en: "Zeli", sort_order: 1 },
+  { key: "ode", label_es: "Ode", label_en: "Ode", sort_order: 2 },
+  { key: "vex", label_es: "Vex", label_en: "Vex", sort_order: 3 },
+  { key: "auri", label_es: "Auri", label_en: "Auri", sort_order: 4 },
+  { key: "fenn", label_es: "Fenn", label_en: "Fenn", sort_order: 5 },
+  { key: "rue", label_es: "Rue", label_en: "Rue", sort_order: 6 },
+  { key: "ceri", label_es: "Ceri", label_en: "Ceri", sort_order: 7 },
+  { key: "eden", label_es: "Eden", label_en: "Eden", sort_order: 8 },
 ];
 
 const ENCODING_SQL =

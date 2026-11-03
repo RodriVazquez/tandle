@@ -52,7 +52,8 @@ describe("esquema y catálogo", () => {
       expect(row.name_en.length).toBeGreaterThan(0);
     }
     const avatars = await db("avatar_presets").pluck("key");
-    expect(avatars).toHaveLength(12);
+    // Los ocho personajes de Tandle (migración 005).
+    expect(avatars).toHaveLength(8);
   });
 
   it("la base de test usa codificación UTF8", async () => {

@@ -18,7 +18,7 @@ const DEMO_USERS = [
     level: "beginner",
     interests: ["music", "travel", "food", "movies"],
     timezone: "America/Argentina/Buenos_Aires",
-    avatar: "fox",
+    avatar: "zeli",
     birthDate: "1998-03-14",
   },
   {
@@ -30,7 +30,7 @@ const DEMO_USERS = [
     level: "intermediate",
     interests: ["sports", "technology", "gaming", "music"],
     timezone: "America/Mexico_City",
-    avatar: "owl",
+    avatar: "ode",
     birthDate: "1996-07-02",
   },
   {
@@ -42,7 +42,7 @@ const DEMO_USERS = [
     level: "advanced",
     interests: ["books", "art", "travel", "science"],
     timezone: "Europe/Madrid",
-    avatar: "cat",
+    avatar: "vex",
     birthDate: "1993-11-21",
   },
   {
@@ -54,7 +54,7 @@ const DEMO_USERS = [
     level: "beginner",
     interests: ["music", "food", "travel", "nature"],
     timezone: "America/New_York",
-    avatar: "dog",
+    avatar: "auri",
     birthDate: "1999-01-30",
   },
   {
@@ -66,7 +66,7 @@ const DEMO_USERS = [
     level: "intermediate",
     interests: ["gaming", "technology", "sports", "movies"],
     timezone: "Europe/London",
-    avatar: "panda",
+    avatar: "fenn",
     birthDate: "1995-05-17",
   },
   {
@@ -78,7 +78,7 @@ const DEMO_USERS = [
     level: "advanced",
     interests: ["books", "art", "science", "fashion"],
     timezone: "Australia/Sydney",
-    avatar: "koala",
+    avatar: "rue",
     birthDate: "1992-09-09",
   },
 ];
@@ -96,7 +96,7 @@ const STAFF_USERS = [
     level: "advanced",
     interests: ["technology", "books", "travel", "music"],
     timezone: "America/Argentina/Buenos_Aires",
-    avatar: "owl",
+    avatar: "ode",
     birthDate: "1990-01-15",
   },
   {
@@ -109,7 +109,7 @@ const STAFF_USERS = [
     level: "intermediate",
     interests: ["movies", "food", "sports", "music"],
     timezone: "America/Argentina/Buenos_Aires",
-    avatar: "penguin",
+    avatar: "ceri",
     birthDate: "1996-07-22",
   },
 ];
@@ -134,6 +134,7 @@ export async function seedDemo(db, password) {
         level: demo.level,
         avatar_preset: demo.avatar,
         timezone: demo.timezone,
+        ui_language: demo.native,
         onboarding_completed_at: now,
         placement_completed_at: now,
         updated_at: now,

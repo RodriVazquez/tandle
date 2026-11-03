@@ -31,6 +31,9 @@ const MIC = (
   </>
 );
 const SLASH = <path d="M3 3l18 18" />;
+const CHAT = (
+  <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" />
+);
 const HANGUP = (
   <path d="M3.5 13.5c4.7-4 12.3-4 17 0l-1.8 2.3a1 1 0 0 1-1.3.2l-2.4-1.5a1 1 0 0 1-.5-.9v-1.4a11 11 0 0 0-5 0v1.4a1 1 0 0 1-.5.9L6.6 16a1 1 0 0 1-1.3-.2l-1.8-2.3Z" />
 );
@@ -49,7 +52,7 @@ function CallButton({ label, pressed, expanded, onClick, delay, children }) {
       aria-expanded={expanded}
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
-      className={`tm-press flex h-15 w-15 animate-rise-in items-center justify-center rounded-full ${off || expanded ? "border border-cream/25 bg-cream/15 text-cream" : "bg-cream text-ink"}`}
+      className={`tm-press flex h-13 w-13 animate-rise-in items-center justify-center rounded-full sm:h-15 sm:w-15 ${off || expanded ? "border border-cream/25 bg-cream/15 text-cream" : "bg-cream text-ink"}`}
     >
       <span key={String(off)} className="animate-pop-in">
         {children}
@@ -58,21 +61,28 @@ function CallButton({ label, pressed, expanded, onClick, delay, children }) {
   );
 }
 
-// Fila de botones de la videollamada, redondos y sólo con íconos: sugerencias (sólo celular; en
-// escritorio están en el chat de al lado), cámara, micrófono y colgar.
+// Fila de botones de la videollamada, redondos y sólo con íconos: sugerencias y chat (sólo celular y
+// tablet; en escritorio los dos están al lado), cámara, micrófono y colgar.
 export default function CallControls({
   call,
   ideaOpen,
   onToggleIdea,
+  chatOpen = false,
+  onToggleChat = null,
   controlsRef,
   desktop = false,
 }) {
   const { t } = useI18n();
   return (
-    <div ref={controlsRef} className="flex items-center justify-center gap-3 lg:gap-4">
+    <div ref={controlsRef} className="flex items-center justify-center gap-2 sm:gap-3 lg:gap-4">
       {!desktop && (
         <CallButton label={t("call.ideas")} expanded={ideaOpen} onClick={onToggleIdea} delay={60}>
           <Spark full className="h-7 w-7" />
+        </CallButton>
+      )}
+      {onToggleChat && (
+        <CallButton label={t("call.chat")} expanded={chatOpen} onClick={onToggleChat} delay={85}>
+          <Icon>{CHAT}</Icon>
         </CallButton>
       )}
       <CallButton
@@ -98,7 +108,7 @@ export default function CallControls({
         title={t("call.hangup")}
         onClick={call.hangup}
         style={{ animationDelay: "210ms" }}
-        className="tm-press flex h-15 w-19 animate-rise-in items-center justify-center rounded-full bg-terracotta text-cream"
+        className="tm-press flex h-13 w-17 animate-rise-in items-center justify-center rounded-full bg-terracotta text-cream sm:h-15 sm:w-19"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-11 w-11" fill="currentColor">
           {HANGUP}

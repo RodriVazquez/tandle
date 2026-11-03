@@ -4,6 +4,7 @@ import Avatar from "../../components/Avatar.jsx";
 import { avatarNameKey } from "../../components/characters.js";
 import IntroAudioPlayer from "../../components/IntroAudioPlayer.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import PhotoMenu from "./PhotoMenu.jsx";
 import ProfileInterests from "./ProfileInterests.jsx";
 
 // Escritorio: cuántas líneas de "Sobre mí" entran enteras sin quitarle a los intereses su fila. Si
@@ -79,14 +80,17 @@ export default function ProfileCard({ user, catalog, onEdit, fit = false }) {
   return (
     <section className="flex h-full animate-page-in flex-col gap-4 rounded-card border border-border bg-raised p-5 shadow-soft max-[1439px]:gap-3 short:gap-3 short:p-4 xl:p-6 xl:short:p-4 [@media(max-height:820px)]:gap-3 xl:[@media(max-height:820px)]:p-5">
       <div className="flex items-center gap-4">
-        <Avatar
-          preset={user.avatarPreset}
-          hasPhoto={user.hasPhoto}
-          userId={user.id}
-          label={t(avatarNameKey(user.avatarPreset))}
-          size="xlFit"
-          frame="tile"
-        />
+        <div className="relative shrink-0">
+          <Avatar
+            preset={user.avatarPreset}
+            hasPhoto={user.hasPhoto}
+            userId={user.id}
+            label={t(avatarNameKey(user.avatarPreset))}
+            size="xlFit"
+            frame="tile"
+          />
+          <PhotoMenu hasPhoto={user.hasPhoto} />
+        </div>
         <div className="flex min-w-0 flex-col items-start gap-0.5">
           <p className="tm-section break-words">{user.displayName}</p>
           <p className="text-sm font-semibold break-all text-text-muted short:text-xs">

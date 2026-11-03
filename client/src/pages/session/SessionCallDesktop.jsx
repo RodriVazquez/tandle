@@ -91,6 +91,7 @@ export default function SessionCallDesktop({
         <SessionChat
           desktop
           sessionId={sessionId}
+          session={state.session}
           messages={state.messages}
           notices={callNotices}
           partnerName={partnerName}

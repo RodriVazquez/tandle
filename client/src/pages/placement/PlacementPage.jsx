@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
+import TopBar from "../../components/topbar/TopBar.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
 import PlacementResult from "./PlacementResult.jsx";
@@ -204,32 +205,36 @@ export default function PlacementPage() {
     me?.learningLanguage ??
     "";
 
+  // En tablet y escritorio, la barra de siempre arriba; en el primer test (obligatorio) no navega.
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col justify-center gap-3 px-5 py-8">
-      {placement.isPending && (
-        <p role="status" className="text-text-muted">
-          {t("common.loading")}
-        </p>
-      )}
-      {placement.isError && (
-        <div className="flex flex-col gap-3">
-          <h1 className="tm-title">{t("common.error")}</h1>
-          <button
-            type="button"
-            onClick={() => placement.refetch()}
-            className="tm-btn border-2 border-outline"
-          >
-            {t("common.retry")}
-          </button>
-        </div>
-      )}
-      {placement.data && (
-        <Quiz
-          questions={placement.data.questions}
-          languageName={languageName}
-          canLeave={Boolean(me?.placementCompleted)}
-        />
-      )}
-    </main>
+    <>
+      <TopBar locked={!me?.placementCompleted} />
+      <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col justify-center gap-3 px-5 py-8 md:min-h-[calc(100dvh-4.5rem-1px)]">
+        {placement.isPending && (
+          <p role="status" className="text-text-muted">
+            {t("common.loading")}
+          </p>
+        )}
+        {placement.isError && (
+          <div className="flex flex-col gap-3">
+            <h1 className="tm-title">{t("common.error")}</h1>
+            <button
+              type="button"
+              onClick={() => placement.refetch()}
+              className="tm-btn border-2 border-outline"
+            >
+              {t("common.retry")}
+            </button>
+          </div>
+        )}
+        {placement.data && (
+          <Quiz
+            questions={placement.data.questions}
+            languageName={languageName}
+            canLeave={Boolean(me?.placementCompleted)}
+          />
+        )}
+      </main>
+    </>
   );
 }

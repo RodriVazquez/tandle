@@ -133,3 +133,35 @@ test("si la sesión termina con la llamada activa, termina para los dos", async 
   }
   await session.close();
 });
+
+test("en celular el chat se abre dentro de la llamada y el video sube", async ({ browser }) => {
+  const session = await startExtendedSession(browser, "Chatea");
+  const { pageA, pageB } = session;
+  const receiverNotice = await startCall(session);
+  await receiverNotice.getByRole("button", { name: "Aceptar", exact: true }).click();
+  await expectRemoteVideo(pageA);
+
+  const chatButton = pageA.getByRole("button", { name: "Chat de la sesión" });
+  await expect(chatButton).toHaveAttribute("aria-expanded", "false");
+  await chatButton.click();
+  await expect(chatButton).toHaveAttribute("aria-expanded", "true");
+  const chat = pageA.getByTestId("call-chat");
+  await expect(chat).toBeVisible();
+  // El video sigue a la vista, arriba del chat.
+  const video = await pageA.getByTestId("remote-video").boundingBox();
+  const panel = await chat.boundingBox();
+  expect((video?.y ?? 0) + (video?.height ?? 0)).toBeLessThanOrEqual((panel?.y ?? 0) + 1);
+
+  await chat.getByLabel("Mensaje").fill("Se corta un poco el audio");
+  await chat.getByRole("button", { name: "Enviar", exact: true }).click();
+  await expect(chat.getByTestId("message").filter({ hasText: "Se corta un poco" })).toBeVisible();
+  await pageB.getByRole("button", { name: "Chat de la sesión" }).click();
+  await expect(
+    pageB.getByTestId("call-chat").getByTestId("message").filter({ hasText: "Se corta un poco" }),
+  ).toBeVisible();
+
+  await chatButton.click();
+  await expect(chat).toHaveCount(0);
+  await pageA.getByRole("button", { name: "Colgar", exact: true }).click();
+  await session.close();
+});

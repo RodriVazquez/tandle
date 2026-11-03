@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { formatClock } from "../../components/Countdown.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import { useMe } from "../../lib/api.js";
 import ChatMessage from "../session/ChatMessage.jsx";
 import ChatNotice from "../session/ChatNotice.jsx";
+import { learnsLanguageOf } from "../session/messageLanguage.js";
 import { useTranslations } from "../session/useTranslations.js";
 
 const LOCALES = { es: "es-AR", en: "en-US" };
@@ -38,6 +40,7 @@ export default function FriendSession({
   partnerIsPhoto = false,
 }) {
   const { t, lang } = useI18n();
+  const { data: me } = useMe();
   const translations = useTranslations(session.id);
   const { closeAll } = translations;
   const date = new Date(session.startedAt).toLocaleString(LOCALES[lang], {
@@ -90,7 +93,11 @@ export default function FriendSession({
                 partnerAvatar={partnerAvatar}
                 partnerIsPhoto={partnerIsPhoto}
                 translation={translations.stateOf(message)}
-                onTranslate={translations.toggle}
+                onTranslate={
+                  learnsLanguageOf(session, message, me?.learningLanguage)
+                    ? translations.toggle
+                    : null
+                }
                 onSurface
               />
             ),

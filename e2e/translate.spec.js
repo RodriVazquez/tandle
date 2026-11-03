@@ -34,6 +34,13 @@ test("traducir un mensaje en la burbuja, ocultarlo y llegar al límite", async (
   await pageA.getByLabel("Mensaje").fill("I went to the river bank!");
   await pageA.getByRole("button", { name: "Enviar", exact: true }).click();
   await expect(pageB.getByText("I went to the river bank!")).toBeVisible();
+  // La sesión arranca en inglés (lo aprende B): A, nativa de inglés, no ve "traducir" en ese mensaje.
+  await expect(
+    pageA
+      .getByTestId("message")
+      .filter({ hasText: "I went to the river bank!" })
+      .getByRole("button", { name: /^Traducir/ }),
+  ).toHaveCount(0);
 
   // B toca el botón de traducir del mensaje de A (respuesta simulada): la traducción aparece
   // dentro de la misma burbuja. Se pide el mensaje entero.

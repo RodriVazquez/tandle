@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import SendButton from "../../components/SendButton.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import { useMe } from "../../lib/api.js";
 import ChatMessage from "./ChatMessage.jsx";
 import ChatNotice from "./ChatNotice.jsx";
+import { learnsLanguageOf } from "./messageLanguage.js";
 import PartnerActivity from "./PartnerActivity.jsx";
 import { reportActivity, usePartnerActivity } from "./usePartnerActivity.js";
 import { useTranslations } from "./useTranslations.js";
@@ -17,6 +19,7 @@ const MAX_LENGTH = 1000;
 // intercalan con los mensajes por hora, centrados.
 // `scrollbar={false}` (celular): la lista se desplaza igual, pero sin la barrita a la vista.
 // `tool`: un botón fijo entre el campo y el micrófono/enviar (la estrellita de sugerencias en celular).
+// `inputId`: id del campo (el chat dentro de la videollamada usa otro, porque los dos están montados).
 // `above`: algo justo encima del campo (la sugerencia en celular). Si es una función, recibe
 // `useText(text)`, que pone ese texto en el campo para editarlo o mandarlo.
 export default function SessionChat({
@@ -28,7 +31,9 @@ export default function SessionChat({
   scrollbar = true,
   above = null,
   swap = false,
+  inputId = "session-message",
   sessionId,
+  session,
   messages,
   meId,
   onSend,
@@ -37,6 +42,7 @@ export default function SessionChat({
   languageName,
 }) {
   const { t } = useI18n();
+  const { data: me } = useMe();
   const [body, setBody] = useState("");
   const input = useRef(null);
   const hasText = body.trim() !== "";
@@ -128,7 +134,11 @@ export default function SessionChat({
               showAvatar={timeline[index - 1]?.message?.senderId !== message.senderId}
               partnerAvatar={partnerAvatar}
               translation={translations.stateOf(message)}
-              onTranslate={sessionId ? translations.toggle : null}
+              onTranslate={
+                sessionId && learnsLanguageOf(session, message, me?.learningLanguage)
+                  ? translations.toggle
+                  : null
+              }
             />
           ),
         )}
@@ -141,13 +151,13 @@ export default function SessionChat({
         onSubmit={handleSubmit}
         className={`flex flex-col gap-1 ${desktop ? "" : "pt-3.5 pb-5.5"}`}
       >
-        <label htmlFor="session-message" className="sr-only">
+        <label htmlFor={inputId} className="sr-only">
           {t("session.message")}
         </label>
         <div className="flex items-center gap-2.5">
           <input
             ref={input}
-            id="session-message"
+            id={inputId}
             type="text"
             maxLength={MAX_LENGTH}
             autoComplete="off"
