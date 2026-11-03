@@ -22,6 +22,8 @@ const schema = z.object({
   SMTP_PORT: positiveInt(587),
   SMTP_USER: optionalText,
   SMTP_PASS: optionalText,
+  CONTACT_TO_EMAIL: z.email().default("tandle@gmail.com"),
+  CONTACT_RATE_LIMIT_MAX: positiveInt(5),
   UPLOAD_DIR: z.string().default("tmp/uploads"),
   ANTHROPIC_API_KEY: optionalText,
   AI_MODEL: z.string().default("claude-haiku-5-5"),
@@ -116,6 +118,12 @@ export const config = {
       user: env.SMTP_USER,
       pass: env.SMTP_PASS,
     },
+  },
+  // Formulario de Contacto: a qué casilla llegan los mensajes y cuántos puede mandar cada IP.
+  contact: {
+    toEmail: env.CONTACT_TO_EMAIL,
+    rateLimitMax: env.CONTACT_RATE_LIMIT_MAX,
+    rateLimitWindowMs: 60 * 60 * 1000,
   },
   uploadDir: env.UPLOAD_DIR,
   uploads: {

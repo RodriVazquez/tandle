@@ -152,6 +152,13 @@
   --color-logo-violet: #6a3bb8;
   --color-logo-orange: #f28a1e;
 
+  /* Sugerencias del campo "Motivo" en Contacto: un color por sugerencia, igual en claro y oscuro. */
+  --color-reason-love: #d9578a;
+  --color-reason-bug: #3f7fd0;
+  --color-reason-suggestion: #8a63d2;
+  --color-reason-idea: #c4932f;
+  --color-reason-account: #2f9e5b;
+
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Gabarito", "Figtree", ui-sans-serif, system-ui, sans-serif;
 

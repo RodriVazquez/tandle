@@ -9,6 +9,7 @@ import { createAuthRouter } from "./auth/routes.js";
 import { createSessionMiddleware } from "./auth/session.js";
 import { createCallsRouter } from "./calls/routes.js";
 import { config } from "./config.js";
+import { createContactRouter } from "./contact/routes.js";
 import { db } from "./db.js";
 import { createFlashcardsRouter } from "./flashcards/routes.js";
 import { createFriendsRouter } from "./friends/routes.js";
@@ -114,6 +115,7 @@ export function createApp(deps = {}) {
   app.use("/api", createProgressRouter());
   app.use("/api", createAiRouter(deps));
   app.use("/api/admin", createAdminRouter());
+  app.use("/api", createContactRouter(deps));
   // Sólo los tests montan rutas propias (por ejemplo, una que lanza un error inesperado).
   deps.mountTestRoutes?.(app);
 
