@@ -44,8 +44,12 @@ export function useCanSpeak(language) {
 }
 
 // Botón redondo con el ícono de parlante: lee `text` en `language` ("es" | "en").
-export default function SpeakButton({ text, language, label }) {
+// `size`: clases de alto y ancho del círculo (44 px por defecto).
+export default function SpeakButton({ text, language, label, size = "h-11 w-11" }) {
   const voices = useVoices();
+  // Al pasar el mouse las ondas se mueven una sola vez y terminan; si el cursor vuelve a entrar
+  // mientras se mueven, no se reinician.
+  const [waving, setWaving] = useState(false);
   if (!canSpeakWith(voices, language)) {
     return null;
   }
@@ -68,10 +72,11 @@ export default function SpeakButton({ text, language, label }) {
       type="button"
       aria-label={label}
       onClick={speak}
+      onMouseEnter={() => setWaving(true)}
       data-testid="speak-button"
-      className="tm-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-cream"
+      className={`tm-press flex ${size} shrink-0 items-center justify-center rounded-full bg-ink text-cream`}
     >
-      <SpeakerIcon />
+      <SpeakerIcon waving={waving} onWaved={() => setWaving(false)} />
     </button>
   );
 }
@@ -85,12 +90,15 @@ export function SpeakerBadge() {
   );
 }
 
-function SpeakerIcon() {
+// `waving`: las ondas se encienden una vez, una tras otra; `onWaved` avisa cuando terminan.
+function SpeakerIcon({ waving = false, onWaved }) {
+  const wave = (late) =>
+    `origin-[11px_12px] ${waving ? (late ? "animate-sound-wave-late" : "animate-sound-wave") : ""}`;
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-5.5 w-5.5"
+      className="h-5.5 w-5.5 overflow-visible"
       fill="none"
       stroke="currentColor"
       strokeWidth="2.2"
@@ -98,7 +106,8 @@ function SpeakerIcon() {
       strokeLinejoin="round"
     >
       <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" />
-      <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" className={wave(false)} />
+      <path d="M18.5 5.5a9 9 0 0 1 0 13" className={wave(true)} onAnimationEnd={onWaved} />
     </svg>
   );
 }

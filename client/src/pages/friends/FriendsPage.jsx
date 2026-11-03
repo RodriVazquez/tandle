@@ -1,85 +1,21 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
-import Chevron from "../../components/Chevron.jsx";
-import { CHARACTERS } from "../../components/characters.js";
 import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 import { emitWithAck, useSocketConnected, useSocketEvent } from "../../lib/socket.js";
+import BusySwitch from "./BusySwitch.jsx";
 import FriendRow from "./FriendRow.jsx";
+import FriendsEmptyCard from "./FriendsEmptyCard.jsx";
+import FriendsList from "./FriendsList.jsx";
+import FriendsPickCard from "./FriendsPickCard.jsx";
+import SuggestionsPreview from "./SuggestionsPreview.jsx";
+import { useOutgoingInvites } from "./useOutgoingInvites.js";
 
 export const route = { path: "/amigos", layout: "app", guard: "onboarded" };
 
 const FRIENDS_KEY = ["friends"];
-
-function BusySwitch({ busy, onToggle }) {
-  const { t } = useI18n();
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={busy}
-      onClick={onToggle}
-      className="mt-1 flex min-h-11 items-center justify-between gap-3 rounded-tile bg-surface px-4.5 py-4 text-left"
-    >
-      <span className="font-display tm-section">{t("friends.unavailable")}</span>
-      <span
-        aria-hidden="true"
-        className={`flex h-8.5 w-14.5 shrink-0 items-center rounded-full border-2 p-0.5 transition-colors duration-300 ease-smooth ${
-          busy ? "border-terracotta bg-terracotta" : "border-outline"
-        }`}
-      >
-        <span
-          className={`h-6 w-6 rounded-full transition-transform duration-300 ease-smooth ${
-            busy ? "translate-x-6 bg-cream" : "translate-x-0 bg-outline"
-          }`}
-        />
-      </span>
-    </button>
-  );
-}
-
-// Invitaciones propias: pendientes por amigo y el último aviso de cada uno.
-function useOutgoingInvites() {
-  const [pending, setPending] = useState({});
-  const [notices, setNotices] = useState({});
-
-  // useSocketEvent llama siempre al handler más reciente: `pending` es el del render actual.
-  function settle(inviteId, noticeKey) {
-    const entry = Object.entries(pending).find(([, invite]) => invite.inviteId === inviteId);
-    if (!entry) {
-      return;
-    }
-    const [userId] = entry;
-    setNotices((all) => ({ ...all, [userId]: noticeKey }));
-    setPending((current) => {
-      const { [userId]: _settled, ...rest } = current;
-      return rest;
-    });
-  }
-
-  useSocketEvent("invite:declined", ({ inviteId }) => settle(inviteId, "invite.declined"));
-  useSocketEvent("invite:expired", ({ inviteId }) => settle(inviteId, "invite.expired"));
-
-  async function send(userId) {
-    setNotices((all) => ({ ...all, [userId]: null }));
-    const ack = await emitWithAck("invite:send", { toUserId: userId });
-    if (ack?.ok) {
-      setPending((current) => ({
-        ...current,
-        [userId]: { inviteId: ack.inviteId, expiresAt: ack.expiresAt },
-      }));
-    } else {
-      setNotices((all) => ({
-        ...all,
-        [userId]: `invite.errors.${ack?.error?.code ?? "INTERNAL"}`,
-      }));
-    }
-  }
-
-  return { pending, notices, send };
-}
 
 export default function FriendsPage() {
   const { t } = useI18n();
@@ -114,84 +50,95 @@ export default function FriendsPage() {
   // Invitar sólo si los dos están disponibles: yo conectado y sin "No disponible", y el amigo en verde.
   const selfAvailable = connected && !busy;
 
+  const empty = friends.data?.length === 0;
+
+  // Celular: una columna (disponibilidad, lista o tarjeta vacía). Tablet: la lista a la izquierda y
+  // al centro la tarjeta vacía o "Elige con quién practicar". Escritorio: además, las sugerencias.
+  // La lista de amigos va en una tarjeta en todos los tamaños y muestra dos amigos completos; si hay
+  // más, se desplaza dentro de la lista (FriendsList).
   return (
-    <div className="flex flex-1 flex-col gap-3.5">
-      <PageHeader title={t("nav.friends")} />
-      <BusySwitch busy={busy} onToggle={toggleBusy} />
-      {friends.isPending && (
-        <ul role="status" aria-label={t("common.loading")} className="flex flex-col gap-2">
-          {[0, 1, 2].map((key) => (
-            <li key={key} className="h-24 animate-pulse rounded-tile bg-surface" />
-          ))}
-        </ul>
-      )}
-      {friends.isError && (
-        <div className="flex flex-col gap-3 rounded-tile bg-surface p-5">
-          <p role="alert" className="font-semibold text-danger">
-            {t("common.error")}
-          </p>
-          <button
-            type="button"
-            onClick={() => friends.refetch()}
-            className="tm-btn border-2 border-outline"
-          >
-            {t("common.retry")}
-          </button>
-        </div>
-      )}
-      {friends.data?.length === 0 && (
-        <div className="tm-card flex min-h-80 flex-1 flex-col bg-lilac p-6">
-          <img
-            src={CHARACTERS.ode}
-            alt=""
-            className="pointer-events-none absolute inset-x-0 top-7/20 mx-auto h-9/20 w-auto max-w-4/5 object-contain -rotate-8 tm-float-ode"
-          />
-          <h2 className="relative font-display text-mid font-extrabold">
-            {t("friends.emptyTitle")}
-          </h2>
-          <p className="relative mt-2 text-lg font-semibold">{t("friends.emptyBody")}</p>
-          <Link
-            to="/descubrir"
-            className="tm-btn relative mt-auto w-fit border-2 border-mustard-edge bg-mustard bg-clip-padding text-ink"
-          >
-            {t("friends.goDiscover")}
-            <Chevron />
-          </Link>
-        </div>
-      )}
-      {friends.data?.length > 0 && (
-        <>
-          <p className="mt-2 text-sm font-bold text-text-muted">
+    <div className="flex flex-1 flex-col gap-3.5 md:-mb-6 md:grid md:flex-none md:grid-cols-[19rem_minmax(0,1fr)] md:items-stretch md:gap-6 lg:grid-cols-[20rem_minmax(0,1fr)_21rem]">
+      <div className="md:col-span-full">
+        <PageHeader title={t("nav.friends")} />
+      </div>
+      <div className="flex flex-col gap-3.5 rounded-card bg-raised p-4 shadow-soft md:gap-2.5">
+        {friends.data && (
+          <p className="order-first px-1 text-sm font-bold text-text-muted">
             {t("friends.count", { count: friends.data.length })}
           </p>
-          <ul className="flex flex-col border-b-2 border-border">
-            {friends.data.map((friend) => (
-              <FriendRow
-                key={friend.userId}
-                friend={friend}
-                catalog={catalog.data}
-                canInvite={selfAvailable && friend.status === "available"}
-                pending={outgoing.pending[friend.userId]}
-                notice={outgoing.notices[friend.userId]}
-                onInvite={() => outgoing.send(friend.userId)}
-              />
+        )}
+        <BusySwitch busy={busy} onToggle={toggleBusy} />
+        {/* En pantallas bajas de escritorio la explicación pasa al título del interruptor (al pasar el
+            mouse) y a lectores de pantalla, para que la lista entre sin bajar. */}
+        <p className="px-1 text-sm text-text-muted md:text-xs md:[@media(max-height:760px)]:sr-only">
+          {t("friends.busyHint")}
+        </p>
+        {friends.isPending && (
+          <ul role="status" aria-label={t("common.loading")} className="flex flex-col gap-2">
+            {[0, 1, 2].map((key) => (
+              <li key={key} className="h-24 animate-pulse rounded-tile bg-surface" />
             ))}
           </ul>
-          <Link to="/descubrir" className="tm-btn mt-3.5 border-2 border-outline hover:bg-surface">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="h-5.5 w-5.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.6"
-              strokeLinecap="round"
+        )}
+        {friends.isError && (
+          <div className="flex flex-col gap-3 rounded-tile bg-surface p-5">
+            <p role="alert" className="font-semibold text-danger">
+              {t("common.error")}
+            </p>
+            <button
+              type="button"
+              onClick={() => friends.refetch()}
+              className="tm-btn border-2 border-outline"
             >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-            {t("friends.meetMore")}
-          </Link>
-        </>
+              {t("common.retry")}
+            </button>
+          </div>
+        )}
+        {friends.data?.length > 0 && (
+          <>
+            <FriendsList count={friends.data.length}>
+              {friends.data.map((friend) => (
+                <FriendRow
+                  key={friend.userId}
+                  friend={friend}
+                  catalog={catalog.data}
+                  canInvite={selfAvailable && friend.status === "available"}
+                  pending={outgoing.pending[friend.userId]}
+                  notice={outgoing.notices[friend.userId]}
+                  onInvite={() => outgoing.send(friend.userId)}
+                />
+              ))}
+            </FriendsList>
+            <Link
+              to="/descubrir"
+              className="tm-btn border-2 border-outline hover:bg-surface md:min-h-11 md:text-base"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-5.5 w-5.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              {t("friends.meetMore")}
+            </Link>
+          </>
+        )}
+      </div>
+      {empty && <FriendsEmptyCard />}
+      {friends.data?.length > 0 && (
+        <div className="hidden md:block md:self-stretch">
+          <FriendsPickCard />
+        </div>
+      )}
+      {friends.data && (
+        <div className="hidden lg:block lg:self-stretch">
+          <SuggestionsPreview />
+        </div>
       )}
     </div>
   );

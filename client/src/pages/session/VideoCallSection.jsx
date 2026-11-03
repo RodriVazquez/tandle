@@ -1,29 +1,26 @@
 import { useState } from "react";
-import { useVideoCall } from "../../call/useVideoCall.js";
+import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/index.jsx";
-import { socket } from "../../lib/socket.js";
 import CallNoticeDialog from "./CallNoticeDialog.jsx";
-import CallPanel from "./CallPanel.jsx";
+import CallScreen from "./CallScreen.jsx";
 
-// Motivo de fin (o error del ack) → clave del aviso que se muestra.
-const NOTICE_KEYS = {
-  rejected: "call.status.rejected",
-  expired: "call.status.expired",
-  cancelled: "call.status.cancelled",
-  failed: "call.status.failed",
-  hangup: "call.status.ended",
-  session_ended: "call.status.ended",
-  disconnected: "call.status.ended",
-  reported: "call.status.ended",
-  CALL_RATE_LIMITED: "call.errors.CALL_RATE_LIMITED",
-  CALL_BUSY: "call.errors.CALL_BUSY",
-  mic_unavailable: "call.errors.mic_unavailable",
-};
-
-// Videollamada dentro de la sesión: botón, aviso obligatorio, llamada saliente y panel.
-export default function VideoCallSection({ sessionId }) {
+// Videollamada dentro de la sesión: botón, aviso obligatorio y llamada saliente (los avisos de fin
+// van al chat, ver callNotices.js). La llamada
+// en curso la dibuja CallScreen (celular, a pantalla completa) o SessionCallDesktop (escritorio).
+// `compact` (escritorio): el botón es un ícono de cámara en el encabezado, y el panel de la llamada,
+// el "Llamando…" y los avisos se dibujan en `panelTarget` (un lugar dentro de la tarjeta del chat).
+// `call` es la llamada (useVideoCall), creada en la página de la sesión. `fullscreen` (celular): la
+// llamada en curso ocupa toda la pantalla (CallScreen); trae la sesión, el compañero y
+// `onIdeaShown`, que anota las sugerencias vistas para guardarlas en el chat al cortar.
+export default function VideoCallSection({
+  sessionId,
+  call,
+  partner = null,
+  compact = false,
+  panelTarget = null,
+  fullscreen = null,
+}) {
   const { t } = useI18n();
-  const call = useVideoCall({ sessionId, socket });
   const [confirmingCall, setConfirmingCall] = useState(false);
 
   async function acceptAndCall() {
@@ -32,22 +29,9 @@ export default function VideoCallSection({ sessionId }) {
   }
 
   const inCall = call.status === "connecting" || call.status === "active";
-  const noticeKey =
-    call.status === "idle" &&
-    (NOTICE_KEYS[call.endedReason] ?? (call.error ? NOTICE_KEYS[call.error] : null));
 
-  return (
+  const live = (
     <>
-      {inCall && <CallPanel call={call} />}
-      {call.status === "idle" && (
-        <button
-          type="button"
-          onClick={() => setConfirmingCall(true)}
-          className="tm-btn self-start border border-primary text-primary"
-        >
-          {t("call.start")}
-        </button>
-      )}
       {call.status === "outgoing" && (
         <div className="flex items-center gap-3" role="status">
           <span>{t("call.calling")}</span>
@@ -56,11 +40,60 @@ export default function VideoCallSection({ sessionId }) {
           </button>
         </div>
       )}
-      {noticeKey && (
-        <p role="status" className="text-sm text-text-muted">
-          {t(noticeKey)}
-        </p>
+    </>
+  );
+
+  return (
+    <>
+      {compact ? (
+        <button
+          type="button"
+          disabled={call.status !== "idle"}
+          onClick={() => setConfirmingCall(true)}
+          aria-label={t("call.start")}
+          title={t("call.start")}
+          className="tm-press flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-outline text-text disabled:opacity-45"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5.5 w-5.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="2.5" y="6" width="13" height="12" rx="3" />
+            <path d="M15.5 10.5 21.5 7v10l-6-3.5" />
+          </svg>
+        </button>
+      ) : (
+        call.status === "idle" && (
+          <button
+            type="button"
+            onClick={() => setConfirmingCall(true)}
+            className="tm-btn self-start border border-primary text-primary"
+          >
+            {t("call.start")}
+          </button>
+        )
       )}
+      {compact ? panelTarget && createPortal(live, panelTarget) : live}
+      {inCall &&
+        fullscreen &&
+        createPortal(
+          <CallScreen
+            call={call}
+            sessionId={sessionId}
+            session={fullscreen.session}
+            languageName={fullscreen.languageName}
+            partner={partner}
+            partnerName={fullscreen.partnerName}
+            onIdeaShown={fullscreen.onIdeaShown}
+          />,
+          document.body,
+        )}
       {confirmingCall && call.status === "idle" && (
         <CallNoticeDialog
           variant="caller"

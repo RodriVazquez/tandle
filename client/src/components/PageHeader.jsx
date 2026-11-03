@@ -1,7 +1,9 @@
 import { Link } from "react-router";
 import StreakBadge from "./StreakBadge.jsx";
 
-// Fila de título de cada pantalla: flecha opcional para volver, el h1 y, a la derecha, la racha.
+// Fila de título de cada pantalla: flecha opcional para volver, el h1 y, a la derecha, la racha
+// (sólo en celular: en tablet y escritorio la racha está en la barra superior). El h1 lleva un
+// poco de padding abajo para que `truncate` no corte las letras que bajan (g, p, j).
 export default function PageHeader({ title, backTo, backLabel, streak = false }) {
   return (
     <div className="flex min-h-11 items-center justify-between gap-3">
@@ -26,9 +28,13 @@ export default function PageHeader({ title, backTo, backLabel, streak = false })
             </svg>
           </Link>
         )}
-        <h1 className="tm-title truncate">{title}</h1>
+        <h1 className="tm-title truncate pb-[0.14em] md:text-mid">{title}</h1>
       </div>
-      {streak && <StreakBadge />}
+      {streak && (
+        <div className="md:hidden">
+          <StreakBadge />
+        </div>
+      )}
     </div>
   );
 }

@@ -5,7 +5,9 @@ import { CHARACTERS } from "../../components/characters.js";
 import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
+import { useMediaQuery } from "../../lib/useMediaQuery.js";
 import TutorChat from "./TutorChat.jsx";
+import TutorDesktop from "./TutorDesktop.jsx";
 
 export const route = { path: "/practicar/tutor", layout: "app", guard: "onboarded" };
 
@@ -103,6 +105,27 @@ export default function TutorPage() {
 
   const active = session && !session.closed;
   const resetAt = limitResetAt ?? (status.data?.remainingToday === 0 ? status.data.resetAt : null);
+  const desktop = useMediaQuery("(min-width: 1024px)");
+
+  // Escritorio: tarjeta grande (o franja + chat con sesión) a la izquierda y "Cómo funciona" a la
+  // derecha.
+  if (desktop && status.data) {
+    return (
+      <TutorDesktop
+        status={status.data}
+        active={active}
+        busy={busy}
+        resetAt={resetAt}
+        resetLabel={resetAt ? resetTime(resetAt, lang) : null}
+        errorKey={errorKey}
+        messages={messages}
+        typing={typing}
+        onStart={start}
+        onEnd={end}
+        onSend={send}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-1 flex-col gap-3.5">

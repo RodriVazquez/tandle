@@ -45,6 +45,27 @@ function withPhase(row, now = Date.now()) {
   return serializeSession(row, { phase, helperId });
 }
 
+// Videollamadas de esas sesiones, para que el historial muestre sus avisos ("La videollamada
+// finalizó", "Ana rechazó la videollamada"…) en su lugar. Sólo metadatos: nunca hay medios guardados.
+async function callsOf(sessionIds) {
+  const rows = await db("video_calls")
+    .whereIn("session_id", sessionIds)
+    .whereNot("status", "pending")
+    .orderBy([
+      { column: "created_at", order: "asc" },
+      { column: "id", order: "asc" },
+    ])
+    .select("id", "session_id", "proposer_id", "status", "end_reason", "created_at", "ended_at");
+  return rows.map((row) => ({
+    id: row.id,
+    sessionId: row.session_id,
+    proposerId: row.proposer_id,
+    status: row.status,
+    endReason: row.end_reason,
+    at: new Date(row.ended_at ?? row.created_at).toISOString(),
+  }));
+}
+
 async function messagesOf(sessionIds) {
   const rows = await db("session_messages as m")
     .join("users as u", "u.id", "m.sender_id")
@@ -73,7 +94,8 @@ export function createSessionsRouter() {
     res.json({ data: { session: withPhase(row), messages: await messagesOf([row.id]) } });
   });
 
-  // Historial con un amigo: hace falta un match (vigente o deshecho); sólo sesiones terminadas.
+  // Historial con un amigo: hace falta un match (vigente o deshecho); sólo sesiones terminadas, con
+  // sus mensajes y sus videollamadas (para los avisos).
   router.get("/friends/:userId/sessions", requireOnboarded, async (req, res) => {
     const { userId } = validate(friendParams, req.params);
     const me = req.user.id;
@@ -94,12 +116,15 @@ export function createSessionsRouter() {
         { column: "s.started_at", order: "desc" },
         { column: "s.id", order: "desc" },
       ]);
-    const messages = rows.length > 0 ? await messagesOf(rows.map((row) => row.id)) : [];
+    const ids = rows.map((row) => row.id);
+    const [messages, calls] =
+      rows.length > 0 ? await Promise.all([messagesOf(ids), callsOf(ids)]) : [[], []];
     res.json({
       data: rows.map((row) => ({
         ...withPhase(row),
         durationSec: durationSec(row),
         messages: messages.filter((message) => message.sessionId === row.id),
+        calls: calls.filter((call) => call.sessionId === row.id),
       })),
     });
   });

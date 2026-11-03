@@ -45,6 +45,8 @@ export function useVideoCall({ sessionId, socket }) {
   const [tierId, setTierId] = useState(INITIAL_TIER);
   const [cameraOn, setCameraOn] = useState(true);
   const [micOn, setMicOn] = useState(true);
+  // Cámara del compañero según su último aviso por el canal de datos (null = todavía no avisó).
+  const [remoteCamera, setRemoteCamera] = useState(null);
   const [error, setError] = useState(null);
   const [endedReason, setEndedReason] = useState(null);
 
@@ -69,6 +71,7 @@ export function useVideoCall({ sessionId, socket }) {
     setTierId(INITIAL_TIER);
     setCameraOn(true);
     setMicOn(true);
+    setRemoteCamera(null);
   }, []);
 
   // setParameters sólo cuando setLocalDescription ya resolvió: antes no hay encodings.
@@ -150,6 +153,7 @@ export function useVideoCall({ sessionId, socket }) {
         return;
       }
       current.stream = media.stream;
+      current.cameraOn = media.camera;
       setLocalStream(media.stream);
       setCameraOn(media.camera);
       if (!media.camera) {
@@ -160,6 +164,28 @@ export function useVideoCall({ sessionId, socket }) {
       current.pc = pc;
       for (const track of media.stream.getTracks()) {
         pc.addTrack(track, media.stream);
+      }
+      // Canal de datos entre los dos navegadores (sin pasar por el servidor) para avisar si la cámara
+      // está prendida: así el otro muestra el personaje en vez de un video negro. Lo abre quien
+      // propone, antes de ofrecer, para que entre en la primera negociación.
+      const watchChannel = (channel) => {
+        current.channel = channel;
+        channel.onopen = () => sendCameraState(current);
+        channel.onmessage = (event) => {
+          try {
+            const message = JSON.parse(event.data);
+            if (typeof message.camera === "boolean" && call.current === current) {
+              setRemoteCamera(message.camera);
+            }
+          } catch {
+            // Mensaje roto: se ignora.
+          }
+        };
+      };
+      if (current.role === "proposer") {
+        watchChannel(pc.createDataChannel("state"));
+      } else {
+        pc.ondatachannel = (event) => watchChannel(event.channel);
       }
       pc.ontrack = (event) => setRemoteStream(event.streams[0] ?? new MediaStream([event.track]));
       pc.onicecandidate = (event) => {
@@ -337,6 +363,10 @@ export function useVideoCall({ sessionId, socket }) {
   function toggleCamera() {
     toggleTracks("video", !cameraOn);
     setCameraOn(!cameraOn);
+    if (call.current) {
+      call.current.cameraOn = !cameraOn;
+      sendCameraState(call.current);
+    }
   }
 
   function toggleMic() {
@@ -353,6 +383,7 @@ export function useVideoCall({ sessionId, socket }) {
     tierId,
     cameraOn,
     micOn,
+    remoteCamera,
     error,
     endedReason,
     propose,
@@ -378,5 +409,15 @@ function newCall(callId, role) {
     samples: [],
     tier: INITIAL_TIER,
     statsTimer: null,
+    channel: null,
+    cameraOn: true,
   };
+}
+
+// Le cuenta al otro navegador si la cámara está prendida (si el canal ya está abierto).
+function sendCameraState(current) {
+  const hasVideo = current.stream?.getVideoTracks().length > 0;
+  if (current.channel?.readyState === "open") {
+    current.channel.send(JSON.stringify({ camera: Boolean(current.cameraOn && hasVideo) }));
+  }
 }

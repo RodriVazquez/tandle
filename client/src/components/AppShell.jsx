@@ -1,53 +1,30 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useI18n } from "../i18n/index.jsx";
+import TabIcon, { TABS } from "./NavTabs.jsx";
 import PageTransition from "./PageTransition.jsx";
+import TopBar from "./topbar/TopBar.jsx";
 
-const ICON_PATHS = {
-  discover: ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z", "M15.5 8.5l-2 5-5 2 2-5z"],
-  friends: [
-    "M12.2 9a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0Z",
-    "M3.5 19c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5",
-    "M19.5 9.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z",
-    "M16 14c3 0 5 1.8 5 4.8",
-  ],
-  practice: [
-    "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z",
-  ],
-  profile: ["M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z", "M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"],
-};
+// Pantallas que en tablet y escritorio usan todo el ancho (las demás siguen en la columna de 480px
+// del celular). Se agregan a medida que cada pantalla tiene su versión de escritorio.
+const WIDE_PATHS = new Set([
+  "/descubrir",
+  "/practicar",
+  "/practicar/tarjetas",
+  "/practicar/tutor",
+  "/amigos",
+  "/perfil",
+  "/admin",
+]);
 
-const TABS = [
-  { to: "/descubrir", key: "nav.discover", icon: "discover" },
-  { to: "/amigos", key: "nav.friends", icon: "friends" },
-  { to: "/practicar", key: "nav.practice", icon: "practice" },
-  { to: "/perfil", key: "nav.profile", icon: "profile" },
-];
+// Mismos colores que la barra de escritorio (TopBar): la pestaña activa en el color del texto y peso
+// 800, con la marca de acento pegada al borde; las otras en gris.
+// Administración se abre desde Perfil: ahí la pestaña Perfil sigue marcada.
+const TAB_ALIASES = { "/perfil": ["/admin"] };
 
-function TabIcon({ name }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="h-6 w-6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {ICON_PATHS[name].map((d) => (
-        <path key={d} d={d} />
-      ))}
-    </svg>
-  );
-}
-
-// Pestaña activa: color de acento de la barra (más intenso en el tema claro), peso 800 y una
-// marca fina del mismo color pegada al borde superior.
 function tabClass({ isActive }) {
   const base =
     "group relative flex min-h-14 flex-1 flex-col items-center gap-0.5 pt-3.5 text-xs transition-colors duration-200 ease-out active:opacity-70";
-  return `${base} ${isActive ? "font-extrabold text-nav-active-text" : "font-semibold text-text-muted hover:text-text"}`;
+  return `${base} ${isActive ? "font-extrabold text-text" : "font-semibold text-text-muted hover:text-text"}`;
 }
 
 export function TabPlaceholder({ titleKey }) {
@@ -74,6 +51,9 @@ export function NotFound() {
 
 export default function AppShell() {
   const { t } = useI18n();
+  const { pathname } = useLocation();
+  // La ficha de cada amigo (/amigos/:id) también usa todo el ancho.
+  const wide = WIDE_PATHS.has(pathname) || pathname.startsWith("/amigos/");
   return (
     <div className="min-h-dvh bg-bg text-text">
       <a
@@ -82,9 +62,12 @@ export default function AppShell() {
       >
         {t("common.skip")}
       </a>
+      <TopBar />
       <main
         id="contenido"
-        className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-7.5 pb-22"
+        className={`mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-7.5 pb-22 md:min-h-[calc(100dvh-4.5rem-1px)] md:pt-9 md:pb-12 ${
+          wide ? "md:max-w-350 md:px-6 lg:px-8" : ""
+        }`}
       >
         <PageTransition className="flex flex-1 flex-col">
           <Outlet />
@@ -92,27 +75,36 @@ export default function AppShell() {
       </main>
       <nav
         aria-label={t("nav.label")}
-        className="fixed inset-x-0 bottom-0 border-t-2 border-border bg-bg pb-3.5"
+        className="fixed inset-x-0 bottom-0 border-t border-border bg-raised pb-3.5 md:hidden"
       >
         <ul className="mx-auto flex w-full max-w-[480px] px-5">
-          {TABS.map((tab) => (
-            <li key={tab.to} className="flex flex-1">
-              <NavLink to={tab.to} className={tabClass}>
-                {({ isActive }) => (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className={`absolute -top-0.5 h-1 w-7.5 rounded-b-sm bg-nav-active transition-transform duration-300 ease-smooth ${
-                        isActive ? "scale-x-100" : "scale-x-0"
-                      }`}
-                    />
-                    <TabIcon name={tab.icon} />
-                    <span>{t(tab.key)}</span>
-                  </>
-                )}
-              </NavLink>
-            </li>
-          ))}
+          {TABS.map((tab) => {
+            const alias = (TAB_ALIASES[tab.to] ?? []).some((path) => pathname.startsWith(path));
+            return (
+              <li key={tab.to} className="flex flex-1">
+                <NavLink
+                  to={tab.to}
+                  className={({ isActive }) => tabClass({ isActive: isActive || alias })}
+                >
+                  {({ isActive: linkActive }) => {
+                    const isActive = linkActive || alias;
+                    return (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -top-0.5 h-1 w-7.5 rounded-b-sm bg-nav-active transition-transform duration-300 ease-smooth ${
+                            isActive ? "scale-x-100" : "scale-x-0"
+                          }`}
+                        />
+                        <TabIcon name={tab.icon} />
+                        <span>{t(tab.key)}</span>
+                      </>
+                    );
+                  }}
+                </NavLink>
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </div>

@@ -136,15 +136,6 @@ describe("traducciones contextuales en la sesión", () => {
     expect(notInMessage.status).toBe(422);
     expect(notInMessage.body.error.code).toBe("VALIDATION_ERROR");
 
-    const closed = await openSession({ ended: true });
-    const closedAgent = await loginAgent(app, closed.learner);
-    const finished = await translate(closedAgent, {
-      sessionId: closed.session.id,
-      messageId: closed.messages[0].id,
-    });
-    expect(finished.status).toBe(409);
-    expect(finished.body.error.code).toBe("SESSION_ENDED");
-
     const noKey = await loginAgent(createApp({ aiClient: null }), learner);
     const missing = await translate(noKey, { sessionId: session.id, messageId: messages[0].id });
     expect(missing.status).toBe(503);
@@ -152,6 +143,17 @@ describe("traducciones contextuales en la sesión", () => {
 
     expect(client.messages.create).not.toHaveBeenCalled();
     expect(await usageRows(learner.id)).toHaveLength(0);
+  });
+
+  it("también traduce mensajes de una sesión terminada (historial con un amigo)", async () => {
+    const client = fakeClient();
+    const app = createApp({ aiClient: client });
+    const { learner, session, messages } = await openSession({ ended: true });
+    const agent = await loginAgent(app, learner);
+    const res = await translate(agent, { sessionId: session.id, messageId: messages[1].id });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject(ANSWER);
+    expect(await usageRows(learner.id)).toHaveLength(1);
   });
 
   it("si el proveedor falla, declina o no devuelve JSON válido, responde 503 y no descuenta", async () => {

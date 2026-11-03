@@ -1,8 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { useI18n } from "../../i18n/index.jsx";
-import { api } from "../../lib/api.js";
-import { applyTheme } from "../../lib/theme.js";
+import { usePreferences } from "../../lib/usePreferences.js";
+import MotionSwitch from "./MotionSwitch.jsx";
 
 const THEMES = [
   { value: "system", key: "profile.theme.system" },
@@ -16,35 +14,27 @@ const UI_LANGUAGES = [
   { value: "en", label: "English" },
 ];
 
-// Tema e idioma de la interfaz: se aplican al instante y se guardan en el perfil.
-export default function PreferencesSection({ user }) {
-  const { t, lang, setLang } = useI18n();
-  const queryClient = useQueryClient();
-  const save = useMutation({
-    mutationFn: (body) => api.patch("/api/me/profile", body),
-    onSuccess: (data) => queryClient.setQueryData(["me"], data.user),
-  });
-
-  // Lo elegido se refleja al instante (la píldora se desliza sin esperar al servidor).
-  const [selected, setSelected] = useState(user.theme);
+// Tema e idioma de la interfaz: se aplican al instante y se guardan en el perfil (usePreferences,
+// el mismo que usa la barra superior de escritorio). `plain`: tarjeta con el fondo de la página
+// (escritorio) en lugar de la celeste; `children` va al pie (cerrar sesión, eliminar cuenta).
+export default function PreferencesSection({ user, plain = false, children }) {
+  const { t, lang } = useI18n();
+  const { chooseTheme, chooseLanguage, error } = usePreferences();
+  const selected = user.theme;
   const selectedIndex = Math.max(
     0,
     THEMES.findIndex((option) => option.value === selected),
   );
 
-  function chooseTheme(theme) {
-    setSelected(theme);
-    applyTheme(theme);
-    save.mutate({ theme });
-  }
-
-  function chooseLanguage(uiLanguage) {
-    setLang(uiLanguage);
-    save.mutate({ uiLanguage });
-  }
-
   return (
-    <section data-theme="light" className="tm-card flex flex-col gap-3.5 bg-sky p-5">
+    <section
+      data-theme={plain ? undefined : "light"}
+      className={
+        plain
+          ? "flex h-full min-h-0 flex-col gap-3.5 overflow-y-auto rounded-card border border-border bg-raised p-5 shadow-soft short:gap-2 xl:p-6"
+          : "tm-card flex flex-col gap-3.5 bg-sky p-5"
+      }
+    >
       <h2 className="tm-section">{t("profile.preferences")}</h2>
       <div className="flex flex-col gap-2">
         <span id="profile-theme-label" className="text-sm font-bold text-text-muted">
@@ -53,13 +43,13 @@ export default function PreferencesSection({ user }) {
         <div
           role="radiogroup"
           aria-labelledby="profile-theme-label"
-          className="group relative grid grid-cols-3 gap-1 rounded-button bg-cream/55 p-1"
+          className={`group relative grid grid-cols-3 gap-1 rounded-button p-1 ${plain ? "border border-border" : "bg-cream/55"}`}
         >
           {/* Píldora amarilla que se desliza hasta la opción elegida. El marco de foco (sólo con teclado)
               va en la píldora, así se mueve junto con ella. */}
           <span
             aria-hidden="true"
-            className="absolute top-1 bottom-1 left-1 rounded-2xl bg-mustard outline-offset-2 transition-transform duration-400 ease-smooth group-has-[input:focus-visible]:outline-3 group-has-[input:focus-visible]:outline-orange"
+            className={`absolute top-1 bottom-1 left-1 rounded-2xl ${plain ? "bg-primary-strong" : "bg-mustard"} outline-offset-2 transition-transform duration-400 ease-smooth group-has-[input:focus-visible]:outline-3 group-has-[input:focus-visible]:outline-orange`}
             style={{
               width: "calc((100% - 1rem) / 3)",
               transform: `translateX(calc(${selectedIndex * 100}% + ${selectedIndex * 0.25}rem))`,
@@ -70,8 +60,10 @@ export default function PreferencesSection({ user }) {
             return (
               <label
                 key={option.value}
-                className={`relative flex min-h-12 cursor-pointer items-center justify-center rounded-2xl px-2 text-center transition-colors duration-200 ease-out ${
-                  checked ? "font-extrabold text-ink" : "font-bold text-text/75 hover:text-ink"
+                className={`relative flex min-h-12 cursor-pointer ${plain ? "short:min-h-10" : ""} items-center justify-center rounded-2xl px-2 text-center transition-colors duration-200 ease-out ${
+                  checked
+                    ? `font-extrabold ${plain ? "text-on-primary" : "text-ink"}`
+                    : `font-bold ${plain ? "text-text-muted hover:text-text" : "text-text/75 hover:text-ink"}`
                 }`}
               >
                 <input
@@ -96,7 +88,7 @@ export default function PreferencesSection({ user }) {
           <select
             id="profile-ui-language"
             lang={lang}
-            className="tm-field w-full cursor-pointer appearance-none border-outline pr-12 font-semibold"
+            className={`tm-field w-full cursor-pointer appearance-none border-outline pr-12 font-semibold ${plain ? "short:min-h-11 short:py-2" : ""}`}
             value={user.uiLanguage}
             onChange={(event) => chooseLanguage(event.target.value)}
           >
@@ -120,11 +112,13 @@ export default function PreferencesSection({ user }) {
           </svg>
         </div>
       </div>
-      {save.error && (
+      <MotionSwitch plain={plain} />
+      {error && (
         <p role="alert" className="font-semibold text-danger">
           {t("common.error")}
         </p>
       )}
+      {children}
     </section>
   );
 }

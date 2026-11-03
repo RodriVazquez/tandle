@@ -9,7 +9,7 @@ import { closeDb, createMatch, createReadyUser, db, loginContext } from "./helpe
 test.beforeAll(() => db.initialize());
 test.afterAll(closeDb);
 
-test("traducir una palabra, el mensaje entero y llegar al límite", async ({ browser }) => {
+test("traducir un mensaje en la burbuja, ocultarlo y llegar al límite", async ({ browser }) => {
   const a = await createReadyUser({ native: "en", learning: "es", displayName: "Amy Traduce" });
   const b = await createReadyUser({ native: "es", learning: "en", displayName: "Beto Traduce" });
   await createMatch(a, b);
@@ -35,38 +35,50 @@ test("traducir una palabra, el mensaje entero y llegar al límite", async ({ bro
   await pageA.getByRole("button", { name: "Enviar", exact: true }).click();
   await expect(pageB.getByText("I went to the river bank!")).toBeVisible();
 
-  // B abre la hoja sobre el mensaje de A: ve las palabras sin puntuación y "Todo el mensaje".
-  await pageB.getByRole("button", { name: "Traducir «I went to the river bank!»" }).click();
-  const sheet = pageB.getByRole("dialog", { name: "Traducir" });
-  await expect(sheet).toBeVisible();
-  for (const word of ["went", "river", "bank"]) {
-    await expect(sheet.getByRole("button", { name: word, exact: true })).toBeVisible();
-  }
-
-  // Traducción de una palabra (respuesta simulada): se ve con su nota y el cupo restante.
+  // B toca el botón de traducir del mensaje de A (respuesta simulada): la traducción aparece
+  // dentro de la misma burbuja. Se pide el mensaje entero.
   const sent = [];
   await pageB.route("**/api/ai/translations", async (route) => {
     sent.push(route.request().postDataJSON());
     await route.fulfill({
       json: {
         data: {
-          text: "bank",
-          translation: "orilla",
-          note: "Acá es el borde del río.",
+          text: "I went to the river bank!",
+          translation: "¡Fui a la orilla del río!",
+          note: null,
           usage: { dailyLimit: 10, remainingToday: 9, resetAt: new Date().toISOString() },
         },
       },
     });
   });
-  await sheet.getByRole("button", { name: "bank", exact: true }).click();
-  const result = sheet.getByTestId("translation-result");
-  await expect(result).toContainText("orilla");
-  await expect(result).toContainText("Acá es el borde del río.");
-  await expect(result).toContainText("Te quedan 9 traducciones hoy");
+  const first = pageB.getByTestId("message").filter({ hasText: "I went to the river bank!" });
+  const translateFirst = first.getByRole("button", {
+    name: "Traducir «I went to the river bank!»",
+  });
+  await translateFirst.click();
+  await expect(first.getByTestId("translation-result")).toHaveText("¡Fui a la orilla del río!");
+  await expect(translateFirst).toHaveAttribute("aria-pressed", "true");
   const messageId = (await db("session_messages").where({ session_id: sessionId }).first()).id;
-  expect(sent).toEqual([{ sessionId, messageId, text: "bank" }]);
+  expect(sent).toEqual([{ sessionId, messageId }]);
 
-  // Cupo agotado (respuesta simulada): aviso con la hora y la sugerencia de Plus.
+  // Tocarlo de nuevo oculta la traducción sin volver a pedirla; vuelve a verse al tocarlo otra vez.
+  await translateFirst.click();
+  await expect(first.getByTestId("translation-result")).toHaveCount(0);
+  await translateFirst.click();
+  await expect(first.getByTestId("translation-result")).toBeVisible();
+  expect(sent).toHaveLength(1);
+
+  // Tocar en otra parte de la pantalla (no en el campo para escribir) también la oculta.
+  await pageB.getByLabel("Mensaje").click();
+  await expect(first.getByTestId("translation-result")).toBeVisible();
+  await pageB.getByTestId("session-language").click();
+  await expect(first.getByTestId("translation-result")).toHaveCount(0);
+
+  // Cupo agotado (respuesta simulada) en otro mensaje: aviso con la hora y la sugerencia de Plus.
+  await pageA.getByLabel("Mensaje").fill("See you tomorrow");
+  await pageA.getByRole("button", { name: "Enviar", exact: true }).click();
+  const second = pageB.getByTestId("message").filter({ hasText: "See you tomorrow" });
+  await expect(second).toBeVisible();
   await pageB.unroute("**/api/ai/translations");
   await pageB.route("**/api/ai/translations", (route) =>
     route.fulfill({
@@ -80,19 +92,21 @@ test("traducir una palabra, el mensaje entero y llegar al límite", async ({ bro
       },
     }),
   );
-  await sheet.getByRole("button", { name: "river", exact: true }).click();
-  await expect(sheet.getByRole("alert")).toContainText("Llegaste al límite de traducciones de hoy");
-  await expect(sheet.getByRole("alert")).toContainText("Con Plus tienes 50 por día.");
+  await second.getByRole("button", { name: "Traducir «See you tomorrow»" }).click();
+  await expect(second.getByRole("alert")).toContainText(
+    "Llegaste al límite de traducciones de hoy",
+  );
+  await expect(second.getByRole("alert")).toContainText("Con Plus tienes 50 por día.");
 
-  // Sin clave de IA (servidor real): "no disponible", y no se descontó nada.
+  // Tocar en otra parte de la pantalla oculta el aviso.
+  await pageB.getByTestId("session-language").click();
+  await expect(second.getByRole("alert")).toHaveCount(0);
+
+  // Sin clave de IA (servidor real): al reintentar, "no disponible", y no se descontó nada.
   await pageB.unroute("**/api/ai/translations");
-  await sheet.getByRole("button", { name: "Todo el mensaje" }).click();
-  await expect(sheet.getByRole("alert")).toHaveText("La traducción no está disponible ahora.");
+  await second.getByRole("button", { name: "Traducir «See you tomorrow»" }).click();
+  await expect(second.getByRole("alert")).toHaveText("La traducción no está disponible ahora.");
   expect(await db("ai_usage").where({ user_id: b.id })).toHaveLength(0);
-
-  // Escape cierra la hoja.
-  await pageB.keyboard.press("Escape");
-  await expect(sheet).toHaveCount(0);
 
   await contextA.close();
   await contextB.close();

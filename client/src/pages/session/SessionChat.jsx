@@ -1,88 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import SendButton from "../../components/SendButton.jsx";
 import { useI18n } from "../../i18n/index.jsx";
-import TranslateSheet from "./TranslateSheet.jsx";
+import ChatMessage from "./ChatMessage.jsx";
+import ChatNotice from "./ChatNotice.jsx";
+import { useTranslations } from "./useTranslations.js";
 
 const MAX_LENGTH = 1000;
 
-// Burbuja: las propias en lila a la derecha; las del compañero en la superficie, a la izquierda,
-// con su personaje al lado del primer mensaje de cada tanda.
-function Message({ message, mine, showAvatar, partnerAvatar, onTranslate }) {
-  const { t } = useI18n();
-  // Los mensajes de texto se pueden traducir con IA (palabra o mensaje entero).
-  const translate = message.kind === "text" && onTranslate && (
-    <button
-      type="button"
-      onClick={() => onTranslate(message)}
-      aria-label={t("translate.open", { text: message.body })}
-      className={`min-h-11 px-1 text-sm font-bold text-text-muted underline underline-offset-4 hover:text-text ${
-        mine ? "self-end" : "self-start"
-      }`}
-    >
-      {t("translate.action")}
-    </button>
-  );
-  const bubble = (
-    <div
-      className={`rounded-bubble px-4 py-3 text-lg leading-snug ${
-        mine ? "rounded-br-sm bg-lilac text-ink" : "rounded-bl-sm bg-surface text-text"
-      }`}
-    >
-      {message.kind === "voice" ? (
-        <VoiceMessage message={message} />
-      ) : (
-        <p className="whitespace-pre-wrap break-words">{message.body}</p>
-      )}
-    </div>
-  );
-  if (mine) {
-    return (
-      <li
-        data-testid="message"
-        data-kind={message.kind}
-        className="flex max-w-4/5 flex-col self-end"
-      >
-        {bubble}
-        {translate}
-      </li>
-    );
-  }
-  return (
-    <li
-      data-testid="message"
-      data-kind={message.kind}
-      className="flex max-w-11/12 flex-col self-start"
-    >
-      {/* El personaje queda al pie de la burbuja; "Traducir" va debajo, alineado con ella. */}
-      <div className="flex items-end gap-2">
-        <span aria-hidden="true" className="flex w-9.5 shrink-0 justify-center">
-          {showAvatar && partnerAvatar && <img src={partnerAvatar} alt="" className="w-9.5" />}
-        </span>
-        {bubble}
-      </div>
-      {translate && <div className="pl-11.5">{translate}</div>}
-    </li>
-  );
-}
-
-// Nota de voz: el audio se sirve por la ruta con guarda (sólo participantes).
-function VoiceMessage({ message }) {
-  const { t } = useI18n();
-  return (
-    <audio
-      controls
-      preload="metadata"
-      aria-label={t("voice.note")}
-      src={`/api/sessions/${message.sessionId}/voice/${message.id}`}
-      className="max-w-full"
-    >
-      <track kind="captions" />
-    </audio>
-  );
-}
-
 // Lista de mensajes y campo para escribir. `onSend(body)` devuelve el ack del servidor.
+// `desktop`: sin márgenes propios y con el botón de enviar rectangular; `extra` va entre el campo y
+// el botón de enviar (la nota de voz en escritorio).
+// `swap` (celular): el micrófono y el botón de enviar se turnan en el mismo lugar según haya texto.
+// `notices`: avisos del sistema ({ id, at, key }, por ejemplo el fin de la videollamada) que se
+// intercalan con los mensajes por hora, centrados.
+// `scrollbar={false}` (celular): la lista se desplaza igual, pero sin la barrita a la vista.
+// `tool`: un botón fijo entre el campo y el micrófono/enviar (la estrellita de sugerencias en celular).
+// `above`: algo justo encima del campo (la sugerencia en celular). Si es una función, recibe
+// `useText(text)`, que pone ese texto en el campo para editarlo o mandarlo.
 export default function SessionChat({
+  desktop = false,
+  extra = null,
+  tool = null,
+  notices = [],
+  partnerName,
+  scrollbar = true,
+  above = null,
+  swap = false,
   sessionId,
   messages,
   meId,
@@ -93,13 +36,38 @@ export default function SessionChat({
 }) {
   const { t } = useI18n();
   const [body, setBody] = useState("");
+  const input = useRef(null);
+  const hasText = body.trim() !== "";
+  function useText(text) {
+    setBody(text);
+    input.current?.focus();
+  }
   const [sending, setSending] = useState(false);
   const [errorKey, setErrorKey] = useState(null);
   const listEnd = useRef(null);
-  const [translating, setTranslating] = useState(null);
+  const translations = useTranslations(sessionId);
+  const { closeAll } = translations;
+  const form = useRef(null);
+  // Un toque fuera de los botones de traducir y del campo para escribir oculta las traducciones.
+  useEffect(() => {
+    function onPointer(event) {
+      if (event.target.closest?.("[data-translate]") || form.current?.contains(event.target)) {
+        return;
+      }
+      closeAll();
+    }
+    document.addEventListener("pointerdown", onPointer);
+    return () => document.removeEventListener("pointerdown", onPointer);
+  }, [closeAll]);
 
-  // Al llegar un mensaje nuevo, la lista se desplaza hasta el último.
-  const count = messages.length;
+  // Mensajes y avisos en una sola línea de tiempo, ordenados por hora (los avisos van centrados).
+  const timeline = [
+    ...messages.map((message) => ({ message, at: Date.parse(message.createdAt) || 0 })),
+    ...notices.map((notice) => ({ notice, at: notice.at })),
+  ].sort((a, b) => a.at - b.at);
+
+  // Al llegar un mensaje o un aviso nuevo, la lista se desplaza hasta el último.
+  const count = timeline.length;
   useEffect(() => {
     if (count > 0) {
       listEnd.current?.scrollIntoView({ block: "end" });
@@ -125,30 +93,53 @@ export default function SessionChat({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <ul className="flex flex-1 flex-col justify-end gap-2 overflow-y-auto" aria-live="polite">
-        {messages.length === 0 && (
+      <ul
+        className={`flex flex-1 flex-col gap-2 overflow-y-auto ${
+          !scrollbar
+            ? "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            : desktop
+              ? // Margen a la derecha para la barrita: en Mac se dibuja encima del contenido.
+                "tm-scroll pr-3.5"
+              : "justify-end"
+        }`}
+        aria-live="polite"
+      >
+        {/* En escritorio los mensajes arrancan abajo (como un chat) y la lista baja con scroll. */}
+        {desktop && <li aria-hidden="true" className="mt-auto" />}
+        {timeline.length === 0 && (
           <li className="self-center text-sm font-semibold text-text-muted">
             {t("session.noMessages")}
           </li>
         )}
-        {messages.map((message, index) => (
-          <Message
-            key={message.id}
-            message={message}
-            mine={message.senderId === meId}
-            showAvatar={messages[index - 1]?.senderId !== message.senderId}
-            partnerAvatar={partnerAvatar}
-            onTranslate={sessionId ? setTranslating : null}
-          />
-        ))}
+        {timeline.map(({ message, notice }, index) =>
+          notice ? (
+            <ChatNotice key={notice.id} notice={notice} partnerName={partnerName} />
+          ) : (
+            <ChatMessage
+              key={message.id}
+              message={message}
+              mine={message.senderId === meId}
+              showAvatar={timeline[index - 1]?.message?.senderId !== message.senderId}
+              partnerAvatar={partnerAvatar}
+              translation={translations.stateOf(message)}
+              onTranslate={sessionId ? translations.toggle : null}
+            />
+          ),
+        )}
         <li ref={listEnd} aria-hidden="true" />
       </ul>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-1 pt-3.5 pb-5.5">
+      {typeof above === "function" ? above(useText) : above}
+      <form
+        ref={form}
+        onSubmit={handleSubmit}
+        className={`flex flex-col gap-1 ${desktop ? "" : "pt-3.5 pb-5.5"}`}
+      >
         <label htmlFor="session-message" className="sr-only">
           {t("session.message")}
         </label>
         <div className="flex items-center gap-2.5">
           <input
+            ref={input}
             id="session-message"
             type="text"
             maxLength={MAX_LENGTH}
@@ -159,10 +150,40 @@ export default function SessionChat({
             placeholder={languageName ? t("session.placeholder", { language: languageName }) : ""}
             className="tm-field min-w-0 flex-1 border-field"
           />
-          <SendButton
-            label={t("session.send")}
-            disabled={disabled || sending || body.trim() === ""}
-          />
+          {tool}
+          {swap ? (
+            // Celular, como en WhatsApp: sin texto se ve el micrófono; al escribir, el micrófono se va
+            // (se achica y se apaga) y aparece el botón de enviar en el mismo lugar.
+            <div className="relative h-12 w-12 shrink-0">
+              <div
+                inert={hasText}
+                aria-hidden={hasText}
+                className={`absolute inset-0 transition-[scale,opacity] duration-200 ease-out ${
+                  hasText ? "pointer-events-none scale-50 opacity-0" : "scale-100 opacity-100"
+                }`}
+              >
+                {extra}
+              </div>
+              <div
+                inert={!hasText}
+                aria-hidden={!hasText}
+                className={`absolute inset-0 transition-[scale,opacity] duration-200 ease-out ${
+                  hasText ? "scale-100 opacity-100" : "pointer-events-none scale-50 opacity-0"
+                }`}
+              >
+                <SendButton small label={t("session.send")} disabled={disabled || sending} />
+              </div>
+            </div>
+          ) : (
+            <>
+              {extra}
+              <SendButton
+                label={t("session.send")}
+                disabled={disabled || sending || body.trim() === ""}
+                square={desktop}
+              />
+            </>
+          )}
         </div>
         {body.length > MAX_LENGTH - 100 && (
           <p className="text-right text-sm text-text-muted">
@@ -175,13 +196,6 @@ export default function SessionChat({
           </p>
         )}
       </form>
-      {translating && (
-        <TranslateSheet
-          sessionId={sessionId}
-          message={translating}
-          onClose={() => setTranslating(null)}
-        />
-      )}
     </div>
   );
 }

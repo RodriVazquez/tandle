@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import BackLink from "../../components/BackLink.jsx";
+import AuthLayout from "../../components/AuthLayout.jsx";
+import BirthDateInput from "../../components/BirthDateInput.jsx";
+import { CHARACTERS } from "../../components/characters.js";
 import FieldHint from "../../components/FieldHint.jsx";
 import PasswordInput from "../../components/PasswordInput.jsx";
 import { useI18n } from "../../i18n/index.jsx";
@@ -10,10 +12,17 @@ import { api } from "../../lib/api.js";
 export const route = { path: "/registro", layout: "bare", guard: "public" };
 
 const FIELDS = [
-  { name: "email", type: "email", autoComplete: "email" },
-  { name: "password", type: "password", autoComplete: "new-password", minLength: 8 },
-  { name: "displayName", type: "text", autoComplete: "nickname", maxLength: 40 },
-  { name: "birthDate", type: "date", autoComplete: "bday" },
+  {
+    name: "displayName",
+    type: "text",
+    autoComplete: "nickname",
+    maxLength: 40,
+    placeholder: "auth.register.displayNamePlaceholder",
+  },
+  { name: "email", type: "email", autoComplete: "email", placeholder: "auth.emailPlaceholder" },
+  // En escritorio, contraseña y fecha van lado a lado (`half`).
+  { name: "password", type: "password", autoComplete: "new-password", minLength: 8, half: true },
+  { name: "birthDate", type: "date", autoComplete: "bday", half: true },
 ];
 
 const ERROR_KEYS = {
@@ -55,18 +64,35 @@ export default function RegisterPage() {
   const errorKey = register.error ? (ERROR_KEYS[register.error.code] ?? "common.error") : null;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-5 px-4 pt-6 pb-6">
-      <div className="flex items-center gap-1">
-        <BackLink to="/" label={t("auth.back")} inline />
-        <h1 className="tm-title">{t("auth.register.title")}</h1>
-      </div>
-      <form className="flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
+    <AuthLayout
+      title={t("auth.register.title")}
+      subtitle={t("auth.register.subtitle")}
+      headline={t("auth.register.headline")}
+      panel="bg-mustard"
+      character={CHARACTERS.ceri}
+      characterPlace="-right-[13%] -bottom-[10%]"
+    >
+      <form
+        className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-x-4 lg:gap-y-[clamp(0.375rem,1.6dvh,0.75rem)]"
+        onSubmit={handleSubmit}
+        noValidate
+      >
         {FIELDS.map((field) => {
           const id = `register-${field.name}`;
           const hasError = Boolean(fieldErrors[field.name]);
-          const Field = field.type === "password" ? PasswordInput : "input";
+          const Field =
+            field.type === "password"
+              ? PasswordInput
+              : field.type === "date"
+                ? BirthDateInput
+                : "input";
           return (
-            <div key={field.name} className="flex flex-col gap-2.5">
+            <div
+              key={field.name}
+              className={`flex min-w-0 flex-col gap-2.5 lg:gap-[clamp(0.25rem,1.2dvh,0.625rem)] ${
+                field.half ? "" : "lg:col-span-2"
+              }`}
+            >
               <label htmlFor={id} className="font-semibold">
                 {t(`auth.register.${field.name}`)}
               </label>
@@ -89,13 +115,18 @@ export default function RegisterPage() {
                   autoComplete={field.autoComplete}
                   minLength={field.minLength}
                   maxLength={field.maxLength}
+                  placeholder={field.placeholder ? t(field.placeholder) : undefined}
                   required
                   aria-invalid={hasError}
                   aria-describedby={hasError ? `${id}-error` : undefined}
                   className={input}
                   value={values[field.name]}
                   onChange={(event) =>
-                    setValues((current) => ({ ...current, [field.name]: event.target.value }))
+                    setValues((current) => ({
+                      ...current,
+                      // BirthDateInput devuelve la fecha ISO directamente.
+                      [field.name]: typeof event === "string" ? event : event.target.value,
+                    }))
                   }
                 />
                 {field.name === "password" && (
@@ -111,24 +142,27 @@ export default function RegisterPage() {
           );
         })}
         {errorKey && (
-          <p role="alert" className="text-danger">
+          <p role="alert" className="text-danger lg:col-span-2">
             {t(errorKey)}
           </p>
         )}
         <button
           type="submit"
           disabled={register.isPending}
-          className="tm-btn bg-primary-strong text-on-primary"
+          className="tm-btn bg-primary-strong text-on-primary lg:col-span-2 lg:mt-1"
         >
           {t("auth.register.submit")}
         </button>
       </form>
-      <Link
-        to="/entrar"
-        className="-mt-2 inline-flex min-h-11 items-center justify-center font-bold transition-opacity duration-200 hover:opacity-70"
-      >
-        {t("auth.register.haveAccount")}
-      </Link>
-    </main>
+      <p className="-mt-2 inline-flex min-h-11 items-center justify-center gap-1.5 text-lg text-text-muted">
+        {t("auth.register.haveAccountQuestion")}
+        <Link
+          to="/entrar"
+          className="font-bold text-text underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
+        >
+          {t("auth.register.login")}
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

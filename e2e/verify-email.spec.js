@@ -14,7 +14,7 @@ function yearsAgo(years) {
 
 async function fillRegister(page, { email, birthDate }) {
   await page.goto("/registro");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Correo electrónico").fill(email);
   await page.getByLabel("Contraseña").fill("password-123");
   await page.getByLabel("Nombre visible").fill("Persona E2E");
   await page.getByLabel("Fecha de nacimiento").fill(birthDate);
