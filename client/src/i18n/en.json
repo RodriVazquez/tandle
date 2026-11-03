@@ -142,9 +142,8 @@
   "placement.title": "Placement test",
   "placement.progress": "Question {current} of {total}",
   "placement.seeResult": "See result",
-  "placement.resultTitle": "Your level",
-  "placement.score": "You got {score} of {total} questions right.",
-  "placement.goDiscover": "Go to Discover",
+  "placement.resultTitle": "Test result",
+  "placement.score": "{score} of {total} correct answers",
   "level.beginner": "Beginner",
   "level.intermediate": "Intermediate",
   "level.advanced": "Advanced",
@@ -513,5 +512,7 @@
   "friends.moreOne": "1 more friend",
   "friends.moreMany": "{count} more friends",
   "call.status.rejectedByYou": "You declined the video call",
-  "call.status.couldNotConnect": "The video call couldn't connect"
+  "call.status.couldNotConnect": "The video call couldn't connect",
+  "placement.continue": "Continue",
+  "placement.yourLevel": "Your {language} level"
 }
