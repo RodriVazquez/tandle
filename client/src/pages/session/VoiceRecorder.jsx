@@ -3,6 +3,7 @@ import { formatClock } from "../../components/Countdown.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 import { useAudioRecorder } from "../../lib/useAudioRecorder.js";
+import { useReportWhile } from "./usePartnerActivity.js";
 
 // Tope de una nota (el servidor también lo valida: config.uploads.maxVoiceMs).
 const MAX_VOICE_MS = 60 * 1000;
@@ -16,6 +17,8 @@ export default function VoiceRecorder({ sessionId, onSent, compact = false, smal
   const [uploading, setUploading] = useState(false);
   const [errorKey, setErrorKey] = useState(null);
   const recorder = useAudioRecorder({ maxMs: MAX_VOICE_MS, onRecorded: upload });
+  // Mientras graba, el compañero ve "está grabando un audio…".
+  useReportWhile(sessionId, "recording", recorder.recording);
 
   if (!recorder.mimeType) {
     return compact ? null : <p className="text-sm text-text-muted">{t("voice.unsupported")}</p>;

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 // "Reducir animaciones" (Perfil → Preferencias). Se guarda en el navegador (el servidor no tiene ese
 // dato) y se aplica con data-reduce-motion="true" en <html>: styles.css apaga animaciones y
 // transiciones, igual que con el "reducir movimiento" del sistema.
-const STORAGE_KEY = "tandem.reduceMotion";
+const STORAGE_KEY = "tandle.reduceMotion";
 const listeners = new Set();
 
 function stored() {

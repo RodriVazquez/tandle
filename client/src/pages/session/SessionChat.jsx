@@ -3,6 +3,8 @@ import SendButton from "../../components/SendButton.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import ChatMessage from "./ChatMessage.jsx";
 import ChatNotice from "./ChatNotice.jsx";
+import PartnerActivity from "./PartnerActivity.jsx";
+import { reportActivity, usePartnerActivity } from "./usePartnerActivity.js";
 import { useTranslations } from "./useTranslations.js";
 
 const MAX_LENGTH = 1000;
@@ -46,6 +48,9 @@ export default function SessionChat({
   const [errorKey, setErrorKey] = useState(null);
   const listEnd = useRef(null);
   const translations = useTranslations(sessionId);
+  // "Está escribiendo…" en los dos sentidos: lo que hace el compañero y avisarle lo propio.
+  const partnerActivity = usePartnerActivity(sessionId, meId);
+  useEffect(() => () => reportActivity(sessionId, "idle"), [sessionId]);
   const { closeAll } = translations;
   const form = useRef(null);
   // Un toque fuera de los botones de traducir y del campo para escribir oculta las traducciones.
@@ -66,13 +71,13 @@ export default function SessionChat({
     ...notices.map((notice) => ({ notice, at: notice.at })),
   ].sort((a, b) => a.at - b.at);
 
-  // Al llegar un mensaje o un aviso nuevo, la lista se desplaza hasta el último.
+  // Al llegar un mensaje, un aviso o el "escribiendo…" del compañero, la lista baja hasta el final.
   const count = timeline.length;
   useEffect(() => {
-    if (count > 0) {
+    if (count > 0 || partnerActivity) {
       listEnd.current?.scrollIntoView({ block: "end" });
     }
-  }, [count]);
+  }, [count, partnerActivity]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -85,6 +90,7 @@ export default function SessionChat({
     setSending(false);
     if (ack?.ok) {
       setBody("");
+      reportActivity(sessionId, "idle");
       setErrorKey(null);
     } else {
       setErrorKey(`session.errors.${ack?.error?.code ?? "INTERNAL"}`);
@@ -126,6 +132,7 @@ export default function SessionChat({
             />
           ),
         )}
+        <PartnerActivity activity={partnerActivity} partnerName={partnerName} />
         <li ref={listEnd} aria-hidden="true" />
       </ul>
       {typeof above === "function" ? above(useText) : above}
@@ -146,7 +153,10 @@ export default function SessionChat({
             autoComplete="off"
             disabled={disabled}
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => {
+              setBody(event.target.value);
+              reportActivity(sessionId, event.target.value.trim() ? "typing" : "idle");
+            }}
             placeholder={languageName ? t("session.placeholder", { language: languageName }) : ""}
             className="tm-field min-w-0 flex-1 border-field"
           />

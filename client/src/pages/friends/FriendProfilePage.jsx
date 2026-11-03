@@ -11,7 +11,7 @@ import { FriendInterests, FriendLanguages } from "./FriendDetails.jsx";
 import FriendProfileCard from "./FriendProfileCard.jsx";
 import FriendSession from "./FriendSession.jsx";
 
-export const route = { path: "/amigos/:userId", layout: "app", guard: "onboarded" };
+export const route = { path: "/amigos/:userId", layout: "app", guard: "placed" };
 
 function BackArrow({ className = "h-5 w-5" }) {
   return (

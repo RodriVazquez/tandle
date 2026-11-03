@@ -3,7 +3,7 @@ import { useI18n } from "../i18n/index.jsx";
 import { useMe } from "./api.js";
 import { startMotion } from "./motion.js";
 
-const STORAGE_KEY = "tandem.theme";
+const STORAGE_KEY = "tandle.theme";
 const PREFERENCES = new Set(["system", "light", "dark"]);
 
 // Mientras la preferencia es "system": la consulta del modo del dispositivo (se guarda acá para

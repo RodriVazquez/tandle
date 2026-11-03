@@ -1,4 +1,4 @@
-# Postgres local para Tandem Match. Las credenciales son las de .env.example (solo desarrollo).
+# Postgres local para Tandle. Las credenciales son las de .env.example (solo desarrollo).
 # Alternativa sin Docker: un Postgres nativo escuchando en localhost:5432 con el usuario
 # tandem/tandem (con permiso CREATEDB) y la base tandem creada.
 services:

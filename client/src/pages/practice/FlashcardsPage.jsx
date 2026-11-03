@@ -11,7 +11,7 @@ import FlashCard from "./FlashCard.jsx";
 import FlashCardDesktop from "./FlashCardDesktop.jsx";
 import FlashcardsSide from "./FlashcardsSide.jsx";
 
-export const route = { path: "/practicar/tarjetas", layout: "app", guard: "onboarded" };
+export const route = { path: "/practicar/tarjetas", layout: "app", guard: "placed" };
 
 const QUEUE_KEY = ["flashcards", "queue"];
 

@@ -17,7 +17,7 @@ const schema = z.object({
   AUTH_RATE_LIMIT_MAX: positiveInt(10),
   MAIL_TRANSPORT: z.enum(["file", "smtp"]).default("file"),
   MAIL_DIR: z.string().default("tmp/mail"),
-  MAIL_FROM: z.string().default("Tandem Match <no-reply@example.com>"),
+  MAIL_FROM: z.string().default("Tandle <no-reply@example.com>"),
   SMTP_HOST: optionalText,
   SMTP_PORT: positiveInt(587),
   SMTP_USER: optionalText,

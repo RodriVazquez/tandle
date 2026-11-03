@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import en from "./en.json";
 import es from "./es.json";
 
-const STORAGE_KEY = "tandem.lang";
+const STORAGE_KEY = "tandle.lang";
 const dictionaries = { es, en };
 
 const I18nContext = createContext(null);

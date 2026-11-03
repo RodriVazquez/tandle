@@ -16,7 +16,7 @@ import SessionMobile from "./SessionMobile.jsx";
 import { useCallIdeas } from "./useCallIdeas.js";
 import { useSession } from "./useSession.js";
 
-export const route = { path: "/sesion/:id", layout: "bare", guard: "onboarded" };
+export const route = { path: "/sesion/:id", layout: "bare", guard: "placed" };
 
 const shell = "mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-4 bg-bg px-5 text-text";
 const backLink = "tm-btn bg-primary-strong text-on-primary";

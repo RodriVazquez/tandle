@@ -1,4 +1,4 @@
-# Gate completo de Tandem Match: Biome, build, Vitest y Playwright contra un Postgres UTF8.
+# Gate completo de Tandle: Biome, build, Vitest y Playwright contra un Postgres UTF8.
 # Lo escribe el agente; el push lo hace el equipo.
 name: CI
 

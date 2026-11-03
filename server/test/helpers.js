@@ -111,7 +111,7 @@ export async function loginAgent(app, user) {
   return agent;
 }
 
-// Cookie "tandem.sid=..." lista para usar como header en un cliente Socket.IO.
+// Cookie "tandle.sid=..." lista para usar como header en un cliente Socket.IO.
 export async function loginCookie(app, user) {
   const body = { email: user.email, password: user.password };
   const res = await request(app).post("/api/auth/login").set(CLIENT_HEADER).send(body);

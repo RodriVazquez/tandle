@@ -193,6 +193,8 @@
   "session.message": "Message",
   "session.send": "Send",
   "session.noMessages": "No messages yet. Say hi!",
+  "session.partnerTyping": "{name} is typing…",
+  "session.partnerRecording": "{name} is recording audio…",
   "session.partnerAway": "Your partner disconnected. Waiting for them to come back:",
   "session.endedTitle": "The session ended",
   "session.ended.completed": "Time's up. Great practice!",

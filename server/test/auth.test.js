@@ -108,7 +108,7 @@ describe("API de autenticación", () => {
     const res = await agent.post("/api/auth/login").set(CLIENT_HEADER).send(body);
     expect(res.status).toBe(200);
     const cookie = (res.headers["set-cookie"] ?? []).find((value) =>
-      value.startsWith("tandem.sid="),
+      value.startsWith("tandle.sid="),
     );
     expect(cookie).toBeDefined();
     expect(cookie).toMatch(/HttpOnly/i);

@@ -149,10 +149,12 @@ export function createAuthRouter(deps = {}) {
   });
 
   router.post("/logout", requireAuth, async (req, res) => {
+    const sessionId = req.sessionID;
     await new Promise((resolve, reject) => {
       req.session.destroy((error) => (error ? reject(error) : resolve()));
     });
-    res.clearCookie("tandem.sid");
+    res.clearCookie("tandle.sid");
+    await req.app.locals.realtime?.disconnectSession(req.user.id, sessionId);
     res.status(204).end();
   });
 

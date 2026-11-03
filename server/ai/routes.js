@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { requireOnboarded } from "../auth/guards.js";
+import { requireOnboarded, requirePlaced } from "../auth/guards.js";
 import { validate } from "../lib/http.js";
 import { createAiClient } from "./gateway.js";
 import { requestSuggestion, suggestionStatus } from "./suggestions.js";
@@ -31,19 +31,19 @@ export function createAiRouter(deps = {}) {
     res.json({ data: { ...tutor, translations } });
   });
 
-  router.post("/ai/sessions", requireOnboarded, async (req, res) => {
+  router.post("/ai/sessions", requirePlaced, async (req, res) => {
     const session = await startSession(client, req.user);
     res.status(201).json({ data: { session } });
   });
 
-  router.post("/ai/sessions/:id/messages", requireOnboarded, async (req, res) => {
+  router.post("/ai/sessions/:id/messages", requirePlaced, async (req, res) => {
     const { id } = validate(idParams, req.params);
     const { content } = validate(messageSchema, req.body);
     const { reply, closed } = await sendMessage(client, req.user, id, content);
     res.json({ data: { reply, closed } });
   });
 
-  router.post("/ai/sessions/:id/end", requireOnboarded, async (req, res) => {
+  router.post("/ai/sessions/:id/end", requirePlaced, async (req, res) => {
     const { id } = validate(idParams, req.params);
     res.json({ data: { session: await endSession(req.user, id, "user") } });
   });

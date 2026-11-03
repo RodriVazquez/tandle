@@ -121,6 +121,39 @@ describe("motor de sesión tándem", () => {
     await emit(socketA, "session:leave", { sessionId });
   });
 
+  it("escribiendo / grabando llega sólo al compañero y no lo manda alguien de afuera", async () => {
+    const { a, socketA, socketB, sessionId } = await openSession();
+    let echoed = false;
+    socketA.on("session:activity", () => {
+      echoed = true;
+    });
+    const toB = waitForEvent(socketB, "session:activity");
+    expect(await emit(socketA, "session:activity", { sessionId, activity: "typing" })).toEqual({
+      ok: true,
+    });
+    expect(await toB).toEqual({ sessionId, userId: a.id, activity: "typing" });
+    const recording = waitForEvent(socketB, "session:activity");
+    await emit(socketA, "session:activity", { sessionId, activity: "recording" });
+    expect((await recording).activity).toBe("recording");
+    expect(echoed).toBe(false);
+
+    expect(await emit(socketA, "session:activity", { sessionId, activity: "dancing" })).toEqual({
+      ok: false,
+      error: { code: "VALIDATION_ERROR" },
+    });
+    const stranger = await createUser();
+    const { socket: socketC } = await connect(stranger);
+    expect(await emit(socketC, "session:activity", { sessionId, activity: "typing" })).toEqual({
+      ok: false,
+      error: { code: "NOT_PARTICIPANT" },
+    });
+    await emit(socketA, "session:leave", { sessionId });
+    expect(await emit(socketA, "session:activity", { sessionId, activity: "typing" })).toEqual({
+      ok: false,
+      error: { code: "SESSION_ENDED" },
+    });
+  });
+
   it("al llegar a la mitad emite session:phase con el segundo idioma a los dos", async () => {
     const { a, socketA, socketB, sessionId } = await openSession();
     const [toA, toB] = await Promise.all([

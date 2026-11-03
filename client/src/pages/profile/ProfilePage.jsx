@@ -12,7 +12,7 @@ import ProfileDesktop from "./ProfileDesktop.jsx";
 import ProfileEditor from "./ProfileEditor.jsx";
 import ProgressSection from "./ProgressSection.jsx";
 
-export const route = { path: "/perfil", layout: "app", guard: "onboarded" };
+export const route = { path: "/perfil", layout: "app", guard: "placed" };
 
 export default function ProfilePage() {
   const { t } = useI18n();

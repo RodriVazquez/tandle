@@ -36,3 +36,13 @@ test("un usuario sin verificar va a /verifica-tu-email", async ({ page }) => {
   await loginThroughUi(page, user);
   await expect(page).toHaveURL(/\/verifica-tu-email$/);
 });
+
+test("sin el test de nivel, cualquier pantalla de la app lleva a /nivel", async ({ page }) => {
+  const user = await createReadyUser({ placed: false });
+  await loginThroughUi(page, user);
+  await expect(page).toHaveURL(/\/nivel$/);
+  for (const path of ["/amigos", "/practicar", "/practicar/tarjetas", "/perfil"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/nivel$/);
+  }
+});

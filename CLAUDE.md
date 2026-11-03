@@ -1,4 +1,4 @@
-# Tandem Match
+# Tandle
 
 App web mobile-first de intercambio de idiomas español↔inglés: match por idiomas complementarios e
 intereses, sesiones tándem de 15 minutos en tiempo real, tarjetas SM-2 y tutor IA con límites.

@@ -9,7 +9,7 @@ import { useMediaQuery } from "../../lib/useMediaQuery.js";
 import TutorChat from "./TutorChat.jsx";
 import TutorDesktop from "./TutorDesktop.jsx";
 
-export const route = { path: "/practicar/tutor", layout: "app", guard: "onboarded" };
+export const route = { path: "/practicar/tutor", layout: "app", guard: "placed" };
 
 const STATUS_KEY = ["ai", "status"];
 const LOCALES = { es: "es-AR", en: "en-US" };

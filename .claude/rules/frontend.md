@@ -30,7 +30,7 @@ paths:
 - Accesibilidad: un `h1` por pantalla, `label` en cada input, botones reales (`<button>`), foco
   visible, objetivos ≥ 44 px (`min-h-11`), estado de presencia como texto accesible además del
   color, diálogos con foco atrapado y Escape para cerrar.
-- El tema se guarda en `localStorage["tandem.theme"]` (`system|light|dark`) y en el perfil; el
+- El tema se guarda en `localStorage["tandle.theme"]` (`system|light|dark`) y en el perfil; el
   script inline de `client/index.html` lo aplica antes del primer pintado. No lo muevas.
 - Usá los `data-testid` y `data-status` del contrato de UI del blueprint (§6): los specs E2E los
   leen.

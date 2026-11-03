@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { requireOnboarded } from "../auth/guards.js";
+import { requirePlaced } from "../auth/guards.js";
 import { config } from "../config.js";
 import { db } from "../db.js";
 import { EVENTS, events } from "../lib/events.js";
@@ -30,7 +30,7 @@ export function createFlashcardsRouter() {
   const router = Router();
 
   // Cola del día: primero las vencidas, después hasta `newPerDay` nuevas por día local.
-  router.get("/flashcards/queue", requireOnboarded, async (req, res) => {
+  router.get("/flashcards/queue", requirePlaced, async (req, res) => {
     const user = req.user;
     const now = new Date();
     const due = await db("flashcard_states as s")
@@ -69,7 +69,7 @@ export function createFlashcardsRouter() {
     });
   });
 
-  router.post("/flashcards/:cardId/review", requireOnboarded, async (req, res) => {
+  router.post("/flashcards/:cardId/review", requirePlaced, async (req, res) => {
     const { cardId } = validate(cardParams, req.params);
     const { grade } = validate(reviewSchema, req.body);
     const userId = req.user.id;

@@ -14,6 +14,10 @@ const messageSchema = z.object({
   sessionId: z.number().int().positive(),
   body: z.string().trim().min(1).max(1000),
 });
+const activitySchema = z.object({
+  sessionId: z.number().int().positive(),
+  activity: z.enum(["typing", "recording", "idle"]),
+});
 const extendResponseSchema = z.object({
   sessionId: z.number().int().positive(),
   accept: z.boolean(),
@@ -264,6 +268,31 @@ export function createSessionEngine({ io, presence, changePresence }) {
         const message = serializeMessage(inserted[0]);
         io.to(sessionRoom(state.id)).emit("session:message", { message });
         reply(ack, { ok: true, message });
+      }),
+    );
+
+    // "Está escribiendo" / "Está grabando un audio": llega seguido mientras dura, así que sólo mira
+    // la sesión en memoria (sin base) y se reenvía únicamente al otro participante. No se guarda.
+    socket.on(
+      "session:activity",
+      safely(async (payload, ack) => {
+        const parsed = activitySchema.safeParse(payload);
+        if (!parsed.success) {
+          replyError(ack, "VALIDATION_ERROR");
+          return;
+        }
+        const { state, error } = openSessionFor(userId, parsed.data.sessionId);
+        if (error) {
+          replyError(ack, error);
+          return;
+        }
+        const otherId = state.participants.find((id) => id !== userId);
+        io.to(userRoom(otherId)).emit("session:activity", {
+          sessionId: state.id,
+          userId,
+          activity: parsed.data.activity,
+        });
+        reply(ack, { ok: true });
       }),
     );
 
