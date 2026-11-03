@@ -66,6 +66,9 @@ test("reportar durante una videollamada la corta y oculta al reportado", async (
   await createMatch(a, e);
   const contextA = await loginContext(browser, a);
   const pageA = await contextA.newPage();
+  // Durante la llamada, el menú "…" está en la tarjeta del chat de escritorio (en celular se cuelga
+  // primero y se reporta desde el chat).
+  await pageA.setViewportSize({ width: 1280, height: 800 });
   await pageA.goto("/amigos");
   const contextE = await loginContext(browser, e);
   const pageE = await contextE.newPage();
@@ -88,8 +91,8 @@ test("reportar durante una videollamada la corta y oculta al reportado", async (
   await expect(pageA.getByRole("button", { name: "Grabar nota de voz" })).toBeVisible();
 
   await pageA.getByRole("button", { name: "Videollamada", exact: true }).click();
-  await pageA.getByRole("button", { name: "Acepto y llamar" }).click();
-  await pageE.getByRole("button", { name: "Acepto y me uno" }).click();
+  await pageA.getByRole("button", { name: "Llamar", exact: true }).click();
+  await pageE.getByRole("button", { name: "Aceptar", exact: true }).click();
   const remote = pageA.getByTestId("remote-video");
   await expect
     .poll(() => remote.evaluate((video) => video.videoWidth), { timeout: 15000 })

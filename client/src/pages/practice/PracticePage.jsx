@@ -4,7 +4,10 @@ import Chevron from "../../components/Chevron.jsx";
 import { CHARACTERS } from "../../components/characters.js";
 import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
-import { api } from "../../lib/api.js";
+import { api, useMe } from "../../lib/api.js";
+import PlanTeaser from "./PlanTeaser.jsx";
+import StreakCard from "./StreakCard.jsx";
+import VocabCard from "./VocabCard.jsx";
 
 export const route = { path: "/practicar", layout: "app", guard: "onboarded" };
 
@@ -13,7 +16,7 @@ function EntryCard({ to, bg, character, title, detail, chip, action }) {
   return (
     <Link
       to={to}
-      className={`tm-card group block min-h-52 flex-1 short:min-h-44 transition-transform duration-200 ease-smooth hover:-translate-y-1 active:scale-99 ${bg}`}
+      className={`tm-card group block min-h-74 flex-1 short:min-h-64 md:min-h-92 transition-transform duration-200 ease-smooth hover:-translate-y-1 active:scale-99 ${bg}`}
     >
       <img
         src={character.src}
@@ -56,7 +59,7 @@ function FlashcardsEntry() {
       bg="bg-mustard"
       character={{
         src: CHARACTERS.rue,
-        className: "-right-1.5 -bottom-17.5 w-62.5 rotate-8 tm-float-soft-a",
+        className: "-right-4 -bottom-17.5 w-62.5 rotate-8 tm-float-soft-a",
       }}
       title={t("practice.flashcards")}
       detail={detail}
@@ -83,7 +86,7 @@ function TutorEntry() {
       bg="bg-sky"
       character={{
         src: CHARACTERS.eden,
-        className: "-right-7.5 -bottom-14.5 w-65.5 -rotate-6 tm-float-soft-b",
+        className: "-right-14 -bottom-14.5 w-65.5 -rotate-6 tm-float-soft-b",
       }}
       title={t("practice.tutor")}
       detail={detail}
@@ -93,13 +96,28 @@ function TutorEntry() {
   );
 }
 
+// Celular: las dos tarjetas grandes una debajo de otra, el vocabulario guardado y el aviso del plan.
+// Tablet y escritorio: las dos tarjetas lado a lado y, debajo, racha, vocabulario y el plan, las
+// tres del mismo tamaño.
 export default function PracticePage() {
   const { t } = useI18n();
+  const { data: user } = useMe();
   return (
-    <div className="flex flex-1 flex-col gap-3.5">
+    <div className="flex flex-1 flex-col gap-3.5 md:gap-6">
       <PageHeader title={t("nav.practice")} streak />
-      <FlashcardsEntry />
-      <TutorEntry />
+      <div className="flex flex-1 flex-col gap-3.5 md:flex-none md:flex-row md:gap-6">
+        <FlashcardsEntry />
+        <TutorEntry />
+      </div>
+      <div className="grid gap-3.5 md:grid-cols-3 md:gap-4 lg:gap-6">
+        <div className="hidden md:block">
+          <StreakCard />
+        </div>
+        <VocabCard />
+        <div>
+          <PlanTeaser plan={user?.plan} />
+        </div>
+      </div>
     </div>
   );
 }

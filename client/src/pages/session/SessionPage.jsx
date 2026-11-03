@@ -1,19 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import Countdown from "../../components/Countdown.jsx";
-import { CHARACTERS, characterImage } from "../../components/characters.js";
-import SafetyMenu from "../../components/SafetyMenu.jsx";
+import { useVideoCall } from "../../call/useVideoCall.js";
+import { CHARACTERS } from "../../components/characters.js";
+import TopBar from "../../components/topbar/TopBar.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api, useMe } from "../../lib/api.js";
+import { socket } from "../../lib/socket.js";
+import { useMediaQuery } from "../../lib/useMediaQuery.js";
+import { useCallNotices } from "./callNotices.js";
 import ExtendModal from "./ExtendModal.jsx";
 import LeaveDialog from "./LeaveDialog.jsx";
-import SessionChat from "./SessionChat.jsx";
-import SessionHeader from "./SessionHeader.jsx";
-import SuggestionCard from "./SuggestionCard.jsx";
+import SessionDesktop from "./SessionDesktop.jsx";
+import SessionMobile from "./SessionMobile.jsx";
+import { useCallIdeas } from "./useCallIdeas.js";
 import { useSession } from "./useSession.js";
-import VideoCallSection from "./VideoCallSection.jsx";
-import VoiceRecorder from "./VoiceRecorder.jsx";
 
 export const route = { path: "/sesion/:id", layout: "bare", guard: "onboarded" };
 
@@ -76,6 +77,19 @@ export default function SessionPage() {
   const [confirmingLeave, setConfirmingLeave] = useState(false);
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: () => api.get("/api/catalog") });
   const friends = useQuery({ queryKey: ["friends"], queryFn: () => api.get("/api/friends") });
+  const desktop = useMediaQuery("(min-width: 1024px)");
+  // La videollamada vive acá, no dentro de la vista de celular o de escritorio: así no se corta si
+  // la pantalla cambia de tamaño (girar la tablet, achicar la ventana) a mitad de la llamada.
+  const call = useVideoCall({ sessionId, socket });
+  const onIdeaShown = useCallIdeas(call, send);
+  // Avisos de la llamada ("La videollamada finalizó"…) que se muestran dentro del chat.
+  const callNotices = useCallNotices(call);
+  // Si la sesión termina con la llamada abierta, se corta también acá.
+  useEffect(() => {
+    if (ended && call.status !== "idle") {
+      call.hangup();
+    }
+  }, [ended, call]);
 
   if (ended) {
     return <Ended reason={ended.reason} />;
@@ -111,37 +125,10 @@ export default function SessionPage() {
   const languageName =
     lang === "en" ? languageInfo?.nameEn : languageInfo?.nameEs?.toLocaleLowerCase("es");
 
-  return (
-    <main className={shell}>
-      <SessionHeader
-        session={state.session}
-        catalog={catalog.data}
-        isHelper={state.session.helperId === me?.id}
-        partnerName={partnerName}
-        onLeave={() => setConfirmingLeave(true)}
-        actions={<SafetyMenu userId={partnerId} name={partnerName} sessionId={sessionId} />}
-      />
-      <SuggestionCard sessionId={sessionId} />
-      <VideoCallSection sessionId={sessionId} />
-      {partnerAway && (
-        <p
-          data-testid="partner-disconnected"
-          role="status"
-          className="rounded-tile border-2 border-terracotta bg-surface p-4 text-sm font-semibold"
-        >
-          {t("session.partnerAway")}{" "}
-          <Countdown deadline={partnerAway.graceEndsAt} className="font-semibold" />
-        </p>
-      )}
-      <SessionChat
-        sessionId={sessionId}
-        messages={state.messages}
-        meId={me?.id}
-        onSend={send}
-        partnerAvatar={partner && !partner.hasPhoto ? characterImage(partner.avatarPreset) : null}
-        languageName={languageName}
-      />
-      <VoiceRecorder sessionId={sessionId} onSent={addMessage} />
+  const isHelper = state.session.helperId === me?.id;
+
+  const dialogs = (
+    <>
       {confirmingLeave && (
         <LeaveDialog onConfirm={confirmLeave} onCancel={() => setConfirmingLeave(false)} />
       )}
@@ -152,6 +139,47 @@ export default function SessionPage() {
           onRespond={respondExtension}
         />
       )}
-    </main>
+    </>
+  );
+
+  const viewProps = {
+    sessionId,
+    state,
+    meId: me?.id,
+    catalog: catalog.data,
+    partner,
+    partnerId,
+    partnerName,
+    isHelper,
+    languageName,
+    partnerAway,
+    onLeave: () => setConfirmingLeave(true),
+    onSend: send,
+    onVoiceSent: addMessage,
+    call,
+    onIdeaShown,
+    callNotices,
+  };
+
+  // Escritorio: tarjeta del chat con el compañero a la izquierda e ideas a la derecha.
+  if (desktop) {
+    return (
+      <div className="min-h-dvh bg-bg text-text">
+        <TopBar />
+        <main className="mx-auto h-[calc(100dvh-4.5rem-1px)] w-full max-w-350 px-8 py-6">
+          <SessionDesktop {...viewProps} />
+          {dialogs}
+        </main>
+      </div>
+    );
+  }
+
+  // Celular y tablet: el compañero arriba, la franja del idioma y el chat a todo el alto.
+  // Fondo blanco también a los costados en tablet (modo claro), igual que el chat.
+  return (
+    <div className="min-h-dvh bg-raised dark:bg-bg">
+      <SessionMobile {...viewProps} />
+      {dialogs}
+    </div>
   );
 }

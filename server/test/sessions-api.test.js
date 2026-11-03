@@ -113,6 +113,45 @@ describe("API de lectura de sesiones", () => {
     expect(res.body.data[1].durationSec).toBe(15 * 60);
     expect(res.body.data[0].messages.map((m) => m.body)).toEqual(["hello"]);
     expect(res.body.data[1].messages.map((m) => m.body)).toEqual(["hola"]);
+    expect(res.body.data[0].calls).toEqual([]);
+  });
+
+  it("el historial trae las videollamadas de cada sesión (para sus avisos), sin las pendientes", async () => {
+    const a = await createUser({ native: "es", learning: "en" });
+    const b = await createUser({ native: "en", learning: "es" });
+    const matchId = await createMatch(a, b);
+    const session = await insertSession(matchId, a, b, {
+      startedMinutesAgo: 30,
+      endedMinutesAgo: 15,
+    });
+    const at = (seconds) => new Date(new Date(session.started_at).getTime() + seconds * 1000);
+    await db("video_calls").insert([
+      {
+        session_id: session.id,
+        proposer_id: a.id,
+        status: "rejected",
+        created_at: at(60),
+        ended_at: at(70),
+      },
+      {
+        session_id: session.id,
+        proposer_id: b.id,
+        status: "ended",
+        end_reason: "hangup",
+        created_at: at(120),
+        started_at: at(125),
+        ended_at: at(300),
+      },
+    ]);
+
+    const res = await (await loginAgent(app, a)).get(`/api/friends/${b.id}/sessions`);
+    expect(res.status).toBe(200);
+    const calls = res.body.data[0].calls;
+    expect(calls.map((c) => [c.proposerId, c.status, c.endReason])).toEqual([
+      [a.id, "rejected", null],
+      [b.id, "ended", "hangup"],
+    ]);
+    expect(calls[1].at).toBe(at(300).toISOString());
   });
 
   it("también ve el historial tras deshacer el match", async () => {

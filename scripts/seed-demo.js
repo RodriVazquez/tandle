@@ -5,12 +5,14 @@ import bcrypt from "bcryptjs";
 import knex from "knex";
 import knexConfig from "../knexfile.js";
 
-// 6 usuarios demo listos para descubrir (respaldo de liquidez para la demo).
+// 6 usuarios demo listos para descubrir (respaldo de liquidez para la demo), cada uno con su "Sobre
+// mí": se vuelve a escribir en cada corrida, así no hay que cargarlo a mano al reiniciar la base.
 // Upsert por email: correrlo dos veces no duplica nada.
 const DEMO_USERS = [
   {
     email: "demo1@tandem.demo",
     displayName: "Lucía",
+    bio: "Hi! 🇦🇷 I love music, movies, and trying new food. I’m learning English to travel and meet new people. 🎶",
     native: "es",
     learning: "en",
     level: "beginner",
@@ -22,6 +24,7 @@ const DEMO_USERS = [
   {
     email: "demo2@tandem.demo",
     displayName: "Mateo",
+    bio: "Dream gaming setup 🎮, endless tech videos, and music on repeat. Just trying to level up my English along the way 😂",
     native: "es",
     learning: "en",
     level: "intermediate",
@@ -33,6 +36,7 @@ const DEMO_USERS = [
   {
     email: "demo3@tandem.demo",
     displayName: "Valentina",
+    bio: "Bookstores, art museums, and random science facts are my kind of fun. 📚 Always curious, always learning — looking to make my English sound more natural!",
     native: "es",
     learning: "en",
     level: "advanced",
@@ -44,6 +48,7 @@ const DEMO_USERS = [
   {
     email: "demo4@tandem.demo",
     displayName: "Emma",
+    bio: "Learning español one day at a time 🇪🇸💕 Love music, good food and sunny days. Mi próximo sueño: viajar por Latinoamérica! ✈️",
     native: "en",
     learning: "es",
     level: "beginner",
@@ -55,6 +60,7 @@ const DEMO_USERS = [
   {
     email: "demo5@tandem.demo",
     displayName: "Jack",
+    bio: "Mi español mejora, pero todavía pierdo discusiones con Google Translate 😂 Gamer, fan de la tecnología y del deporte. También veo demasiadas películas. 🎮",
     native: "en",
     learning: "es",
     level: "intermediate",
@@ -66,6 +72,7 @@ const DEMO_USERS = [
   {
     email: "demo6@tandem.demo",
     displayName: "Olivia",
+    bio: "Vengo de Australia, donde hasta los koalas parecen más relajados que yo 🐨 Me gustan el arte, los libros y los datos curiosos.",
     native: "en",
     learning: "es",
     level: "advanced",
@@ -87,6 +94,7 @@ export async function seedDemo(db, password) {
       const fields = {
         password_hash: passwordHash,
         display_name: demo.displayName,
+        bio: demo.bio,
         birth_date: demo.birthDate,
         status: "active",
         email_verified_at: now,

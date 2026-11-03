@@ -1,29 +1,12 @@
 import { useI18n } from "../i18n/index.jsx";
 import { useDialogFocus } from "../lib/useDialogFocus.js";
-
-const LOCALES = { es: "es-AR", en: "en-US" };
-const DAYS_SHOWN = 7;
-const FLAME =
-  "M12.5 2C13 5.5 18 8 18 14a6 6 0 0 1-12 0c0-2.2 1-3.8 2.2-5 .3 1.5 1 2.3 2 2.6C9.8 8 10.8 4.5 12.5 2z";
-
-// La semana actual de lunes a domingo, con la inicial de cada día según el idioma. `daysAgo` es
-// cuántos días pasaron hasta hoy (negativo para los días que todavía no llegaron).
-function currentWeek(lang) {
-  const format = new Intl.DateTimeFormat(LOCALES[lang], { weekday: "narrow" });
-  const today = new Date();
-  const todayIndex = (today.getDay() + 6) % 7; // lunes = 0 … domingo = 6
-  return Array.from({ length: DAYS_SHOWN }, (_, i) => {
-    const day = new Date(today);
-    day.setDate(today.getDate() - todayIndex + i);
-    const daysAgo = todayIndex - i;
-    return { key: day.toDateString(), label: format.format(day), daysAgo };
-  });
-}
+import { currentWeek, FLAME } from "../lib/week.js";
 
 // Ventanita de la racha: días seguidos, la semana actual de lunes a domingo (con llama los días de
 // la racha actual, contados hacia atrás desde hoy; los que todavía no llegaron, más tenues) y la
-// mejor racha. Se cierra con Escape, tocando afuera o "Cerrar".
-export default function StreakWeek({ current, best, onClose }) {
+// mejor racha. Se cierra con Escape, tocando afuera o "Cerrar". `closing`: hace la animación de
+// salida y al terminar avisa con `onClosed`.
+export default function StreakWeek({ current, best, closing = false, onClose, onClosed }) {
   const { t, lang } = useI18n();
   const dialog = useDialogFocus(onClose);
   const days = currentWeek(lang);
@@ -49,7 +32,12 @@ export default function StreakWeek({ current, best, onClose }) {
         aria-modal="true"
         aria-label={t("streak.title")}
         onKeyDown={dialog.onKeyDown}
-        className="absolute top-full right-0 z-50 mt-2 flex w-72 origin-top-right animate-page-in flex-col gap-3.5 rounded-tile border-2 border-frame-border bg-raised p-4.5 text-text shadow-soft"
+        onAnimationEnd={(event) => {
+          if (closing && event.target === event.currentTarget) {
+            onClosed?.();
+          }
+        }}
+        className={`absolute top-full right-0 z-50 mt-2 flex w-72 origin-top-right ${closing ? "pointer-events-none animate-pop-out" : "animate-page-in"} flex-col gap-3.5 rounded-tile border-2 border-frame-border bg-raised p-4.5 text-text shadow-soft`}
       >
         <div className="flex items-center justify-between gap-3">
           <p className="font-display text-xl font-extrabold tracking-tight">{t("streak.title")}</p>

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useI18n } from "../i18n/index.jsx";
 import { useMe } from "./api.js";
+import { startMotion } from "./motion.js";
 
 const STORAGE_KEY = "tandem.theme";
 const PREFERENCES = new Set(["system", "light", "dark"]);
@@ -84,6 +85,8 @@ export function startTheme() {
     // Sin almacenamiento: se usa "system".
   }
   applyTheme(stored ?? "system");
+  // "Reducir animaciones" también se aplica antes de mostrar la primera pantalla.
+  startMotion();
 }
 
 // Con el usuario cargado, el perfil manda: tema e idioma de UI viajan entre dispositivos.

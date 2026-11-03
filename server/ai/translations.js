@@ -28,7 +28,6 @@ const outputSchema = z.object({
 const unavailable = () =>
   new AppError(503, "AI_UNAVAILABLE", "La traducción no está disponible ahora");
 const forbidden = () => new AppError(403, "FORBIDDEN", "No participás de esta sesión");
-const ended = () => new AppError(409, "SESSION_ENDED", "La sesión ya terminó");
 const messageNotFound = () => new AppError(404, "NOT_FOUND", "Mensaje no encontrado");
 
 function limitReached(resetAt) {
@@ -114,15 +113,13 @@ async function buildRequest(user, session, message, text) {
   return { system, messages: [{ role: "user", content }] };
 }
 
-// Orden fijo: participante → sesión abierta → mensaje → texto dentro del mensaje → sin cliente →
-// cupo. Ninguna de esas comprobaciones llama al proveedor.
+// Orden fijo: participante → mensaje → texto dentro del mensaje → sin cliente → cupo. Ninguna de
+// esas comprobaciones llama al proveedor. La sesión puede estar terminada: desde el historial con un
+// amigo también se traducen los mensajes de sesiones pasadas (con el mismo cupo diario).
 export async function translate(client, user, { sessionId, messageId, text }, now = new Date()) {
   const session = await db("tandem_sessions").where({ id: sessionId }).first();
   if (!session || ![session.inviter_id, session.invitee_id].includes(user.id)) {
     throw forbidden();
-  }
-  if (session.ended_at) {
-    throw ended();
   }
   const message = await db("session_messages")
     .where({ id: messageId, session_id: sessionId, kind: "text" })

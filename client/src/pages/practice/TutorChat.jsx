@@ -7,7 +7,8 @@ const MAX_LENGTH = 1000;
 // Chat con el tutor: propios a la derecha, del tutor a la izquierda. El campo existe desde el primer
 // render (así tiene su nombre accesible), pero sin sesión activa queda oculto a la vista: aparece
 // con un fundido recién cuando empieza la sesión.
-export default function TutorChat({ messages, typing, disabled, showInput, onSend }) {
+// `fill` (escritorio): ocupa todo el alto disponible y los mensajes bajan con scroll propio.
+export default function TutorChat({ messages, typing, disabled, showInput, onSend, fill = false }) {
   const { t } = useI18n();
   const [body, setBody] = useState("");
   const listEnd = useRef(null);
@@ -31,8 +32,12 @@ export default function TutorChat({ messages, typing, disabled, showInput, onSen
   }
 
   return (
-    <div className="mt-auto flex min-h-0 flex-col gap-3">
-      <ul data-testid="tutor-messages" className="flex flex-col gap-2" aria-live="polite">
+    <div className={`flex min-h-0 flex-col gap-3 ${fill ? "h-full" : "mt-auto"}`}>
+      <ul
+        data-testid="tutor-messages"
+        className={`flex flex-col gap-2 ${fill ? "tm-scroll min-h-0 flex-1 pr-1" : ""}`}
+        aria-live="polite"
+      >
         {messages.map((message) => (
           <li
             key={message.id}
@@ -56,7 +61,9 @@ export default function TutorChat({ messages, typing, disabled, showInput, onSen
       </ul>
       <form
         onSubmit={handleSubmit}
-        className={showInput ? "flex animate-page-in flex-col gap-2 pb-3.5" : "sr-only"}
+        className={
+          showInput ? `flex animate-page-in flex-col gap-2 ${fill ? "" : "pb-3.5"}` : "sr-only"
+        }
       >
         <label htmlFor="tutor-message" className="text-sm font-bold text-text-muted">
           {t("tutor.message")}

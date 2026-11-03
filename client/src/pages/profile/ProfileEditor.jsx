@@ -4,12 +4,15 @@ import AvatarPicker, { avatarValid } from "../../components/AvatarPicker.jsx";
 import InterestPicker, { interestsValid } from "../../components/InterestPicker.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
+import IntroAudioSection from "./IntroAudioSection.jsx";
 
 const MAX_BIO = 160;
 const input = "tm-field w-full border-outline";
 
-// Edición de nombre, bio, intereses y avatar.
-export default function ProfileEditor({ user, catalog, onDone }) {
+// Edición de nombre, bio, intereses y avatar. `wide` (ventana de escritorio): tres columnas (nombre y
+// sobre mí, intereses, avatar) con el título y los botones fijos; "Sobre mí" se estira hasta la
+// altura del último interés.
+export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const [displayName, setDisplayName] = useState(user.displayName);
@@ -40,68 +43,67 @@ export default function ProfileEditor({ user, catalog, onDone }) {
     }
   }
 
-  return (
-    <form
-      data-theme="light"
-      className="tm-card flex animate-page-in flex-col gap-4 bg-sage p-5"
-      onSubmit={handleSubmit}
-      noValidate
-    >
-      <h2 className="font-display text-2xl font-extrabold tracking-tight">{t("profile.edit")}</h2>
-      <div className="flex flex-col gap-2.5">
-        <label htmlFor="profile-name" className="font-semibold">
-          {t("auth.register.displayName")}
-        </label>
-        <input
-          id="profile-name"
-          className={input}
-          maxLength={40}
-          value={displayName}
-          onChange={(event) => setDisplayName(event.target.value)}
-        />
-      </div>
-      <div className="flex flex-col gap-2.5">
-        <label htmlFor="profile-bio" className="font-semibold">
-          {t("onboarding.bio.label")}
-        </label>
+  const nameField = (
+    <div className="flex flex-col gap-2.5">
+      <label htmlFor="profile-name" className="font-semibold">
+        {t("auth.register.displayName")}
+      </label>
+      <input
+        id="profile-name"
+        className={input}
+        maxLength={40}
+        value={displayName}
+        onChange={(event) => setDisplayName(event.target.value)}
+      />
+    </div>
+  );
+  const bioField = (
+    <div className={`flex flex-col gap-2.5 ${wide ? "flex-1" : ""}`}>
+      <label htmlFor="profile-bio" className="font-semibold">
+        {t("onboarding.bio.label")}
+      </label>
+      {/* El alto del texto es siempre un número entero de líneas: nunca queda una cortada a la mitad;
+          lo que no entra aparece al bajar. */}
+      <div className={`tm-area-box border-outline ${wide ? "min-h-28 flex-1" : ""}`}>
         <textarea
           id="profile-bio"
-          rows={3}
+          rows={wide ? 4 : 3}
           maxLength={MAX_BIO}
           aria-describedby="profile-bio-count"
-          className="tm-area w-full border-outline"
+          className={`tm-area-field ${wide ? "h-[round(down,100%,1lh)] min-h-[3lh]" : "h-[3lh]"}`}
           value={bio}
           onChange={(event) => setBio(event.target.value)}
         />
-        <p id="profile-bio-count" className="text-right text-sm text-text-muted">
-          {t("onboarding.bio.count", { count: bio.length, max: MAX_BIO })}
-        </p>
       </div>
-      <div className="flex flex-col gap-2">
-        <h3 className="font-semibold">{t("profile.interests")}</h3>
-        <InterestPicker
-          interests={catalog.interests}
-          value={interestIds}
-          onChange={setInterestIds}
-        />
-      </div>
-      <AvatarPicker
-        avatars={catalog.avatars}
-        userId={user.id}
-        value={avatar}
-        onChange={setAvatar}
-        onUploaded={(updated) => queryClient.setQueryData(["me"], updated)}
-        idPrefix="profile"
-      />
+      <p id="profile-bio-count" className="text-right text-sm text-text-muted">
+        {t("onboarding.bio.count", { count: bio.length, max: MAX_BIO })}
+      </p>
+    </div>
+  );
+  const interestsField = (
+    <div className="flex flex-col gap-2">
+      <h3 className="font-semibold">{t("profile.interests")}</h3>
+      <InterestPicker interests={catalog.interests} value={interestIds} onChange={setInterestIds} />
+    </div>
+  );
+  const avatarField = (
+    <AvatarPicker
+      avatars={catalog.avatars}
+      userId={user.id}
+      value={avatar}
+      onChange={setAvatar}
+      onUploaded={(updated) => queryClient.setQueryData(["me"], updated)}
+      idPrefix="profile"
+    />
+  );
+  const footer = (
+    <>
       {save.error && (
         <p role="alert" className="text-danger">
           {t("common.error")}
         </p>
       )}
       <div className="flex gap-3">
-        <button type="button" onClick={onDone} className="tm-btn flex-1 border-2 border-outline">
-          {t("profile.cancel")}
-        </button>
         <button
           type="submit"
           disabled={!valid || save.isPending}
@@ -109,7 +111,56 @@ export default function ProfileEditor({ user, catalog, onDone }) {
         >
           {t("profile.save")}
         </button>
+        <button type="button" onClick={onDone} className="tm-btn flex-1 border-2 border-outline">
+          {t("profile.cancel")}
+        </button>
       </div>
+    </>
+  );
+
+  if (wide) {
+    return (
+      <form
+        data-theme="light"
+        className="tm-card flex max-h-[calc(100dvh-3rem)] animate-page-in flex-col bg-cream short:max-h-[calc(100dvh-1.5rem)]"
+        onSubmit={handleSubmit}
+        noValidate
+      >
+        <h2 className="px-7 pt-6 pb-4 font-display text-2xl font-extrabold tracking-tight short:pt-4 short:pb-2.5 short:text-xl">
+          {t("profile.edit")}
+        </h2>
+        <div className="grid min-h-0 flex-1 grid-cols-3 items-stretch gap-x-8 overflow-y-auto px-7 pb-5 short:pb-3">
+          <div className="flex flex-col gap-5">
+            {nameField}
+            {bioField}
+          </div>
+          <div>{interestsField}</div>
+          <div>
+            {avatarField}
+            <IntroAudioSection user={user} inline />
+          </div>
+        </div>
+        <div className="flex flex-col gap-3 border-t border-ink/15 px-7 pt-4 pb-6 short:pt-3 short:pb-4">
+          {footer}
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <form
+      data-theme="light"
+      className="tm-card flex animate-page-in flex-col gap-4 bg-cream p-5"
+      onSubmit={handleSubmit}
+      noValidate
+    >
+      <h2 className="font-display text-2xl font-extrabold tracking-tight">{t("profile.edit")}</h2>
+      {nameField}
+      {bioField}
+      {interestsField}
+      {avatarField}
+      <IntroAudioSection user={user} inline />
+      {footer}
     </form>
   );
 }

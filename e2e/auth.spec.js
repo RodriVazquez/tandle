@@ -8,7 +8,7 @@ test.afterAll(closeDb);
 
 async function loginThroughUi(page, user) {
   await page.goto("/entrar");
-  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Correo electrónico").fill(user.email);
   await page.getByLabel("Contraseña").fill(user.password);
   await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
 }

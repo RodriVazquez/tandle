@@ -11,7 +11,7 @@ const INVALID = "El enlace no es válido o venció";
 
 async function requestLink(page, email) {
   await page.goto("/olvide");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Correo electrónico").fill(email);
   await page.getByRole("button", { name: "Enviar enlace", exact: true }).click();
   await expect(page.getByText(SENT)).toBeVisible();
 }
