@@ -33,7 +33,7 @@ test.describe("con el navegador en ingles", () => {
   test("muestra la landing en ingles", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    const register = page.getByRole("link", { name: "Create account", exact: true });
+    const register = page.getByRole("link", { name: "Create account", exact: true }).first();
     await expect(register).toBeVisible();
   });
 });
@@ -48,8 +48,15 @@ test("a 375px no hay scroll horizontal y los CTA miden 44px", async ({ page }) =
     return root.scrollWidth - root.clientWidth;
   });
   expect(overflow).toBe(0);
-  for (const name of ["Crear cuenta", "Iniciar sesión"]) {
-    const box = await page.getByRole("link", { name, exact: true }).boundingBox();
+  // En celular, "Crear cuenta" está en el inicio y el cierre, e "Iniciar sesión" debajo del botón del
+  // inicio (los del encabezado se ocultan).
+  const links = [
+    ...(await page.getByRole("link", { name: "Crear cuenta", exact: true }).all()),
+    ...(await page.getByRole("link", { name: "Iniciar sesión", exact: true }).all()),
+  ];
+  expect(links).toHaveLength(3);
+  for (const link of links) {
+    const box = await link.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
 });
@@ -69,7 +76,7 @@ test("en escritorio la portada muestra el texto a la izquierda y los ocho person
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const title = await page.getByRole("heading", { level: 1 }).boundingBox();
-  const cast = page.locator("main img:visible");
+  const cast = page.locator("#inicio img:visible");
   await expect(cast).toHaveCount(8);
   const first = await cast.first().boundingBox();
   expect(title?.x ?? 9999).toBeLessThan(first?.x ?? 0);
