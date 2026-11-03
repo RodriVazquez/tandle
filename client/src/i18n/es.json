@@ -142,9 +142,8 @@
   "placement.title": "Test de nivel",
   "placement.progress": "Pregunta {current} de {total}",
   "placement.seeResult": "Ver resultado",
-  "placement.resultTitle": "Tu nivel",
-  "placement.score": "Acertaste {score} de {total} preguntas.",
-  "placement.goDiscover": "Ir a Descubrir",
+  "placement.resultTitle": "Resultado del test",
+  "placement.score": "{score} de {total} respuestas correctas",
   "level.beginner": "Principiante",
   "level.intermediate": "Intermedio",
   "level.advanced": "Avanzado",
@@ -511,5 +510,7 @@
   "friends.moreOne": "1 amigo más",
   "friends.moreMany": "{count} amigos más",
   "call.status.rejectedByYou": "Rechazaste la videollamada",
-  "call.status.couldNotConnect": "No se pudo conectar la videollamada"
+  "call.status.couldNotConnect": "No se pudo conectar la videollamada",
+  "placement.continue": "Continuar",
+  "placement.yourLevel": "Tu nivel de {language}"
 }
