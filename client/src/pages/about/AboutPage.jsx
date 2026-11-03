@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { CHARACTERS } from "../../components/characters.js";
 import PokeImage from "../../components/PokeImage.jsx";
+import SiteFooter from "../../components/SiteFooter.jsx";
 import SiteHeader from "../../components/SiteHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import useScrollIn from "../landing/useScrollIn.js";
@@ -16,7 +17,7 @@ export default function AboutPage() {
   const root = useScrollIn();
   return (
     <div ref={root} className="min-h-dvh overflow-x-clip bg-bg text-lg text-text">
-      <SiteHeader active="about" />
+      <SiteHeader />
       <main>
         <section className="mx-auto flex max-w-330 flex-col items-center gap-14 px-5 pt-10 pb-20 sm:px-8 lg:flex-row lg:pt-16 lg:pb-28">
           <div className="flex min-w-0 flex-col gap-6 tm-scroll-in lg:flex-1">
@@ -70,6 +71,7 @@ export default function AboutPage() {
           </Link>
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

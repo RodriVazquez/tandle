@@ -185,7 +185,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={send.isPending}
-        className="tm-btn mt-1 min-h-15 bg-mustard text-lg text-ink md:self-start md:px-8 lg:mt-0 lg:min-h-14"
+        className="tm-btn bg-primary-strong text-on-primary"
       >
         {send.isPending ? t("contact.sending") : t("contact.submit")}
       </button>

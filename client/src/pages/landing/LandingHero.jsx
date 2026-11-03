@@ -23,7 +23,7 @@ export default function LandingHero() {
   return (
     <section
       id="inicio"
-      className="relative mx-auto max-w-330 px-5 pt-6 sm:px-8 md:grid md:min-h-[calc(100svh-92px)] md:grid-cols-[auto_auto] md:grid-rows-[auto_auto] md:content-center md:items-center md:justify-center md:gap-x-[calc(max(48px,4vw)+0.14*var(--cast))] md:pt-0 md:pb-[3svh] md:[--cast:min(475px,39vw,calc(100svh-162px))]"
+      className="relative mx-auto max-w-330 px-5 pt-8 sm:px-8 md:grid md:min-h-[calc(100svh-92px)] md:grid-cols-[auto_auto] md:grid-rows-[auto_auto] md:content-center md:items-center md:justify-center md:gap-x-[calc(max(48px,4vw)+0.14*var(--cast))] md:pt-4 md:pb-[3svh] md:[--cast:min(475px,39vw,calc(100svh-162px))]"
     >
       <h1 className="relative z-10 font-display text-mega font-black md:col-start-1 md:row-start-1 md:self-end md:text-[min(10.5vw,19.5svh,160px)]">
         <Lines text={t("landing.hero.title")} />

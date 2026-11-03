@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 import { CHARACTERS } from "../../components/characters.js";
+import SiteFooter from "../../components/SiteFooter.jsx";
+import SiteHeader from "../../components/SiteHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import LandingFriends from "./LandingFriends.jsx";
 import LandingGreetings from "./LandingGreetings.jsx";
-import LandingHeader from "./LandingHeader.jsx";
 import LandingHero from "./LandingHero.jsx";
 import LandingSafety from "./LandingSafety.jsx";
 import LandingSolo from "./LandingSolo.jsx";
@@ -23,7 +24,7 @@ export default function LandingPage() {
   const root = useScrollIn();
   return (
     <div ref={root} className="min-h-dvh overflow-x-clip bg-bg text-lg text-text">
-      <LandingHeader />
+      <SiteHeader sticky />
       <main>
         <LandingHero />
         <LandingGreetings />
@@ -55,6 +56,7 @@ export default function LandingPage() {
           />
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

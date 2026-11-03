@@ -1,34 +1,32 @@
+import SiteFooter from "../../components/SiteFooter.jsx";
 import SiteHeader from "../../components/SiteHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
-import useScrollIn from "../landing/useScrollIn.js";
 import ContactForm from "./ContactForm.jsx";
-import ReadingZeli from "./ReadingZeli.jsx";
+import ContactPanel from "./ContactPanel.jsx";
 
 export const route = { path: "/contacto", layout: "bare", guard: "public" };
 
-// Contacto, con el estilo de la landing (mismo contenedor y márgenes, bloques que aparecen al hacer
-// scroll): dos tarjetas del mismo ancho, el título y el formulario en una blanca y Zeli leyendo con
-// el buzón en una pastel. En celular la ilustración va primero.
+// Contacto, con la misma disposición que entrar y registrarse (AuthLayout): la barra pública arriba,
+// el título y el formulario a la izquierda y, en escritorio, la tarjeta de color con Zeli y las
+// cartitas a la derecha, del mismo alto que el formulario. En celular, sólo el formulario.
 export default function ContactPage() {
   const { t } = useI18n();
-  const root = useScrollIn();
   return (
-    <div ref={root} className="min-h-dvh overflow-x-clip bg-bg text-lg text-text">
-      <SiteHeader active="contact" />
-      <main className="mx-auto max-w-330 px-5 pt-6 pb-20 sm:px-8 lg:pt-10 lg:pb-28">
-        <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
-          <section
-            aria-labelledby="contact-title"
-            className="rounded-card bg-raised p-6 shadow-card tm-scroll-in sm:p-8 lg:p-10"
-          >
-            <header className="mb-7 flex flex-col gap-2">
-              <h1 id="contact-title" className="font-display text-mid font-black">
+    <div className="min-h-dvh bg-bg text-text">
+      <SiteHeader />
+      <div className="mx-auto w-full max-w-350 lg:flex lg:min-h-[max(28rem,calc(100dvh-4.5rem-1px))] lg:items-center lg:px-8 lg:py-[clamp(1rem,4dvh,2rem)]">
+        <div className="lg:grid lg:w-full lg:grid-cols-2 lg:items-stretch lg:gap-10">
+          <main className="tm-auth mx-auto flex w-full max-w-[480px] flex-col justify-center gap-5 px-4 py-8 lg:max-w-[480px] lg:gap-[clamp(0.75rem,2.6dvh,1.5rem)] lg:px-0 lg:py-2">
+            <div className="flex flex-col gap-2">
+              <h1 className="tm-title lg:text-[clamp(32px,min(4vw,7.5dvh),64px)] lg:leading-none lg:tracking-tight">
                 {t("contact.title")}
               </h1>
-              <p className="text-lg leading-snug text-text-muted">{t("contact.subtitle")}</p>
-            </header>
+              <p className="text-lg leading-snug text-text-muted lg:text-[clamp(15px,2.6dvh,20px)]">
+                {t("contact.subtitle")}
+              </p>
+            </div>
             <ContactForm />
-            <p className="mt-6 text-base text-text-muted">
+            <p className="text-center text-base text-text-muted">
               {t("contact.orEmail")}{" "}
               <a
                 href={`mailto:${t("contact.emailAddress")}`}
@@ -37,17 +35,11 @@ export default function ContactPage() {
                 {t("contact.emailAddress")}
               </a>
             </p>
-          </section>
-
-          {/* data-theme="light": la tarjeta pastel se ve igual en modo oscuro. */}
-          <div
-            data-theme="light"
-            className="tm-card order-first flex min-h-80 items-center justify-center bg-sage px-6 pt-14 pb-8 tm-scroll-in lg:order-none lg:min-h-0 lg:pt-16"
-          >
-            <ReadingZeli mailbox className="w-[min(480px,70%)] -translate-x-[16%]" />
-          </div>
+          </main>
+          <ContactPanel />
         </div>
-      </main>
+      </div>
+      <SiteFooter />
     </div>
   );
 }

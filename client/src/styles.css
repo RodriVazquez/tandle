@@ -14,6 +14,7 @@
 :root,
 [data-theme="light"] {
   --tm-bg: #fff7ee;
+  --tm-footer: #f3eee8;
   --tm-surface: #f5e6d8;
   --tm-raised: #ffffff;
   --tm-tile: #f3e3d3;
@@ -42,6 +43,7 @@
   --tm-hl-blue: #5c8fb5;
   --tm-hl-plum: #7a4a78;
   --tm-hl-moss: #7a9070;
+  --tm-hl-orange: #c2702f;
   --tm-shadow-soft: 0 1px 1px rgb(28 12 29 / 0.08), 0 6px 12px rgb(106 59 184 / 0.14);
   --tm-shadow-lift: 0 2px 2px rgb(28 12 29 / 0.06), 0 10px 18px -4px rgb(106 59 184 / 0.22);
   --tm-shadow-rest: 0 0 0 rgb(28 12 29 / 0), 0 0 0 -4px rgb(106 59 184 / 0);
@@ -58,6 +60,7 @@
    pasteles. Fondo, superficies y recuadros internos salen de la propuesta oscura. */
 [data-theme="dark"] {
   --tm-bg: #1d1725;
+  --tm-footer: #16111d;
   --tm-surface: #281d32;
   --tm-raised: #281d32;
   --tm-tile: #382c44;
@@ -86,6 +89,7 @@
   --tm-hl-blue: #a8c8e0;
   --tm-hl-plum: #c9b8e8;
   --tm-hl-moss: #a3b899;
+  --tm-hl-orange: #e5985e;
   --tm-shadow-soft: 0 0 0 rgb(0 0 0 / 0), 0 0 0 rgb(0 0 0 / 0);
   --tm-shadow-lift: 0 0 0 rgb(0 0 0 / 0), 0 0 0 -4px rgb(0 0 0 / 0);
   --tm-shadow-rest: 0 0 0 rgb(0 0 0 / 0), 0 0 0 -4px rgb(106 59 184 / 0);
@@ -135,6 +139,8 @@
   --color-hl-blue: var(--tm-hl-blue);
   --color-hl-plum: var(--tm-hl-plum);
   --color-hl-moss: var(--tm-hl-moss);
+  --color-footer: var(--tm-footer);
+  --color-hl-orange: var(--tm-hl-orange);
 
   /* Acentos pastel: iguales en claro y oscuro. Sobre ellos el texto es siempre `ink`. */
   --color-ink: #1c0c1d;
@@ -1127,39 +1133,6 @@
 
 @utility tm-caret {
   animation: caret-blink 1s steps(1) infinite;
-}
-
-/* Buzón de Contacto: al hacerle clic se sacude desde la base, como si llegara una carta. Lo dispara
-   `data-shaking` y dura completo aunque se vuelva a hacer clic. */
-@keyframes mailbox-shake {
-  0% {
-    transform: rotate(0deg);
-  }
-  15% {
-    transform: rotate(-7deg);
-  }
-  32% {
-    transform: rotate(6deg);
-  }
-  50% {
-    transform: rotate(-4deg);
-  }
-  68% {
-    transform: rotate(2.5deg);
-  }
-  84% {
-    transform: rotate(-1deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
-}
-
-@utility tm-shake {
-  transform-origin: 50% 92%;
-  &[data-shaking] {
-    animation: mailbox-shake 700ms var(--ease-smooth);
-  }
 }
 
 /* Bloque que aparece al entrar en pantalla (landing): sube y se funde. Lo activa useScrollIn con
