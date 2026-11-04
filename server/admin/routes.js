@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { anonymizeAccount, deleteAccountFiles } from "../auth/account.js";
 import { requireAdmin, serializePublicUser } from "../auth/guards.js";
 import { db } from "../db.js";
 import { EVENTS, events } from "../lib/events.js";
@@ -14,11 +15,11 @@ const listQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
   before: z.coerce.number().int().positive().optional(),
 });
-const actionSchema = z.object({ action: z.enum(["restore", "suspend"]) });
+const actionSchema = z.object({ action: z.enum(["restore", "suspend", "delete"]) });
 const planSchema = z.object({ plan: z.enum(["free", "plus"]) });
-const userQuery = z.object({ email: z.string().trim().email() });
+const userQuery = z.object({ q: z.string().trim().min(1).max(100) });
 
-const RESOLUTION = { restore: "restored", suspend: "suspended" };
+const RESOLUTION = { restore: "restored", suspend: "suspended", delete: "deleted" };
 const NEW_STATUS = { restore: "active", suspend: "suspended" };
 
 // Vista de cuenta para el panel: el admin sí ve email, estado y plan.
@@ -63,6 +64,30 @@ function pairSessionIds(a, b) {
     .where((q) =>
       q.where({ inviter_id: a, invitee_id: b }).orWhere({ inviter_id: b, invitee_id: a }),
     );
+}
+
+// "%" y "_" de lo que escribe el admin se buscan como letras, no como comodines de ILIKE.
+const likePattern = (text) => `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+
+// Bloquea la cuenta para cambiarla. Las borradas no existen y a un admin no se lo puede eliminar.
+async function lockAccount(trx, userId, action) {
+  const current = await trx("users").where({ id: userId }).forUpdate().first();
+  if (!current || current.status === "deleted") {
+    throw new AppError(404, "NOT_FOUND", "La cuenta ya no existe");
+  }
+  if (action === "delete" && current.role === "admin") {
+    throw new AppError(403, "FORBIDDEN", "No se puede eliminar la cuenta de un administrador");
+  }
+  return current;
+}
+
+function resolveOpenReports(trx, userId, action, adminId) {
+  return trx("reports").where({ reported_id: userId, status: "open" }).update({
+    status: "resolved",
+    resolution: RESOLUTION[action],
+    resolved_by: adminId,
+    resolved_at: trx.fn.now(),
+  });
 }
 
 // Borra las filas de connect-pg-simple de un usuario: sus cookies dejan de valer.
@@ -151,46 +176,64 @@ export function createAdminRouter() {
     });
   });
 
-  // Restaurar o suspender al reportado resuelve todos sus reportes abiertos de una vez.
+  // Restaurar, suspender o eliminar al reportado resuelve todos sus reportes abiertos de una vez.
   router.post("/reports/:id/actions", async (req, res) => {
     const { id } = validate(idParams, req.params);
     const { action } = validate(actionSchema, req.body);
     const report = await findReport(id);
-    const status = NEW_STATUS[action];
 
-    const user = await db.transaction(async (trx) => {
-      const current = await trx("users").where({ id: report.reported_id }).forUpdate().first();
-      if (current.status === "deleted") {
-        throw new AppError(404, "NOT_FOUND", "La cuenta ya no existe");
-      }
-      const updated = await trx("users")
-        .where({ id: current.id })
-        .update({ status, updated_at: trx.fn.now() })
-        .returning("*");
-      await trx("reports").where({ reported_id: current.id, status: "open" }).update({
-        status: "resolved",
-        resolution: RESOLUTION[action],
-        resolved_by: req.user.id,
-        resolved_at: trx.fn.now(),
-      });
-      return updated[0];
+    const [before, user] = await db.transaction(async (trx) => {
+      const current = await lockAccount(trx, report.reported_id, action);
+      const updated =
+        action === "delete"
+          ? await anonymizeAccount(trx, current.id)
+          : (
+              await trx("users")
+                .where({ id: current.id })
+                .update({ status: NEW_STATUS[action], updated_at: trx.fn.now() })
+                .returning("*")
+            )[0];
+      await resolveOpenReports(trx, current.id, action, req.user.id);
+      return [current, updated];
     });
 
     if (action === "suspend") {
       await destroySessionsOf(user.id);
     }
-    // io.js actualiza la presencia y, si quedó suspendido, corta sus sockets abiertos.
-    events.emit(EVENTS.USER_STATUS_CHANGED, { userId: user.id, status });
+    if (action === "delete") {
+      await deleteAccountFiles(before);
+    }
+    // io.js actualiza la presencia y, si quedó suspendido o eliminado, corta sus sockets abiertos.
+    events.emit(EVENTS.USER_STATUS_CHANGED, { userId: user.id, status: user.status });
     const resolved = await db("reports").where({ id }).first();
     res.json({ data: { report: serializeReport(resolved), user: serializeAdminUser(user) } });
   });
 
+  // Todas las cuentas cuyo email o nombre contiene el texto, sin distinguir mayúsculas.
   router.get("/users", async (req, res) => {
-    const { email } = validate(userQuery, req.query);
+    const { q } = validate(userQuery, req.query);
+    const pattern = likePattern(q);
     const rows = await db("users")
-      .whereRaw("lower(email) = ?", [email.toLowerCase()])
-      .whereNot({ status: "deleted" });
+      .whereNot({ status: "deleted" })
+      .where((query) =>
+        query.whereRaw("email ilike ?", [pattern]).orWhereRaw("display_name ilike ?", [pattern]),
+      )
+      .orderBy([{ column: "display_name" }, { column: "id" }]);
     res.json({ data: rows.map(serializeAdminUser) });
+  });
+
+  // Eliminar una cuenta sin reporte de por medio (sus reportes abiertos quedan resueltos).
+  router.delete("/users/:id", async (req, res) => {
+    const { id } = validate(idParams, req.params);
+    const [before, user] = await db.transaction(async (trx) => {
+      const current = await lockAccount(trx, id, "delete");
+      const updated = await anonymizeAccount(trx, current.id);
+      await resolveOpenReports(trx, current.id, "delete", req.user.id);
+      return [current, updated];
+    });
+    await deleteAccountFiles(before);
+    events.emit(EVENTS.USER_STATUS_CHANGED, { userId: user.id, status: "deleted" });
+    res.json({ data: serializeAdminUser(user) });
   });
 
   router.post("/users/:id/plan", async (req, res) => {

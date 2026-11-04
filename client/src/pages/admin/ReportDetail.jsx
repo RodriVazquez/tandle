@@ -26,7 +26,8 @@ function Message({ message, reportedId }) {
   );
 }
 
-// Detalle de un reporte: perfil del reportado, últimos mensajes del par y las dos acciones.
+// Detalle de un reporte: perfil del reportado, últimos mensajes del par y las tres acciones
+// (restaurar, suspender o eliminar la cuenta). A un administrador reportado no se lo elimina.
 export default function ReportDetail({ reportId, onResolved }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
@@ -40,6 +41,7 @@ export default function ReportDetail({ reportId, onResolved }) {
     onSuccess: () => {
       setConfirming(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "reports"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
       onResolved();
     },
   });
@@ -109,28 +111,38 @@ export default function ReportDetail({ reportId, onResolved }) {
           {t("common.error")}
         </p>
       )}
-      <div className="flex gap-3">
+      {/* Celular: una debajo de la otra; desde sm, las tres en fila. */}
+      <div className="flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
           onClick={() => setConfirming("restore")}
-          className="tm-btn flex-1 border-2 border-outline"
+          className="tm-btn flex-1 border-2 border-outline px-3"
         >
           {t("admin.restore")}
         </button>
         <button
           type="button"
           onClick={() => setConfirming("suspend")}
-          className="tm-btn flex-1 bg-danger text-on-primary"
+          className="tm-btn flex-1 border-2 border-danger px-3 text-danger"
         >
           {t("admin.suspend")}
         </button>
+        {reportedUser.role !== "admin" && (
+          <button
+            type="button"
+            onClick={() => setConfirming("delete")}
+            className="tm-btn flex-1 bg-danger px-3 text-on-primary"
+          >
+            {t("admin.delete")}
+          </button>
+        )}
       </div>
       {confirming && (
         <ConfirmDialog
           title={t(`admin.confirm.${confirming}Title`, { name: reportedUser.displayName })}
           body={t(`admin.confirm.${confirming}Body`)}
           confirmLabel={t(`admin.${confirming}`)}
-          danger={confirming === "suspend"}
+          danger={confirming !== "restore"}
           busy={act.isPending}
           onConfirm={() => act.mutate(confirming)}
           onCancel={() => setConfirming(null)}

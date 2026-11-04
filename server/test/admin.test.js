@@ -73,8 +73,9 @@ describe("API del panel de administración", () => {
       ["get", "/api/admin/reports"],
       ["get", "/api/admin/reports/1"],
       ["post", "/api/admin/reports/1/actions"],
-      ["get", `/api/admin/users?email=${encodeURIComponent(user.email)}`],
+      ["get", "/api/admin/users?q=a"],
       ["post", `/api/admin/users/${user.id}/plan`],
+      ["delete", `/api/admin/users/${user.id}`],
     ];
     for (const [method, path] of routes) {
       const anon = await request(app)[method](path).set(CLIENT_HEADER).send({});
@@ -219,16 +220,33 @@ describe("API del panel de administración", () => {
     expect((await adminAgent.get("/api/admin/reports")).status).toBe(200);
   });
 
-  it("busca por email exacto y asigna plan plus y de vuelta free", async () => {
-    const user = await createUser();
-    const found = await adminAgent.get(
-      `/api/admin/users?email=${encodeURIComponent(user.email.toUpperCase())}`,
-    );
+  it("busca por parte del email o del nombre y trae todas las coincidencias", async () => {
+    const tag = `busq${Date.now()}`;
+    const byEmail = await createUser({ email: `${tag}-uno@example.test`, displayName: "Zoe" });
+    const byName = await createUser({ displayName: `Ana ${tag.toUpperCase()}` });
+    const gone = await createUser({ email: `${tag}-tres@example.test` });
+    await db("users").where({ id: gone.id }).update({ status: "deleted" });
+    await createUser({ email: "otra_cosa@example.test" });
+
+    const found = await adminAgent.get(`/api/admin/users?q=${tag.toUpperCase()}`);
     expect(found.status).toBe(200);
-    expect(found.body.data).toHaveLength(1);
-    expect(found.body.data[0]).toMatchObject({ id: user.id, email: user.email, plan: "free" });
-    const none = await adminAgent.get("/api/admin/users?email=nadie%40example.invalid");
-    expect(none.body.data).toEqual([]);
+    expect(found.body.data.map((row) => row.id).sort()).toEqual([byEmail.id, byName.id].sort());
+    expect(found.body.data[0]).toMatchObject({ email: expect.any(String), plan: "free" });
+
+    // "_" y "%" son letras: "a_c" no encuentra "abc", y "%" solo no trae a todos.
+    const abc = await createUser({ email: `${tag}abc@example.test` });
+    const literal = await adminAgent.get(`/api/admin/users?q=${tag}a_c`);
+    expect(literal.body.data.map((row) => row.id)).not.toContain(abc.id);
+    const percent = await adminAgent.get("/api/admin/users?q=%25");
+    expect(percent.body.data).toEqual([]);
+
+    const empty = await adminAgent.get("/api/admin/users?q=%20");
+    expect(empty.status).toBe(422);
+    expect(empty.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("asigna plan plus y de vuelta free", async () => {
+    const user = await createUser();
 
     for (const plan of ["plus", "free"]) {
       const res = await adminAgent
@@ -250,5 +268,68 @@ describe("API del panel de administración", () => {
       .send({ plan: "plus" });
     expect(missing.status).toBe(404);
     expect(missing.body.error.code).toBe("NOT_FOUND");
+  });
+
+  it("elimina una cuenta desde el panel: la anonimiza, corta su sesión y resuelve sus reportes", async () => {
+    const reporter = await createUser();
+    const target = await createUser({ displayName: "Borrable" });
+    const targetAgent = await loginAgent(app, target);
+    const reportId = await insertReport(reporter, target);
+
+    const res = await adminAgent.delete(`/api/admin/users/${target.id}`).set(CLIENT_HEADER);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ id: target.id, status: "deleted" });
+    const row = await db("users").where({ id: target.id }).first();
+    expect(row).toMatchObject({ status: "deleted", display_name: "Usuario eliminado", bio: null });
+    expect(row.email).not.toBe(target.email);
+    expect(row.deleted_at).not.toBeNull();
+    expect(await sessionRowsOf(target)).toHaveLength(0);
+    expect((await targetAgent.get("/api/auth/me")).status).toBe(401);
+    const report = await db("reports").where({ id: reportId }).first();
+    expect(report).toMatchObject({
+      status: "resolved",
+      resolution: "deleted",
+      resolved_by: admin.id,
+    });
+    expect(statusEvents).toContainEqual({ userId: target.id, status: "deleted" });
+
+    const again = await adminAgent.delete(`/api/admin/users/${target.id}`).set(CLIENT_HEADER);
+    expect(again.status).toBe(404);
+    expect(again.body.error.code).toBe("NOT_FOUND");
+    const missing = await adminAgent.delete("/api/admin/users/999999").set(CLIENT_HEADER);
+    expect(missing.status).toBe(404);
+  });
+
+  it("no deja eliminar la cuenta de un administrador", async () => {
+    const other = await createUser({ role: "admin" });
+    for (const target of [other, admin]) {
+      const res = await adminAgent.delete(`/api/admin/users/${target.id}`).set(CLIENT_HEADER);
+      expect(res.status).toBe(403);
+      expect(res.body.error.code).toBe("FORBIDDEN");
+      expect(await statusOf(target)).toBe("active");
+    }
+  });
+
+  it("delete desde un reporte elimina al reportado y resuelve sus reportes como deleted", async () => {
+    const reporter = await createUser();
+    const reported = await createUser();
+    const first = await insertReport(reporter, reported);
+    const second = await insertReport(await createUser(), reported, "harassment");
+
+    const res = await adminAgent
+      .post(`/api/admin/reports/${first}/actions`)
+      .set(CLIENT_HEADER)
+      .send({ action: "delete" });
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.status).toBe("deleted");
+    expect(res.body.data.report).toMatchObject({ status: "resolved", resolution: "deleted" });
+    expect(await statusOf(reported)).toBe("deleted");
+    const other = await db("reports").where({ id: second }).first();
+    expect(other).toMatchObject({ status: "resolved", resolution: "deleted" });
+    const login = await request(app)
+      .post("/api/auth/login")
+      .set(CLIENT_HEADER)
+      .send({ email: reported.email, password: reported.password });
+    expect(login.status).toBe(401);
   });
 });

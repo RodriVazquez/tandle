@@ -50,7 +50,8 @@ test("la presentación se escucha en Descubrir y se borra desde el perfil", asyn
 
   // B ve su audio en el perfil y lo borra.
   await pageB.goto("/perfil");
-  await pageB.getByRole("button", { name: "Editar perfil" }).click();
+  await pageB.getByRole("button", { name: "Editar perfil o foto" }).click();
+  await pageB.getByRole("menuitem", { name: "Editar perfil" }).click();
   const section = pageB.getByTestId("intro-audio-section");
   await expect(section.getByRole("heading", { name: "Audio de presentación" })).toBeVisible();
   await expect(section.getByTestId("intro-audio")).toBeVisible();

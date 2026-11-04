@@ -11,7 +11,7 @@ const input = "tm-field w-full border-outline";
 
 // Edición de nombre, bio, intereses y avatar. `wide` (ventana de escritorio): tres columnas (nombre y
 // sobre mí, intereses, avatar) con el título y los botones fijos; "Sobre mí" se estira hasta la
-// altura del último interés.
+// altura del último interés. Sigue el tema claro u oscuro de la app (fondo `bg-raised`).
 export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
@@ -102,15 +102,20 @@ export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
           {t("common.error")}
         </p>
       )}
-      <div className="flex gap-3">
+      {/* Lado a lado; si no entran sin cortar el texto (celular angosto), uno debajo del otro. */}
+      <div className="flex flex-wrap gap-3">
         <button
           type="submit"
           disabled={!valid || save.isPending}
-          className="tm-btn flex-1 bg-primary-strong text-on-primary"
+          className="tm-btn flex-1 bg-primary-strong px-3 whitespace-nowrap text-on-primary"
         >
           {t("profile.save")}
         </button>
-        <button type="button" onClick={onDone} className="tm-btn flex-1 border-2 border-outline">
+        <button
+          type="button"
+          onClick={onDone}
+          className="tm-btn flex-1 border-2 border-outline px-3 whitespace-nowrap"
+        >
           {t("profile.cancel")}
         </button>
       </div>
@@ -120,8 +125,7 @@ export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
   if (wide) {
     return (
       <form
-        data-theme="light"
-        className="tm-card flex max-h-[calc(100dvh-3rem)] animate-page-in flex-col bg-cream short:max-h-[calc(100dvh-1.5rem)]"
+        className="relative flex max-h-[calc(100dvh-3rem)] animate-page-in flex-col overflow-hidden rounded-card border border-border bg-raised text-text short:max-h-[calc(100dvh-1.5rem)]"
         onSubmit={handleSubmit}
         noValidate
       >
@@ -139,7 +143,7 @@ export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
             <IntroAudioSection user={user} inline />
           </div>
         </div>
-        <div className="flex flex-col gap-3 border-t border-ink/15 px-7 pt-4 pb-6 short:pt-3 short:pb-4">
+        <div className="flex flex-col gap-3 border-t border-border px-7 pt-4 pb-6 short:pt-3 short:pb-4">
           {footer}
         </div>
       </form>
@@ -148,8 +152,7 @@ export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
 
   return (
     <form
-      data-theme="light"
-      className="tm-card flex animate-page-in flex-col gap-4 bg-cream p-5"
+      className="flex animate-page-in flex-col gap-4 rounded-card border border-border bg-raised p-5 text-text"
       onSubmit={handleSubmit}
       noValidate
     >

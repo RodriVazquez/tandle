@@ -1,10 +1,9 @@
-import { randomBytes } from "node:crypto";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 import { Router } from "express";
 import { z } from "zod";
+import { anonymizeAccount, deleteAccountFiles } from "../auth/account.js";
 import { requireAuth, requireVerified, serializeUser } from "../auth/guards.js";
-import { config } from "../config.js";
 import { db } from "../db.js";
 import { EVENTS, events } from "../lib/events.js";
 import { AppError, validate } from "../lib/http.js";
@@ -230,36 +229,15 @@ export function createProfileRouter() {
     res.json({ data: { user: serializeUser(updated[0], interestIds) } });
   });
 
-  // Borrar la cuenta: nunca DELETE FROM users. Se anonimiza y se marca 'deleted' para que los
-  // mensajes que mandó sigan teniendo autor en el historial del compañero.
+  // Borrar la cuenta propia: se anonimiza (ver auth/account.js), nunca DELETE FROM users.
   router.delete("/me", requireAuth, async (req, res) => {
     const { password } = validate(deleteAccountSchema, req.body);
     if (!(await bcrypt.compare(password, req.user.password_hash))) {
       throw new AppError(401, "INVALID_CREDENTIALS", "La contraseña no es correcta");
     }
     const userId = req.user.id;
-    const unusableHash = await bcrypt.hash(randomBytes(32).toString("hex"), config.bcryptCost);
-    await db.transaction(async (trx) => {
-      await trx("users")
-        .where({ id: userId })
-        .update({
-          email: `deleted-${userId}@deleted.invalid`,
-          display_name: "Usuario eliminado",
-          bio: null,
-          avatar_preset: null,
-          avatar_path: null,
-          intro_audio_path: null,
-          intro_audio_mime: null,
-          intro_audio_duration_ms: null,
-          password_hash: unusableHash,
-          status: "deleted",
-          deleted_at: trx.fn.now(),
-          updated_at: trx.fn.now(),
-        });
-      await trx.raw(`delete from "session" where sess->>'userId' = ?`, [String(userId)]);
-    });
-    await deleteUpload(req.user.avatar_path);
-    await deleteUpload(req.user.intro_audio_path);
+    await db.transaction((trx) => anonymizeAccount(trx, userId));
+    await deleteAccountFiles(req.user);
     // io.js lo pasa a offline para sus amigos y corta sus sockets abiertos.
     events.emit(EVENTS.USER_STATUS_CHANGED, { userId, status: "deleted" });
     await new Promise((resolve, reject) => {

@@ -41,6 +41,35 @@ test("un admin suspende a un reportado desde el panel", async ({ browser }) => {
   await context.close();
 });
 
+test("un admin busca por parte del nombre y elimina una cuenta desde el panel", async ({
+  browser,
+}) => {
+  const tag = `Busq${Date.now()}`;
+  const admin = await createReadyUser({ role: "admin", displayName: "Ada Admin" });
+  const first = await createReadyUser({ displayName: `Rodri ${tag} Uno` });
+  const second = await createReadyUser({ displayName: `Rodri ${tag} Dos` });
+
+  const context = await loginContext(browser, admin);
+  const page = await context.newPage();
+  await page.goto("/admin");
+  const panel = page.getByTestId("admin-delete-accounts");
+  await panel.getByLabel("Nombre o email (o una parte)").fill(tag.toLowerCase());
+  await panel.getByRole("button", { name: "Buscar" }).click();
+  await expect(panel.getByText("Cuentas encontradas: 2")).toBeVisible();
+  const row = panel.getByRole("listitem").filter({ hasText: `Rodri ${tag} Uno` });
+  await row.getByRole("button", { name: "Eliminar" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Eliminar" }).click();
+
+  await expect(panel.getByText(`Se eliminó la cuenta de Rodri ${tag} Uno.`)).toBeVisible();
+  await expect(panel.getByText("Cuentas encontradas: 1")).toBeVisible();
+  await expect(panel.getByRole("listitem")).toContainText(`Rodri ${tag} Dos`);
+  await expect
+    .poll(async () => (await db("users").where({ id: first.id }).first()).status)
+    .toBe("deleted");
+  expect((await db("users").where({ id: second.id }).first()).status).toBe("active");
+  await context.close();
+});
+
 test("un usuario común que abre /admin vuelve a /descubrir", async ({ browser }) => {
   const user = await createReadyUser();
   const context = await loginContext(browser, user);

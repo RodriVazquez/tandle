@@ -46,13 +46,15 @@ test("perfil: navegación, tema, idioma y cierre de sesión", async ({ browser }
   await context.close();
 });
 
-test("perfil: subir, cambiar y quitar la foto desde el lápiz del avatar", async ({ browser }) => {
+test("perfil: subir, cambiar y quitar la foto desde el lápiz de la tarjeta", async ({
+  browser,
+}) => {
   const user = await createReadyUser({ displayName: "Foto E2E" });
   const context = await loginContext(browser, user);
   const page = await context.newPage();
   await page.goto("/perfil");
 
-  const menuButton = page.getByRole("button", { name: "Editar foto de perfil" });
+  const menuButton = page.getByRole("button", { name: "Editar perfil o foto" });
   const png = {
     name: "foto.png",
     mimeType: "image/png",

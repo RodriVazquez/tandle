@@ -2,13 +2,14 @@ import { useId } from "react";
 import { useI18n } from "../../i18n/index.jsx";
 import { useDialogFocus } from "../../lib/useDialogFocus.js";
 
-// Confirmación de una acción de moderación (restaurar o suspender).
+// Confirmación de una acción de moderación (restaurar, suspender o eliminar).
 export default function ConfirmDialog({
   title,
   body,
   confirmLabel,
   danger,
   busy,
+  error,
   onConfirm,
   onCancel,
 }) {
@@ -31,6 +32,11 @@ export default function ConfirmDialog({
           {title}
         </h2>
         <p className="text-text-muted">{body}</p>
+        {error && (
+          <p role="alert" className="font-semibold text-danger">
+            {error}
+          </p>
+        )}
         <div className="flex gap-3">
           <button
             type="button"

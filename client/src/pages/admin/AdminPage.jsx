@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import BackLink from "../../components/BackLink.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
+import DeleteAccounts from "./DeleteAccounts.jsx";
 import PlanSearch from "./PlanSearch.jsx";
 import ReportDetail from "./ReportDetail.jsx";
 
@@ -67,8 +68,8 @@ export default function AdminPage() {
   });
 
   // Escritorio y tablet: título con la ruta "Perfil › Administración"; a la izquierda los reportes
-  // abiertos (y el detalle del que se revisa) y a la derecha "Asignar plan". Celular: flecha para
-  // volver a Perfil y las dos tarjetas una debajo de la otra.
+  // abiertos (y el detalle del que se revisa) y a la derecha "Asignar plan" y "Eliminar cuentas".
+  // Celular: flecha para volver a Perfil y las tres tarjetas una debajo de la otra.
   return (
     <div className="flex flex-col gap-5 md:gap-6">
       <div className="flex items-center gap-1 md:items-baseline md:gap-5">
@@ -125,7 +126,10 @@ export default function AdminPage() {
             />
           )}
         </section>
-        <PlanSearch />
+        <div className="flex min-w-0 flex-col gap-5 md:gap-6">
+          <PlanSearch />
+          <DeleteAccounts />
+        </div>
       </div>
     </div>
   );

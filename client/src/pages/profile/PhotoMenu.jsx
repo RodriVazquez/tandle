@@ -5,9 +5,10 @@ import { useI18n } from "../../i18n/index.jsx";
 const item =
   "flex min-h-11 w-full items-center gap-3 px-4 text-left hover:bg-tint focus-visible:bg-tint disabled:opacity-60";
 
-// Botón redondo con un lápiz sobre el avatar del perfil: abre un menú para subir o cambiar la foto y,
-// si hay una, quitarla (vuelve a verse el personaje). Se cierra al elegir, con Escape o tocando fuera.
-export default function PhotoMenu({ hasPhoto }) {
+// Botón redondo con un lápiz, arriba a la derecha de la tarjeta del perfil: abre un menú para editar
+// el perfil, subir o cambiar la foto y, si hay una, quitarla (vuelve a verse el personaje). El menú
+// se abre hacia la izquierda, dentro de la tarjeta. Se cierra al elegir, con Escape o tocando fuera.
+export default function PhotoMenu({ hasPhoto, onEdit }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const root = useRef(null);
@@ -38,14 +39,14 @@ export default function PhotoMenu({ hasPhoto }) {
   }
 
   return (
-    <div ref={root} className="absolute -right-2 -bottom-2 z-20">
+    <div ref={root} className="absolute top-3 right-3 z-20">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={t("profile.photoMenu")}
-        title={t("profile.photoMenu")}
+        aria-label={t("profile.editMenu")}
+        title={t("profile.editMenu")}
         disabled={photo.pending}
         onClick={() => setOpen((value) => !value)}
         className="tm-press flex h-11 w-11 items-center justify-center rounded-full border-2 border-outline bg-raised text-text shadow-soft"
@@ -77,8 +78,19 @@ export default function PhotoMenu({ hasPhoto }) {
         <div
           id={menuId}
           role="menu"
-          className="absolute top-full left-0 z-40 mt-2 w-52 origin-top-left animate-menu-in overflow-hidden rounded-card border border-border bg-raised py-1 text-text shadow-modal"
+          className="absolute top-full right-0 z-40 mt-2 w-52 origin-top-right animate-menu-in overflow-hidden rounded-card border border-border bg-raised py-1 text-text shadow-modal"
         >
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            onClick={() => {
+              setOpen(false);
+              onEdit();
+            }}
+          >
+            {t("profile.edit")}
+          </button>
           <button
             type="button"
             role="menuitem"
@@ -108,7 +120,7 @@ export default function PhotoMenu({ hasPhoto }) {
       {photo.errorKey && (
         <p
           role="alert"
-          className="absolute top-full left-0 mt-2 w-52 rounded-tile bg-surface p-2 text-sm font-semibold text-danger shadow-soft"
+          className="absolute top-full right-0 mt-2 w-52 rounded-tile bg-surface p-2 text-sm font-semibold text-danger shadow-soft"
         >
           {t(photo.errorKey)}
         </p>

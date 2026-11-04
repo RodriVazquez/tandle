@@ -69,8 +69,9 @@ function Block({ title, action, children }) {
 }
 
 // Tarjeta de la persona en escritorio: avatar, nombre, mail e idiomas arriba; sobre mí (completo);
-// nivel e intereses; y los botones de test de nivel y editar, chicos y lado a lado. Si el
-// contenido no entra, baja dentro de la tarjeta y los botones quedan siempre a la vista.
+// nivel e intereses; y abajo "Repetir test" a todo el ancho. El lápiz de arriba a la derecha abre
+// el menú para editar el perfil y la foto. Si el contenido no entra, baja dentro de la tarjeta y el
+// botón queda siempre a la vista.
 export default function ProfileCard({ user, catalog, onEdit, fit = false }) {
   const { t, lang } = useI18n();
   const { area, bio, lines } = useBioLines(fit);
@@ -78,9 +79,11 @@ export default function ProfileCard({ user, catalog, onEdit, fit = false }) {
   const language = (code) => catalog.languages.find((item) => item.code === code);
   const interests = catalog.interests.filter((i) => user.interestIds.includes(i.id));
   return (
-    <section className="flex h-full animate-page-in flex-col gap-4 rounded-card border border-border bg-raised p-5 shadow-soft max-[1439px]:gap-3 short:gap-3 short:p-4 xl:p-6 xl:short:p-4 [@media(max-height:820px)]:gap-3 xl:[@media(max-height:820px)]:p-5">
-      <div className="flex items-center gap-4">
-        <div className="relative shrink-0">
+    <section className="relative flex h-full animate-page-in flex-col gap-4 rounded-card border border-border bg-raised p-5 shadow-soft max-[1439px]:gap-3 short:gap-3 short:p-4 xl:p-6 xl:short:p-4 [@media(max-height:820px)]:gap-3 xl:[@media(max-height:820px)]:p-5">
+      <PhotoMenu hasPhoto={user.hasPhoto} onEdit={onEdit} />
+      {/* Aire a la derecha para que el nombre o el mail largos no pasen debajo del lápiz. */}
+      <div className="flex items-center gap-4 pr-12">
+        <div className="shrink-0">
           <Avatar
             preset={user.avatarPreset}
             hasPhoto={user.hasPhoto}
@@ -89,7 +92,6 @@ export default function ProfileCard({ user, catalog, onEdit, fit = false }) {
             size="xlFit"
             frame="tile"
           />
-          <PhotoMenu hasPhoto={user.hasPhoto} />
         </div>
         <div className="flex min-w-0 flex-col items-start gap-0.5">
           <p className="tm-section break-words">{user.displayName}</p>
@@ -177,21 +179,12 @@ export default function ProfileCard({ user, catalog, onEdit, fit = false }) {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={onEdit}
-          className="tm-btn min-h-10 border-2 border-outline px-1.5 text-xs whitespace-nowrap hover:bg-surface min-[1400px]:text-sm"
-        >
-          {t("profile.edit")}
-        </button>
-        <Link
-          to="/nivel"
-          className="tm-btn min-h-10 border-2 border-primary-strong bg-primary-strong px-1.5 text-xs whitespace-nowrap text-on-primary min-[1400px]:text-sm"
-        >
-          {t("profile.retakePlacement")}
-        </Link>
-      </div>
+      <Link
+        to="/nivel"
+        className="tm-btn min-h-11 w-full border-2 border-primary-strong bg-primary-strong px-4 text-sm whitespace-nowrap text-on-primary"
+      >
+        {t("profile.retakePlacement")}
+      </Link>
     </section>
   );
 }

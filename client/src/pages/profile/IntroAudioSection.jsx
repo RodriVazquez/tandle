@@ -65,7 +65,7 @@ export default function IntroAudioSection({ user, inline = false }) {
       data-testid="intro-audio-section"
       className={
         inline
-          ? "mt-5 flex flex-col gap-1.5 border-t border-ink/15 pt-5 short:mt-3 short:gap-1 short:pt-3"
+          ? "mt-5 flex flex-col gap-1.5 border-t border-border pt-5 short:mt-3 short:gap-1 short:pt-3"
           : "flex flex-col gap-3.5 rounded-card border border-border bg-raised p-5 shadow-soft"
       }
     >
@@ -102,7 +102,7 @@ export default function IntroAudioSection({ user, inline = false }) {
             onClick={record}
             aria-label={t("introAudio.rerecord")}
             title={t("introAudio.rerecord")}
-            className="tm-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink"
+            className="tm-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-outline"
           >
             <span aria-hidden="true" className="h-3 w-3 rounded-full bg-danger" />
           </button>
@@ -112,7 +112,7 @@ export default function IntroAudioSection({ user, inline = false }) {
             onClick={() => remove.mutate()}
             aria-label={t("introAudio.delete")}
             title={t("introAudio.delete")}
-            className="tm-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink"
+            className="tm-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-outline"
           >
             <svg
               aria-hidden="true"
@@ -148,7 +148,7 @@ export default function IntroAudioSection({ user, inline = false }) {
               recorder.recording
                 ? "bg-danger text-on-primary"
                 : inline
-                  ? "min-h-11 gap-2 border-2 border-ink px-4 text-base whitespace-nowrap"
+                  ? "min-h-11 gap-2 border-2 border-outline px-4 text-base whitespace-nowrap"
                   : "bg-primary-strong text-on-primary"
             }`}
           >

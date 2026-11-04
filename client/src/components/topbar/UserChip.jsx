@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { useI18n } from "../../i18n/index.jsx";
 import { characterImage } from "../characters.js";
 
-// Persona logueada y su plan, a la derecha de la barra. Lleva a Perfil (salvo `locked`, durante el
+// Persona logueada y su plan (sólo "Free" o "Plus"), a la derecha de la barra. Lleva a Perfil (salvo `locked`, durante el
 // primer test de nivel). En tablet sólo el avatar.
 // Con personaje se ve el personaje solo, sin marco; con foto propia, la foto en un círculo. En los
 // dos casos queda aire entre la imagen y el borde redondeado del botón.

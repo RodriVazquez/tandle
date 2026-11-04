@@ -72,13 +72,15 @@ function menuClass({ isActive }) {
   return `${base} ${isActive ? "bg-surface font-extrabold text-text" : "font-bold text-text-muted hover:text-text"}`;
 }
 
+// Entrar y crear cuenta. "Iniciar sesión" lleva el borde de los botones secundarios (en la barra y
+// en el menú desplegable), para que no quede como un texto suelto al lado del botón amarillo.
 function AccountLinks({ className = "" }) {
   const { t } = useI18n();
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <Link
         to="/entrar"
-        className="inline-flex min-h-11 flex-1 items-center justify-center px-2 text-[15px] font-bold whitespace-nowrap sm:flex-none"
+        className="tm-btn min-h-11 flex-1 border-2 border-outline px-4 text-[15px] whitespace-nowrap hover:bg-surface sm:flex-none"
       >
         {t("landing.login")}
       </Link>
