@@ -2,12 +2,12 @@ import carta from "../../assets/decoraciones/carta.svg";
 import cartaAbierta from "../../assets/decoraciones/carta_abierta.svg";
 import cartaAzul from "../../assets/decoraciones/carta_azul.svg";
 import cartaSobre from "../../assets/decoraciones/carta_sobre.svg";
-import zeliAnteojos from "../../assets/personajes/zeli_anteojos.svg";
+import { CHARACTERS } from "../../components/characters.js";
 import { useI18n } from "../../i18n/index.jsx";
 import LooseLetter from "./LooseLetter.jsx";
 
 // Tarjeta de color de Contacto, como la de entrar y registrarse (AuthLayout): una frase grande arriba
-// y Zeli con anteojos, grande, asomando abajo a la derecha mientras lee la carta, con cartitas que
+// y Ceri, grande, asomando abajo a la derecha y mirando la carta, con cartitas que
 // flotan alrededor. Medidas en unidades del contenedor (cqw/cqh) para que acompañe su tamaño.
 export default function ContactPanel() {
   const { t } = useI18n();
@@ -37,9 +37,9 @@ export default function ContactPanel() {
         hover="hover:-translate-y-1.5 hover:rotate-8"
         className="top-[30%] right-[6%] w-[11cqw]"
       />
-      {/* Zeli espejado, para que mire hacia abajo a la izquierda, donde está la carta. */}
-      <div className="pointer-events-none absolute -right-[6%] -bottom-[18%] w-[min(62%,82cqh)] -scale-x-100">
-        <img src={zeliAnteojos} alt="" className="w-full rotate-6" />
+      {/* Ceri tiene los ojos del lado izquierdo: así mira hacia la carta de abajo a la izquierda. */}
+      <div className="pointer-events-none absolute -right-[8%] -bottom-[16%] w-[min(64%,86cqh)]">
+        <img src={CHARACTERS.ceri} alt="" className="w-full -rotate-6" />
       </div>
       <LooseLetter
         src={carta}

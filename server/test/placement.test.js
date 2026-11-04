@@ -63,6 +63,17 @@ describe("API del test de nivel", () => {
     expect(res.body.error.code).toBe("ONBOARDING_REQUIRED");
   });
 
+  it("sin el test hecho no hay tarjetas ni tutor", async () => {
+    const user = await createUser({ native: "es", learning: "en", placed: false });
+    const agent = await loginAgent(app, user);
+    const queue = await agent.get("/api/flashcards/queue");
+    expect(queue.status).toBe(403);
+    expect(queue.body.error.code).toBe("PLACEMENT_REQUIRED");
+    const tutor = await agent.post("/api/ai/sessions").set(CLIENT_HEADER).send({});
+    expect(tutor.status).toBe(403);
+    expect(tutor.body.error.code).toBe("PLACEMENT_REQUIRED");
+  });
+
   const cases = [
     [10, "advanced"],
     [8, "advanced"],

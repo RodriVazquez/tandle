@@ -38,6 +38,36 @@ export function useSocketConnected() {
   return useSyncExternalStore(subscribeConnection, () => socket.connected);
 }
 
+// Presencia de los amigos según el socket ({ [userId]: status }). Se escucha siempre (no sólo con
+// Amigos abierta) y gana sobre el estado que trajo GET /api/friends: así un aviso que llega mientras
+// la lista se está pidiendo no lo pisa la respuesta, ya vieja. Al desconectarse se vacía; al volver,
+// el servidor manda otro snapshot.
+let presence = {};
+const presenceListeners = new Set();
+
+function setPresence(next) {
+  presence = next;
+  for (const listener of presenceListeners) {
+    listener();
+  }
+}
+
+socket.on("presence:snapshot", ({ statuses }) => setPresence({ ...statuses }));
+socket.on("presence:update", ({ userId, status }) =>
+  setPresence({ ...presence, [userId]: status }),
+);
+socket.on("disconnect", () => setPresence({}));
+
+function subscribePresence(listener) {
+  presenceListeners.add(listener);
+  return () => presenceListeners.delete(listener);
+}
+
+// Estados en vivo por id de amigo; si un amigo no está, vale el de la lista HTTP.
+export function usePresence() {
+  return useSyncExternalStore(subscribePresence, () => presence);
+}
+
 let connectedUserId = null;
 
 // Dueño del ciclo de vida del socket. Lo llama RealtimeRoot; montarlo más de una vez no duplica

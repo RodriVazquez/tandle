@@ -1,4 +1,4 @@
-# Tandem Match — instrucciones para agentes
+# Tandle — instrucciones para agentes
 
 App web mobile-first de intercambio de idiomas español↔inglés (React + Vite, Express 5,
 Socket.IO, Knex + PostgreSQL), en JavaScript ESM sin TypeScript. Shell: bash.

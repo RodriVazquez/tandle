@@ -1,7 +1,8 @@
-import descubrir from "../../assets/landing/descubrir.png";
-import sesion from "../../assets/landing/sesion.png";
 import { CHARACTERS } from "../../components/characters.js";
 import { useI18n } from "../../i18n/index.jsx";
+import MockDiscover from "./MockDiscover.jsx";
+import MockPhone from "./MockPhone.jsx";
+import MockSession from "./MockSession.jsx";
 
 const STEPS = [
   { number: "01", color: "text-mustard" },
@@ -9,11 +10,8 @@ const STEPS = [
   { number: "03", color: "text-hl-moss" },
 ];
 
-// Marco de teléfono para las capturas de la app.
-const PHONE =
-  "absolute w-55 overflow-hidden rounded-phone border-7 border-ink bg-ink shadow-modal sm:w-75";
-
-// "Tres pasos y ya estás hablando": los pasos a la izquierda y dos teléfonos con capturas de la app.
+// "Tres pasos y ya estás hablando": los pasos a la izquierda y dos teléfonos con pantallas de la app
+// (Descubrir y la sesión), armadas en código: siguen el tema claro u oscuro de la página.
 export default function LandingSteps() {
   const { t } = useI18n();
   return (
@@ -53,16 +51,18 @@ export default function LandingSteps() {
           alt=""
           className="absolute bottom-6 left-0 h-auto w-40 -rotate-10 sm:-left-12 sm:w-57.5"
         />
-        <div className={`${PHONE} top-16 left-2 -rotate-5 sm:left-10`}>
-          <img
-            src={descubrir}
-            alt={t("landing.steps.altDiscover")}
-            className="block h-auto w-full"
-          />
-        </div>
-        <div className={`${PHONE} top-40 left-37.5 rotate-4 sm:top-47.5 sm:left-62.5`}>
-          <img src={sesion} alt={t("landing.steps.altSession")} className="block h-auto w-full" />
-        </div>
+        <MockPhone
+          label={t("landing.steps.altDiscover")}
+          className="top-16 left-2 -rotate-5 sm:left-10"
+        >
+          <MockDiscover />
+        </MockPhone>
+        <MockPhone
+          label={t("landing.steps.altSession")}
+          className="top-40 left-37.5 rotate-4 sm:top-47.5 sm:left-62.5"
+        >
+          <MockSession />
+        </MockPhone>
       </div>
     </section>
   );

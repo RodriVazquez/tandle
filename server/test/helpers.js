@@ -86,7 +86,7 @@ export async function createUser(options = {}) {
     learning_language: options.learning ?? "en",
     level: options.level ?? "intermediate",
     timezone: options.timezone ?? "America/Argentina/Buenos_Aires",
-    avatar_preset: "fox",
+    avatar_preset: "zeli",
     onboarding_completed_at: options.onboarded === false ? null : now,
     placement_completed_at: options.placed === false ? null : now,
   };
@@ -111,7 +111,7 @@ export async function loginAgent(app, user) {
   return agent;
 }
 
-// Cookie "tandem.sid=..." lista para usar como header en un cliente Socket.IO.
+// Cookie "tandle.sid=..." lista para usar como header en un cliente Socket.IO.
 export async function loginCookie(app, user) {
   const body = { email: user.email, password: user.password };
   const res = await request(app).post("/api/auth/login").set(CLIENT_HEADER).send(body);

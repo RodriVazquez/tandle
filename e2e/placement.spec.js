@@ -24,8 +24,8 @@ test("hace el test de nivel, ve el resultado y lo repite desde el perfil", async
     await page.getByRole("button", { name: button, exact: true }).click();
   }
 
-  await expect(page.getByText("Avanzado", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Ir a Descubrir", exact: true }).click();
+  await expect(page.getByTestId("placement-level")).toHaveText("Avanzado");
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await expect(page).toHaveURL(/\/descubrir$/);
   const row = await db("users").where({ id: user.id }).first();
   expect(row.level).toBe("advanced");

@@ -35,9 +35,13 @@ test("sesión: idioma, chat, cambio de fase, recarga y salida", async ({ browser
     await expect(page.getByTestId("session-countdown")).toHaveText(/^\d\d:\d\d$/);
   }
 
-  // A escribe y B lo ve sin recargar.
+  // A escribe: B ve "está escribiendo…" mientras tanto y el mensaje al enviarlo, sin recargar.
   await pageA.getByLabel("Mensaje").fill("Hola, ¿cómo estás?");
+  const activity = pageB.getByTestId("partner-activity");
+  await expect(activity).toHaveAttribute("data-status", "typing");
+  await expect(activity).toContainText("Ana Sesión está escribiendo");
   await pageA.getByRole("button", { name: "Enviar", exact: true }).click();
+  await expect(activity).toHaveCount(0);
   await expect(
     pageB.getByTestId("message").filter({ hasText: "Hola, ¿cómo estás?" }),
   ).toBeVisible();

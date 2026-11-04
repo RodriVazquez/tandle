@@ -176,6 +176,11 @@ export function createProfileRouter() {
       const merged = { ...current, ...changes };
       if (!current.onboarding_completed_at && isOnboardingComplete(merged, interestIds.length)) {
         changes.onboarding_completed_at = trx.fn.now();
+        // Como en Duolingo: la interfaz arranca en el idioma nativo (después se cambia en Perfil o
+        // en la barra). Sólo si esta misma request no eligió otro.
+        if (body.uiLanguage === undefined) {
+          changes.ui_language = merged.native_language;
+        }
       }
       const updated = await trx("users")
         .where({ id: userId })
@@ -202,6 +207,22 @@ export function createProfileRouter() {
       .update({ avatar_path: relative, updated_at: db.fn.now() })
       .returning("*");
     await deleteUpload(previous);
+    const interestIds = await db("user_interests")
+      .where({ user_id: req.user.id })
+      .orderBy("interest_id")
+      .pluck("interest_id");
+    res.json({ data: { user: serializeUser(updated[0], interestIds) } });
+  });
+
+  // Quitar la foto propia: vuelve a verse el personaje elegido (o uno al azar si no tenía ninguno).
+  router.delete("/me/avatar", requireVerified, async (req, res) => {
+    const changes = { avatar_path: null, updated_at: db.fn.now() };
+    if (!req.user.avatar_preset) {
+      const randomAvatar = await db("avatar_presets").orderByRaw("random()").first("key");
+      changes.avatar_preset = randomAvatar?.key ?? null;
+    }
+    const updated = await db("users").where({ id: req.user.id }).update(changes).returning("*");
+    await deleteUpload(req.user.avatar_path);
     const interestIds = await db("user_interests")
       .where({ user_id: req.user.id })
       .orderBy("interest_id")
@@ -244,7 +265,7 @@ export function createProfileRouter() {
     await new Promise((resolve, reject) => {
       req.session.destroy((error) => (error ? reject(error) : resolve()));
     });
-    res.clearCookie("tandem.sid");
+    res.clearCookie("tandle.sid");
     res.status(204).end();
   });
 

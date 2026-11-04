@@ -91,6 +91,7 @@ export default function VideoCallSection({
             partner={partner}
             partnerName={fullscreen.partnerName}
             onIdeaShown={fullscreen.onIdeaShown}
+            chat={fullscreen.chat}
           />,
           document.body,
         )}

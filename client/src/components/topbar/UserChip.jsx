@@ -2,16 +2,18 @@ import { Link } from "react-router";
 import { useI18n } from "../../i18n/index.jsx";
 import { characterImage } from "../characters.js";
 
-// Persona logueada y su plan, a la derecha de la barra. Lleva a Perfil. En tablet sólo el avatar.
+// Persona logueada y su plan, a la derecha de la barra. Lleva a Perfil (salvo `locked`, durante el
+// primer test de nivel). En tablet sólo el avatar.
 // Con personaje se ve el personaje solo, sin marco; con foto propia, la foto en un círculo. En los
 // dos casos queda aire entre la imagen y el borde redondeado del botón.
-export default function UserChip({ user }) {
+export default function UserChip({ user, locked = false }) {
   const { t } = useI18n();
   const usePhoto = user.hasPhoto && user.id;
+  const Chip = locked ? "span" : Link;
   return (
-    <Link
-      to="/perfil"
-      className="flex h-11 items-center gap-2 rounded-full border border-border bg-raised px-1.5 transition-colors duration-200 ease-out hover:border-outline lg:pr-4"
+    <Chip
+      {...(locked ? {} : { to: "/perfil" })}
+      className={`flex h-11 items-center gap-2 rounded-full border border-border bg-raised px-1.5 transition-colors duration-200 ease-out lg:pr-4 ${locked ? "" : "hover:border-outline"}`}
     >
       {usePhoto ? (
         <img
@@ -34,6 +36,6 @@ export default function UserChip({ user }) {
           {t(user.plan === "plus" ? "topbar.plan.plus" : "topbar.plan.free")}
         </span>
       </span>
-    </Link>
+    </Chip>
   );
 }

@@ -45,6 +45,9 @@ describe("API de autenticación", () => {
     const row = await db("users").where({ email: body.email }).first();
     expect(row.password_hash.startsWith("$2")).toBe(true);
     expect(row.password_hash).not.toContain(body.password);
+    // Arranca con uno de los personajes del catálogo, sorteado.
+    const presets = await db("avatar_presets").pluck("key");
+    expect(presets).toContain(row.avatar_preset);
     const mail = readLatestMail(body.email);
     expect(mail.text).toContain("/verificar?token=");
   });
@@ -108,7 +111,7 @@ describe("API de autenticación", () => {
     const res = await agent.post("/api/auth/login").set(CLIENT_HEADER).send(body);
     expect(res.status).toBe(200);
     const cookie = (res.headers["set-cookie"] ?? []).find((value) =>
-      value.startsWith("tandem.sid="),
+      value.startsWith("tandle.sid="),
     );
     expect(cookie).toBeDefined();
     expect(cookie).toMatch(/HttpOnly/i);

@@ -37,8 +37,10 @@ function CallInfo({ call, session, languageName, partnerName }) {
   );
 }
 
-// Videollamada en celular, a pantalla completa (como en WhatsApp), igual en modo claro y oscuro.
-// Abajo: sugerencias, cámara, micrófono y colgar. La sugerencia se cierra tocando la pantalla.
+// Videollamada en celular y tablet, a pantalla completa (como en WhatsApp), igual en modo claro y
+// oscuro. Abajo: sugerencias, chat, cámara, micrófono y colgar. La sugerencia se cierra tocando la
+// pantalla. Con el chat abierto (`chat`, el mismo de la sesión) el video sube a la parte de arriba,
+// con sus botones, y el chat ocupa el resto: se sigue viendo al compañero mientras se escribe.
 export default function CallScreen({
   call,
   sessionId,
@@ -47,9 +49,11 @@ export default function CallScreen({
   partner,
   partnerName,
   onIdeaShown,
+  chat = null,
 }) {
   const { t } = useI18n();
   const [ideaOpen, setIdeaOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const card = useRef(null);
   const controls = useRef(null);
   const screen = useRef(null);
@@ -92,33 +96,48 @@ export default function CallScreen({
       onPointerDown={onScreenPointer}
       className="tm-stage fixed inset-0 z-40 flex animate-call-in flex-col overflow-hidden outline-none"
     >
-      <CallStage
-        call={call}
-        partner={partner}
-        info={
-          <CallInfo
-            call={call}
-            session={session}
-            languageName={languageName}
-            partnerName={partnerName}
-          />
-        }
+      <div
+        className={`relative flex min-h-0 flex-col overflow-hidden ${chatOpen ? "h-1/2 shrink-0" : "flex-1"}`}
       >
-        {ideaOpen && (
-          <CallIdea
-            sessionId={sessionId}
-            cardRef={card}
-            onClose={() => setIdeaOpen(false)}
-            onShown={onIdeaShown}
-          />
-        )}
-        <CallControls
+        <CallStage
+          compact={chatOpen}
           call={call}
-          ideaOpen={ideaOpen}
-          onToggleIdea={() => setIdeaOpen((open) => !open)}
-          controlsRef={controls}
-        />
-      </CallStage>
+          partner={partner}
+          info={
+            <CallInfo
+              call={call}
+              session={session}
+              languageName={languageName}
+              partnerName={partnerName}
+            />
+          }
+        >
+          {ideaOpen && (
+            <CallIdea
+              sessionId={sessionId}
+              cardRef={card}
+              onClose={() => setIdeaOpen(false)}
+              onShown={onIdeaShown}
+            />
+          )}
+          <CallControls
+            call={call}
+            ideaOpen={ideaOpen}
+            onToggleIdea={() => setIdeaOpen((open) => !open)}
+            chatOpen={chatOpen}
+            onToggleChat={chat ? () => setChatOpen((open) => !open) : null}
+            controlsRef={controls}
+          />
+        </CallStage>
+      </div>
+      {chatOpen && (
+        <div
+          data-testid="call-chat"
+          className="flex min-h-0 flex-1 animate-page-in flex-col rounded-t-3xl bg-raised px-4 pt-4 pb-4 text-text dark:bg-bg"
+        >
+          {chat}
+        </div>
+      )}
     </section>
   );
 }

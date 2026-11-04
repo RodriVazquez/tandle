@@ -17,8 +17,8 @@ function getStore() {
       createTableIfMissing: false,
       pruneSessionInterval: config.isTest ? false : 900,
     });
-    globalThis.tandemClosers ??= [];
-    globalThis.tandemClosers.push(async () => {
+    globalThis.tandleClosers ??= [];
+    globalThis.tandleClosers.push(async () => {
       store.close();
       await pool.end();
       store = null;
@@ -32,7 +32,7 @@ export function createSessionMiddleware() {
     throw new Error("Falta SESSION_SECRET en .env");
   }
   return session({
-    name: "tandem.sid",
+    name: "tandle.sid",
     secret: config.sessionSecret,
     store: getStore(),
     resave: false,

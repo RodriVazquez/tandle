@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../../lib/api.js";
 
-const PREFIX = "tandem.suggestionsShown.";
+const PREFIX = "tandle.suggestionsShown.";
 
 function readShown(sessionId) {
   try {

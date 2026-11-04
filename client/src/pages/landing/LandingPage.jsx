@@ -12,6 +12,7 @@ import LandingSteps from "./LandingSteps.jsx";
 import LandingStreak from "./LandingStreak.jsx";
 import LandingTopics from "./LandingTopics.jsx";
 import LandingVideo from "./LandingVideo.jsx";
+import BackToTop from "./BackToTop.jsx";
 import useScrollIn from "./useScrollIn.js";
 
 export const route = { path: "/", layout: "bare", guard: "public" };
@@ -24,7 +25,7 @@ export default function LandingPage() {
   const root = useScrollIn();
   return (
     <div ref={root} className="min-h-dvh overflow-x-clip bg-bg text-lg text-text">
-      <SiteHeader sticky />
+      <SiteHeader />
       <main>
         <LandingHero />
         <LandingGreetings />
@@ -55,6 +56,7 @@ export default function LandingPage() {
             className="absolute right-4 -bottom-24 h-auto w-60 rotate-8 lg:right-95 lg:-bottom-37.5 lg:w-85"
           />
         </section>
+        <BackToTop />
       </main>
       <SiteFooter />
     </div>

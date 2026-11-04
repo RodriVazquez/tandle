@@ -9,7 +9,7 @@ import PlanTeaser from "./PlanTeaser.jsx";
 import StreakCard from "./StreakCard.jsx";
 import VocabCard from "./VocabCard.jsx";
 
-export const route = { path: "/practicar", layout: "app", guard: "onboarded" };
+export const route = { path: "/practicar", layout: "app", guard: "placed" };
 
 // Tarjeta grande de práctica: título, detalle, chip y botón; el personaje asoma por la esquina.
 function EntryCard({ to, bg, character, title, detail, chip, action }) {

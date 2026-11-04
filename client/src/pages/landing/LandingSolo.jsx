@@ -1,7 +1,8 @@
-import { CHARACTERS } from "../../components/characters.js";
 import { useI18n } from "../../i18n/index.jsx";
+import MockFlash from "./MockFlash.jsx";
 
-// "Sin compañero, sin problema": una tarjeta de repaso con la palabra y su traducción.
+// "Sin compañero, sin problema": la tarjeta de repaso de la app, que se puede usar (mostrar la
+// respuesta, calificarla y pasar a la siguiente).
 export default function LandingSolo() {
   const { t } = useI18n();
   return (
@@ -14,22 +15,10 @@ export default function LandingSolo() {
         </h2>
         <p className="max-w-135 text-2xl leading-snug text-text-muted">{t("landing.solo.text")}</p>
       </div>
-      <div className="relative order-2 h-104 w-full max-w-140 min-w-0 tm-fit tm-scroll-in lg:flex-1">
-        <div className="absolute top-10 left-0 flex h-47.5 w-75 -rotate-6 items-center justify-center rounded-card bg-raised shadow-card">
-          <span lang="en" className="font-display text-card font-black">
-            heartbroken
-          </span>
+      <div className="order-2 w-full max-w-140 min-w-0 py-6 tm-fit tm-scroll-in lg:flex-1">
+        <div className="tm-float-soft-a">
+          <MockFlash className="h-94 -rotate-2" />
         </div>
-        <div className="absolute top-52.5 left-25 flex h-47.5 w-75 rotate-5 items-center justify-center rounded-card bg-mustard px-5 text-center text-ink shadow-card sm:left-32.5">
-          <span lang="es" className="font-display text-name font-black">
-            con el corazón roto
-          </span>
-        </div>
-        <img
-          src={CHARACTERS.vex}
-          alt=""
-          className="absolute top-0 right-0 h-auto w-32.5 rotate-18 sm:-right-10 sm:w-50"
-        />
       </div>
     </section>
   );

@@ -63,7 +63,7 @@ describe("logs JSON y errores sin filtraciones", () => {
     logger.info("x", {
       password: "p",
       user: { email: "a@b.c", token: "t", Authorization: "Bearer z" },
-      cookie: "tandem.sid=1",
+      cookie: "tandle.sid=1",
     });
     const [entry] = entries();
     expect(entry.password).toBe("[redactado]");

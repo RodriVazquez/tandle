@@ -58,6 +58,7 @@ export function attachRealtime(httpServer, app) {
         return;
       }
       socket.data.user = user;
+      socket.data.sessionId = socket.request.sessionID;
       next();
     } catch (error) {
       next(error);
@@ -153,6 +154,16 @@ export function attachRealtime(httpServer, app) {
     return originalClose(callback);
   };
 
-  app.locals.realtime = { io, presence, emitToUser, invites, sessions };
+  // Cerrar sesión corta los sockets abiertos con esa cookie (los de otros dispositivos siguen): sin
+  // esto, la pestaña quedaba conectada con la sesión ya destruida y los amigos la seguían viendo.
+  async function disconnectSession(userId, sessionId) {
+    for (const socket of await io.in(userRoom(userId)).fetchSockets()) {
+      if (socket.data.sessionId === sessionId) {
+        socket.disconnect(true);
+      }
+    }
+  }
+
+  app.locals.realtime = { io, presence, emitToUser, invites, sessions, disconnectSession };
   return io;
 }

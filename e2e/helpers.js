@@ -51,7 +51,7 @@ export async function createReadyUser(options = {}) {
     learning_language: options.learning ?? "en",
     level: options.level ?? "intermediate",
     timezone: options.timezone ?? "America/Argentina/Buenos_Aires",
-    avatar_preset: "fox",
+    avatar_preset: "zeli",
     onboarding_completed_at: options.onboarded === false ? null : now,
     placement_completed_at: options.placed === false ? null : now,
   };

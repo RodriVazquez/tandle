@@ -102,3 +102,36 @@ test("un usuario sin amigos ve el estado vacío", async ({ browser }) => {
   await expect(page.getByRole("link", { name: "Ir a Descubrir" })).toBeVisible();
   await context.close();
 });
+
+test("entrar y cerrar sesión desde la web se ve en vivo, sin recargar", async ({ browser }) => {
+  const a = await createReadyUser({ native: "es", learning: "en", displayName: "Mateo E2E" });
+  const b = await createReadyUser({ native: "en", learning: "es", displayName: "Emma E2E" });
+  await createMatch(a, b);
+
+  const contextA = await loginContext(browser, a);
+  const pageA = await contextA.newPage();
+  await pageA.goto("/amigos");
+  const statusB = pageA.getByTestId(`status-${b.id}`);
+  await expect(statusB).toHaveAttribute("data-status", "offline");
+
+  // Sin sesión iniciada: entra con el formulario y sale con el botón de Perfil, dos veces.
+  const contextB = await browser.newContext({
+    locale: "es-AR",
+    viewport: { width: 390, height: 844 },
+  });
+  const pageB = await contextB.newPage();
+  for (let round = 0; round < 2; round++) {
+    await pageB.goto("/entrar");
+    await pageB.getByLabel("Correo electrónico").fill(b.email);
+    await pageB.getByLabel("Contraseña").fill(b.password);
+    await pageB.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+    await expect(statusB).toHaveAttribute("data-status", "available");
+
+    await pageB.goto("/perfil");
+    await pageB.getByRole("button", { name: "Cerrar sesión" }).first().click();
+    await pageB.waitForURL((url) => url.pathname === "/");
+    await expect(statusB).toHaveAttribute("data-status", "offline");
+  }
+  await contextB.close();
+  await contextA.close();
+});

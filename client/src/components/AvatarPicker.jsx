@@ -1,45 +1,31 @@
-import { useMutation } from "@tanstack/react-query";
 import { useI18n } from "../i18n/index.jsx";
-import { api } from "../lib/api.js";
 import Avatar from "./Avatar.jsx";
 import { AVATAR_KEYS, avatarNameKey } from "./characters.js";
-
-const UPLOAD_ERRORS = {
-  PAYLOAD_TOO_LARGE: "onboarding.avatar.tooLarge",
-  UNSUPPORTED_MEDIA: "onboarding.avatar.unsupported",
-};
-
-function uploadPhoto(file) {
-  const form = new FormData();
-  form.append("avatar", file);
-  return api.post("/api/me/avatar", form);
-}
+import { usePhoto } from "./usePhoto.js";
 
 export function avatarValid(value) {
   return Boolean(value.preset || value.photo);
 }
 
-// Avatar predefinido (radios nativos: el navegador maneja flechas y foco) o foto propia.
-// `value` es { preset, photo }; la foto se sube al elegirla y `onUploaded` recibe el usuario.
+// Personaje (radios nativos: el navegador maneja flechas y foco) y, aparte, la foto propia. La foto
+// se ve en lugar del personaje mientras exista; el personaje elegido se guarda igual y vuelve a verse
+// al quitar la foto. `value` es { preset, photo }; subir o quitar la foto pasa en el momento y
+// `onUploaded` recibe el usuario actualizado.
 export default function AvatarPicker({ avatars, userId, value, onChange, onUploaded, idPrefix }) {
   const { t } = useI18n();
-  const upload = useMutation({
-    mutationFn: uploadPhoto,
-    onSuccess: (data) => {
-      onChange({ preset: null, photo: true });
-      onUploaded?.(data.user);
-    },
+  const photo = usePhoto((user) => {
+    onChange({ preset: value.preset, photo: user.hasPhoto });
+    onUploaded?.(user);
   });
 
   function handleFile(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (file) {
-      upload.mutate(file);
+      photo.upload(file);
     }
   }
 
-  const errorKey = upload.error ? (UPLOAD_ERRORS[upload.error.code] ?? "common.error") : null;
   const fileId = `${idPrefix}-photo`;
 
   return (
@@ -53,7 +39,7 @@ export default function AvatarPicker({ avatars, userId, value, onChange, onUploa
             .filter((avatar) => AVATAR_KEYS.includes(avatar.key))
             .map((avatar) => {
               const label = t(avatarNameKey(avatar.key));
-              const checked = !value.photo && value.preset === avatar.key;
+              const checked = value.preset === avatar.key;
               return (
                 <label
                   key={avatar.key}
@@ -66,7 +52,7 @@ export default function AvatarPicker({ avatars, userId, value, onChange, onUploa
                     name={`${idPrefix}-avatar`}
                     value={avatar.key}
                     checked={checked}
-                    onChange={() => onChange({ preset: avatar.key, photo: false })}
+                    onChange={() => onChange({ preset: avatar.key, photo: value.photo })}
                     className="sr-only"
                   />
                   <Avatar preset={avatar.key} decorative size="md" />
@@ -76,25 +62,39 @@ export default function AvatarPicker({ avatars, userId, value, onChange, onUploa
             })}
         </div>
       </fieldset>
-      <div className="flex items-center gap-3">
+      {value.photo && <p className="text-sm text-text-muted">{t("onboarding.avatar.photoHint")}</p>}
+      <div className="flex flex-wrap items-center gap-3">
         {value.photo && <Avatar hasPhoto userId={userId} label={t("onboarding.avatar.photo")} />}
         <label
           htmlFor={fileId}
           className="tm-btn min-h-12 cursor-pointer border-2 border-outline px-5 text-base hover:bg-surface focus-within:outline-3 focus-within:outline-orange"
         >
-          {upload.isPending ? t("common.loading") : t("onboarding.avatar.upload")}
+          {photo.uploading
+            ? t("common.loading")
+            : t(value.photo ? "onboarding.avatar.change" : "onboarding.avatar.upload")}
           <input
             id={fileId}
             type="file"
             accept="image/jpeg,image/png,image/webp"
             className="sr-only"
+            disabled={photo.pending}
             onChange={handleFile}
           />
         </label>
+        {value.photo && (
+          <button
+            type="button"
+            disabled={photo.pending}
+            onClick={photo.remove}
+            className="tm-btn min-h-12 border-2 border-danger px-5 text-base text-danger hover:bg-surface"
+          >
+            {t("onboarding.avatar.remove")}
+          </button>
+        )}
       </div>
-      {errorKey && (
+      {photo.errorKey && (
         <p role="alert" className="font-semibold text-danger">
-          {t(errorKey)}
+          {t(photo.errorKey)}
         </p>
       )}
     </div>

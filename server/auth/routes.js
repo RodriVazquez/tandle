@@ -104,6 +104,9 @@ export function createAuthRouter(deps = {}) {
       throw new AppError(409, "EMAIL_TAKEN", "Ese email ya tiene cuenta");
     }
     const passwordHash = await bcrypt.hash(body.password, config.bcryptCost);
+    // Cada cuenta nueva arranca con un personaje al azar: se ve mientras no suba una foto propia y
+    // se puede cambiar en la bienvenida o en Perfil (esa elección se guarda y no se vuelve a sortear).
+    const randomAvatar = await db("avatar_presets").orderByRaw("random()").first("key");
     let user;
     try {
       const inserted = await db("users")
@@ -112,6 +115,7 @@ export function createAuthRouter(deps = {}) {
           password_hash: passwordHash,
           display_name: body.displayName,
           birth_date: body.birthDate,
+          avatar_preset: randomAvatar?.key ?? null,
         })
         .returning("*");
       user = inserted[0];
@@ -149,10 +153,12 @@ export function createAuthRouter(deps = {}) {
   });
 
   router.post("/logout", requireAuth, async (req, res) => {
+    const sessionId = req.sessionID;
     await new Promise((resolve, reject) => {
       req.session.destroy((error) => (error ? reject(error) : resolve()));
     });
-    res.clearCookie("tandem.sid");
+    res.clearCookie("tandle.sid");
+    await req.app.locals.realtime?.disconnectSession(req.user.id, sessionId);
     res.status(204).end();
   });
 

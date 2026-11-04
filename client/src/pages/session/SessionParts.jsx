@@ -21,6 +21,7 @@ export function PartnerBar({
   languageName,
   call,
   onIdeaShown,
+  callChat = null,
   mobile = false,
 }) {
   const { t, lang } = useI18n();
@@ -86,7 +87,7 @@ export function PartnerBar({
         panelTarget={callSlot}
         fullscreen={
           mobile && state
-            ? { session: state.session, languageName, partnerName, onIdeaShown }
+            ? { session: state.session, languageName, partnerName, onIdeaShown, chat: callChat }
             : null
         }
       />

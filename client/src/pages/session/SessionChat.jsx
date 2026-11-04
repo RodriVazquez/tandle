@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import SendButton from "../../components/SendButton.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import { useMe } from "../../lib/api.js";
 import ChatMessage from "./ChatMessage.jsx";
 import ChatNotice from "./ChatNotice.jsx";
+import { learnsLanguageOf } from "./messageLanguage.js";
+import PartnerActivity from "./PartnerActivity.jsx";
+import { reportActivity, usePartnerActivity } from "./usePartnerActivity.js";
 import { useTranslations } from "./useTranslations.js";
 
 const MAX_LENGTH = 1000;
@@ -15,6 +19,7 @@ const MAX_LENGTH = 1000;
 // intercalan con los mensajes por hora, centrados.
 // `scrollbar={false}` (celular): la lista se desplaza igual, pero sin la barrita a la vista.
 // `tool`: un botón fijo entre el campo y el micrófono/enviar (la estrellita de sugerencias en celular).
+// `inputId`: id del campo (el chat dentro de la videollamada usa otro, porque los dos están montados).
 // `above`: algo justo encima del campo (la sugerencia en celular). Si es una función, recibe
 // `useText(text)`, que pone ese texto en el campo para editarlo o mandarlo.
 export default function SessionChat({
@@ -26,7 +31,9 @@ export default function SessionChat({
   scrollbar = true,
   above = null,
   swap = false,
+  inputId = "session-message",
   sessionId,
+  session,
   messages,
   meId,
   onSend,
@@ -35,6 +42,7 @@ export default function SessionChat({
   languageName,
 }) {
   const { t } = useI18n();
+  const { data: me } = useMe();
   const [body, setBody] = useState("");
   const input = useRef(null);
   const hasText = body.trim() !== "";
@@ -46,6 +54,9 @@ export default function SessionChat({
   const [errorKey, setErrorKey] = useState(null);
   const listEnd = useRef(null);
   const translations = useTranslations(sessionId);
+  // "Está escribiendo…" en los dos sentidos: lo que hace el compañero y avisarle lo propio.
+  const partnerActivity = usePartnerActivity(sessionId, meId);
+  useEffect(() => () => reportActivity(sessionId, "idle"), [sessionId]);
   const { closeAll } = translations;
   const form = useRef(null);
   // Un toque fuera de los botones de traducir y del campo para escribir oculta las traducciones.
@@ -66,13 +77,13 @@ export default function SessionChat({
     ...notices.map((notice) => ({ notice, at: notice.at })),
   ].sort((a, b) => a.at - b.at);
 
-  // Al llegar un mensaje o un aviso nuevo, la lista se desplaza hasta el último.
+  // Al llegar un mensaje, un aviso o el "escribiendo…" del compañero, la lista baja hasta el final.
   const count = timeline.length;
   useEffect(() => {
-    if (count > 0) {
+    if (count > 0 || partnerActivity) {
       listEnd.current?.scrollIntoView({ block: "end" });
     }
-  }, [count]);
+  }, [count, partnerActivity]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -85,6 +96,7 @@ export default function SessionChat({
     setSending(false);
     if (ack?.ok) {
       setBody("");
+      reportActivity(sessionId, "idle");
       setErrorKey(null);
     } else {
       setErrorKey(`session.errors.${ack?.error?.code ?? "INTERNAL"}`);
@@ -122,10 +134,15 @@ export default function SessionChat({
               showAvatar={timeline[index - 1]?.message?.senderId !== message.senderId}
               partnerAvatar={partnerAvatar}
               translation={translations.stateOf(message)}
-              onTranslate={sessionId ? translations.toggle : null}
+              onTranslate={
+                sessionId && learnsLanguageOf(session, message, me?.learningLanguage)
+                  ? translations.toggle
+                  : null
+              }
             />
           ),
         )}
+        <PartnerActivity activity={partnerActivity} partnerName={partnerName} />
         <li ref={listEnd} aria-hidden="true" />
       </ul>
       {typeof above === "function" ? above(useText) : above}
@@ -134,19 +151,22 @@ export default function SessionChat({
         onSubmit={handleSubmit}
         className={`flex flex-col gap-1 ${desktop ? "" : "pt-3.5 pb-5.5"}`}
       >
-        <label htmlFor="session-message" className="sr-only">
+        <label htmlFor={inputId} className="sr-only">
           {t("session.message")}
         </label>
         <div className="flex items-center gap-2.5">
           <input
             ref={input}
-            id="session-message"
+            id={inputId}
             type="text"
             maxLength={MAX_LENGTH}
             autoComplete="off"
             disabled={disabled}
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => {
+              setBody(event.target.value);
+              reportActivity(sessionId, event.target.value.trim() ? "typing" : "idle");
+            }}
             placeholder={languageName ? t("session.placeholder", { language: languageName }) : ""}
             className="tm-field min-w-0 flex-1 border-field"
           />

@@ -1,6 +1,6 @@
 ---
 name: add-api-route
-description: Agregar o cambiar un endpoint HTTP de Tandem Match (Express 5 + zod + knex). Usar cuando
+description: Agregar o cambiar un endpoint HTTP de Tandle (Express 5 + zod + knex). Usar cuando
   pidan "nueva ruta", "endpoint", "agregar API", "POST/GET/PATCH /api/...", o cambiar validación,
   guardas o códigos de error de una ruta existente.
 ---

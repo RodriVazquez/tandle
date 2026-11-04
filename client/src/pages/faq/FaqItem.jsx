@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 // Una pregunta que se despliega: el botón muestra la pregunta y un "+" que gira y se vuelve "×" al
-// abrirla; la respuesta se abre y se cierra con suavidad (tm-reveal). Cerrada, queda fuera del foco
+// abrirla; la respuesta, a todo el ancho de la tarjeta, se abre y se cierra con suavidad (tm-reveal)
+// y baja un poquito al aparecer. Cerrada, queda fuera del foco
 // y de los lectores de pantalla (inert).
 export default function FaqItem({ id, question, answer }) {
   const [open, setOpen] = useState(false);
@@ -47,7 +48,13 @@ export default function FaqItem({ id, question, answer }) {
         className="tm-reveal"
       >
         <div className="min-h-0 overflow-hidden">
-          <p className="max-w-180 pb-6 leading-relaxed text-text-muted">{answer}</p>
+          <p
+            className={`pb-6 leading-relaxed text-text-muted transition-[translate] duration-300 ease-smooth ${
+              open ? "translate-y-0" : "-translate-y-2"
+            }`}
+          >
+            {answer}
+          </p>
         </div>
       </div>
     </li>

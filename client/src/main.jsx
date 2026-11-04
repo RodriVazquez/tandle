@@ -8,6 +8,7 @@ import AppShell, { NotFound, TabPlaceholder } from "./components/AppShell.jsx";
 import PageTransition from "./components/PageTransition.jsx";
 import RealtimeRoot from "./components/RealtimeRoot.jsx";
 import RequireAuth from "./components/RequireAuth.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
 import es from "./i18n/es.json";
 import { I18nProvider } from "./i18n/index.jsx";
 import { startTheme } from "./lib/theme.js";
@@ -66,6 +67,7 @@ createRoot(document.getElementById("root")).render(
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <BrowserRouter>
+          <ScrollToTop />
           <RealtimeRoot>
             <Routes>
               {bareRoutes.map((r) => (

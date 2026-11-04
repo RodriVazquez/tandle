@@ -1,10 +1,10 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 import PageHeader from "../../components/PageHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
-import { emitWithAck, useSocketConnected, useSocketEvent } from "../../lib/socket.js";
+import { emitWithAck, usePresence, useSocketConnected } from "../../lib/socket.js";
 import BusySwitch from "./BusySwitch.jsx";
 import FriendRow from "./FriendRow.jsx";
 import FriendsEmptyCard from "./FriendsEmptyCard.jsx";
@@ -13,30 +13,20 @@ import FriendsPickCard from "./FriendsPickCard.jsx";
 import SuggestionsPreview from "./SuggestionsPreview.jsx";
 import { useOutgoingInvites } from "./useOutgoingInvites.js";
 
-export const route = { path: "/amigos", layout: "app", guard: "onboarded" };
+export const route = { path: "/amigos", layout: "app", guard: "placed" };
 
 const FRIENDS_KEY = ["friends"];
 
 export default function FriendsPage() {
   const { t } = useI18n();
-  const queryClient = useQueryClient();
   const connected = useSocketConnected();
   const [busy, setBusy] = useState(false);
   const outgoing = useOutgoingInvites();
   const friends = useQuery({ queryKey: FRIENDS_KEY, queryFn: () => api.get("/api/friends") });
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: () => api.get("/api/catalog") });
 
-  // La lista llega con el estado de cada amigo; los cambios posteriores llegan por socket.
-  useSocketEvent("presence:update", ({ userId, status }) => {
-    queryClient.setQueryData(FRIENDS_KEY, (list) =>
-      list?.map((friend) => (friend.userId === userId ? { ...friend, status } : friend)),
-    );
-  });
-  useSocketEvent("presence:snapshot", ({ statuses }) => {
-    queryClient.setQueryData(FRIENDS_KEY, (list) =>
-      list?.map((friend) => ({ ...friend, status: statuses[friend.userId] ?? friend.status })),
-    );
-  });
+  // La lista llega con el estado de cada amigo; lo que llegó por socket es más nuevo y gana.
+  const presence = usePresence();
 
   async function toggleBusy() {
     const next = !busy;
@@ -97,17 +87,20 @@ export default function FriendsPage() {
         {friends.data?.length > 0 && (
           <>
             <FriendsList count={friends.data.length}>
-              {friends.data.map((friend) => (
-                <FriendRow
-                  key={friend.userId}
-                  friend={friend}
-                  catalog={catalog.data}
-                  canInvite={selfAvailable && friend.status === "available"}
-                  pending={outgoing.pending[friend.userId]}
-                  notice={outgoing.notices[friend.userId]}
-                  onInvite={() => outgoing.send(friend.userId)}
-                />
-              ))}
+              {friends.data.map((row) => {
+                const friend = { ...row, status: presence[row.userId] ?? row.status };
+                return (
+                  <FriendRow
+                    key={friend.userId}
+                    friend={friend}
+                    catalog={catalog.data}
+                    canInvite={selfAvailable && friend.status === "available"}
+                    pending={outgoing.pending[friend.userId]}
+                    notice={outgoing.notices[friend.userId]}
+                    onInvite={() => outgoing.send(friend.userId)}
+                  />
+                );
+              })}
             </FriendsList>
             <Link
               to="/descubrir"

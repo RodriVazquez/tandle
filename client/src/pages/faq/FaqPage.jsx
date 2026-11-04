@@ -4,6 +4,7 @@ import PokeImage from "../../components/PokeImage.jsx";
 import SiteFooter from "../../components/SiteFooter.jsx";
 import SiteHeader from "../../components/SiteHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import BackToTop from "../landing/BackToTop.jsx";
 import useScrollIn from "../landing/useScrollIn.js";
 import FaqItem from "./FaqItem.jsx";
 
@@ -25,7 +26,10 @@ export default function FaqPage() {
   return (
     <div ref={root} className="min-h-dvh overflow-x-clip bg-bg text-lg text-text">
       <SiteHeader />
-      <main className="mx-auto max-w-330 px-5 pt-8 pb-20 sm:px-8 lg:pt-12 lg:pb-28">
+      <main>
+        {/* El relleno va en este div y no en <main>: así el botón de volver arriba (sticky al final de
+            <main>) se frena justo encima del footer. */}
+        <div className="mx-auto max-w-330 px-5 pt-8 pb-20 sm:px-8 lg:pt-12 lg:pb-28">
         <header className="relative flex flex-col gap-4 tm-scroll-in lg:min-h-56 lg:pr-[34%]">
           <h1 className="font-display text-hero font-black md:text-[clamp(52px,5.5vw,84px)]">
             {t("faq.titleBefore")}
@@ -66,6 +70,8 @@ export default function FaqPage() {
             {t("faq.cta.button")}
           </Link>
         </section>
+        </div>
+        <BackToTop />
       </main>
       <SiteFooter />
     </div>

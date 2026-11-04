@@ -48,7 +48,7 @@ export default function ReasonField({ inputProps, onSuggest, error }) {
           maxLength={REASON_MAX}
           required
           onKeyDown={handleKeyDown}
-          className="tm-field w-full border-outline"
+          className="tm-field w-full border-outline lg:min-h-12"
         />
         {/* Sugerencia que se escribe sola (hace de placeholder), con su color y un cursor. */}
         {empty && (

@@ -25,10 +25,31 @@ export default function SessionMobile(props) {
   const [callSlot, setCallSlot] = useState(null);
   // Tarjeta de sugerencias: la abre y la cierra la estrellita fija al lado del campo.
   const [ideaOpen, setIdeaOpen] = useState(false);
+  const partnerAvatar = partner && !partner.hasPhoto ? characterImage(partner.avatarPreset) : null;
+  // El mismo chat, dentro de la videollamada a pantalla completa (lo abre su botón de chat). Sin
+  // sugerencias: en la llamada tienen su propio botón.
+  const callChat = (
+    <SessionChat
+      desktop
+      scrollbar={false}
+      inputId="call-message"
+      sessionId={sessionId}
+      session={state.session}
+      messages={state.messages}
+      notices={props.callNotices}
+      partnerName={props.partnerName}
+      meId={meId}
+      onSend={onSend}
+      partnerAvatar={partnerAvatar}
+      languageName={languageName}
+      swap
+      extra={<VoiceRecorder compact small sessionId={sessionId} onSent={onVoiceSent} />}
+    />
+  );
   return (
     <main className="mx-auto flex h-dvh w-full max-w-2xl flex-col bg-raised text-text dark:bg-bg">
       <div className="border-b border-border px-4 pt-4 pb-3">
-        <PartnerBar {...props} mobile callSlot={callSlot} />
+        <PartnerBar {...props} mobile callSlot={callSlot} callChat={callChat} />
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 pt-3 pb-4">
         <PhaseBanner
@@ -43,12 +64,13 @@ export default function SessionMobile(props) {
           desktop
           scrollbar={false}
           sessionId={sessionId}
+          session={state.session}
           messages={state.messages}
           notices={props.callNotices}
           partnerName={props.partnerName}
           meId={meId}
           onSend={onSend}
-          partnerAvatar={partner && !partner.hasPhoto ? characterImage(partner.avatarPreset) : null}
+          partnerAvatar={partnerAvatar}
           languageName={languageName}
           swap
           extra={<VoiceRecorder compact small sessionId={sessionId} onSent={onVoiceSent} />}

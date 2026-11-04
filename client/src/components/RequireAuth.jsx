@@ -5,7 +5,7 @@ import { useMe } from "../lib/api.js";
 const LEVELS = ["auth", "verified", "onboarded", "placed"];
 
 function needs(guard, level) {
-  const required = guard === "admin" ? "onboarded" : guard;
+  const required = guard === "admin" ? "placed" : guard;
   return LEVELS.indexOf(required) >= LEVELS.indexOf(level);
 }
 

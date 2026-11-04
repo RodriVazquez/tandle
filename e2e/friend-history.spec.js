@@ -35,8 +35,9 @@ async function insertEndedSession(matchId, a, b) {
       session_id: session.id,
       sender_id: b.id,
       kind: "text",
-      body: "Fui a la playa con mi familia.",
-      created_at: new Date(startedAt.getTime() + 120 * 1000),
+      body: "I went to the beach with my family.",
+      // Después del cambio de idioma (7:30): ya hablan en inglés.
+      created_at: new Date(startedAt.getTime() + 8 * 60 * 1000),
     },
   ]);
   return session;
@@ -68,18 +69,20 @@ test("historial de un amigo en sólo lectura y amigo sin sesiones", async ({ bro
   const messages = page.getByTestId("message");
   await expect(messages).toHaveCount(2);
   await expect(messages.nth(0)).toContainText("¿Qué hiciste el fin de semana?");
-  await expect(messages.nth(1)).toContainText("Fui a la playa con mi familia.");
+  await expect(messages.nth(1)).toContainText("I went to the beach with my family.");
   await expect(page.getByText("15:00")).toBeVisible();
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await expect(page.getByTestId("chat-notice")).toHaveText("Bea Historia rechazó la videollamada");
 
-  // Los mensajes de una sesión pasada también se traducen (respuesta simulada, como en la sesión).
+  // Los mensajes de una sesión pasada también se traducen (respuesta simulada, como en la sesión),
+  // pero sólo los del idioma que aprende quien mira: Ana es nativa de español y aprende inglés.
+  await expect(messages.nth(0).getByRole("button", { name: /^Traducir/ })).toHaveCount(0);
   await page.route("**/api/ai/translations", (route) =>
     route.fulfill({
       json: {
         data: {
-          text: "Fui a la playa con mi familia.",
-          translation: "I went to the beach with my family.",
+          text: "I went to the beach with my family.",
+          translation: "Fui a la playa con mi familia.",
           note: null,
           usage: { dailyLimit: 10, remainingToday: 9, resetAt: new Date().toISOString() },
         },
@@ -87,9 +90,11 @@ test("historial de un amigo en sólo lectura y amigo sin sesiones", async ({ bro
     }),
   );
   const second = messages.nth(1);
-  await second.getByRole("button", { name: "Traducir «Fui a la playa con mi familia.»" }).click();
+  await second
+    .getByRole("button", { name: "Traducir «I went to the beach with my family.»" })
+    .click();
   await expect(second.getByTestId("translation-result")).toHaveText(
-    "I went to the beach with my family.",
+    "Fui a la playa con mi familia.",
   );
 
   await page.goto("/amigos");

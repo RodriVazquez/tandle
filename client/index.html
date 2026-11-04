@@ -3,13 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Tandem Match: intercambio de idiomas espanol-ingles con personas reales." />
-    <title>Tandem Match</title>
+    <meta name="description" content="Tandle: intercambio de idiomas espanol-ingles con personas reales." />
+    <title>Tandle</title>
     <script>
       (function () {
         var theme = "light";
+        // Las preferencias se guardaban como "tandem.*" (nombre viejo): pasan a "tandle.*" una vez.
         try {
-          var pref = window.localStorage.getItem("tandem.theme") || "system";
+          var store = window.localStorage;
+          var old = [];
+          for (var i = 0; i < store.length; i++) {
+            if (store.key(i).indexOf("tandem.") === 0) {
+              old.push(store.key(i));
+            }
+          }
+          for (var j = 0; j < old.length; j++) {
+            var renamed = "tandle." + old[j].slice(7);
+            if (store.getItem(renamed) === null) {
+              store.setItem(renamed, store.getItem(old[j]));
+            }
+            store.removeItem(old[j]);
+          }
+        } catch (error) {}
+        try {
+          var pref = window.localStorage.getItem("tandle.theme") || "system";
           var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
           if (pref === "dark" || (pref === "system" && prefersDark)) {
             theme = "dark";

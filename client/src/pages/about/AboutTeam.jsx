@@ -11,23 +11,28 @@ function GitHubIcon() {
 
 // Integrantes del equipo: nombre, clave del rol, usuario de GitHub y la tarjeta (color, lugar y
 // giro), como las tarjetas de repaso de la landing. Se enderezan y suben al pasar el mouse (tm-lift).
-const TEAM = [
+// `character`: el personaje de cada uno. Para sumar la foto de perfil (tarjetas de AboutPeople),
+// agregar `photo` con la imagen importada de assets.
+export const TEAM = [
   {
     id: "abril",
     name: "Abril Duarte Sosa",
     github: "abrilduarte",
+    character: "auri",
     card: "top-4 left-0 -rotate-6 bg-raised text-text",
   },
   {
     id: "rodrigo",
     name: "Rodrigo Vazquez Barreiro",
     github: "RodriVazquez",
+    character: "ceri",
     card: "top-44 left-24 rotate-4 bg-mustard text-ink sm:left-32",
   },
   {
     id: "eliana",
     name: "Eliana Cabrera Giannini",
     github: "eligianni",
+    character: "eden",
     card: "top-84 left-4 -rotate-3 bg-sky text-ink",
   },
 ];
@@ -37,7 +42,9 @@ const TEAM = [
 export default function AboutTeam() {
   const { t } = useI18n();
   return (
-    <div className="relative h-132 w-full max-w-140 min-w-0 tm-fit tm-scroll-in lg:flex-1">
+    // En notebooks (desde lg) va un poco más chico para que entre completo debajo de la barra; en
+    // monitores grandes y altos vuelve a su tamaño.
+    <div className="relative h-132 w-full max-w-140 min-w-0 tm-fit tm-scroll-in lg:flex-1 lg:[zoom:0.88] [@media(min-width:1536px)_and_(min-height:880px)]:[zoom:1]">
       <GradCharacter character="auri" className="top-6 right-0 w-36 rotate-10 sm:-right-4 sm:w-48" />
       <GradCharacter
         character="ceri"

@@ -40,7 +40,7 @@ test("completa el onboarding y llega al test de nivel", async ({ browser }) => {
 
   await expectMobileLayout(page);
   const fox = page.getByRole("radio", { name: "Zeli" });
-  // createReadyUser ya trae "fox" (Zeli): se elige otro (Ode) antes para que el clic en Zeli cuente.
+  // createReadyUser ya trae "zeli": se elige otro (Ode) antes para que el clic en Zeli cuente.
   await page.getByText("Ode", { exact: true }).click();
   await expect(fox).not.toBeChecked();
   await page.getByText("Zeli", { exact: true }).click();
@@ -63,6 +63,6 @@ test("completa el onboarding y llega al test de nivel", async ({ browser }) => {
   await expect(page).toHaveURL(/\/nivel$/);
   const row = await db("users").where({ id: user.id }).first();
   expect(row.onboarding_completed_at).not.toBeNull();
-  expect(row.avatar_preset).toBe("fox");
+  expect(row.avatar_preset).toBe("zeli");
   await context.close();
 });

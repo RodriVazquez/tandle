@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 // Vocabulario guardado desde las tarjetas de repaso. Por ahora vive en el navegador (localStorage,
 // una lista por usuario): no hay tabla en el servidor. Para llevarlo al servidor alcanza con
 // cambiar este archivo (read/write) por llamadas a la API; los componentes usan sólo el hook.
-const PREFIX = "tandem.savedWords.";
+const PREFIX = "tandle.savedWords.";
 const listeners = new Set();
 const cache = new Map();
 

@@ -41,7 +41,7 @@ function validate(values) {
   return errors;
 }
 
-const input = "tm-field w-full border-outline";
+const input = "tm-field w-full border-outline lg:min-h-12";
 
 // Formulario de Contacto: nombre, email, motivo y mensaje. Valida en el navegador y después en el
 // servidor; al enviarse bien, se vacía y muestra el aviso de "gracias".
@@ -166,7 +166,7 @@ export default function ContactForm() {
           placeholder={t("contact.messagePlaceholder")}
           // Arranca con dos renglones y crece mientras se escribe (hasta seis), en los
           // navegadores que lo permiten; en el resto queda en dos y hace scroll.
-          className="tm-area max-h-46 min-h-21 w-full border-outline [field-sizing:content]"
+          className="tm-area max-h-46 min-h-21 w-full border-outline [field-sizing:content] lg:min-h-18"
         />
         {fieldError("message")}
       </div>
@@ -185,7 +185,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={send.isPending}
-        className="tm-btn bg-primary-strong text-on-primary"
+        className="tm-btn bg-primary-strong text-on-primary lg:min-h-12"
       >
         {send.isPending ? t("contact.sending") : t("contact.submit")}
       </button>

@@ -37,6 +37,7 @@ export default function SessionDesktop(props) {
         <SessionChat
           desktop
           sessionId={sessionId}
+          session={state.session}
           messages={state.messages}
           notices={props.callNotices}
           partnerName={props.partnerName}

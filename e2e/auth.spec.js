@@ -36,3 +36,24 @@ test("un usuario sin verificar va a /verifica-tu-email", async ({ page }) => {
   await loginThroughUi(page, user);
   await expect(page).toHaveURL(/\/verifica-tu-email$/);
 });
+
+test("sin el test de nivel, cualquier pantalla de la app lleva a /nivel", async ({ page }) => {
+  const user = await createReadyUser({ placed: false });
+  await loginThroughUi(page, user);
+  await expect(page).toHaveURL(/\/nivel$/);
+  for (const path of ["/amigos", "/practicar", "/practicar/tarjetas", "/perfil"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/nivel$/);
+  }
+});
+
+test("en escritorio, durante el primer test se ve la barra pero no navega", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const user = await createReadyUser({ placed: false });
+  await loginThroughUi(page, user);
+  await expect(page).toHaveURL(/\/nivel$/);
+  const bar = page.getByRole("navigation", { name: "Navegación principal" });
+  await expect(bar).toBeVisible();
+  await expect(bar.getByRole("link")).toHaveCount(0);
+  await expect(page.getByText("Termina el test de nivel para seguir")).toBeVisible();
+});

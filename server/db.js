@@ -16,5 +16,5 @@ export const db = knex({
   pool: { min: 0, max: 10 },
 });
 
-globalThis.tandemClosers ??= [];
-globalThis.tandemClosers.push(() => db.destroy());
+globalThis.tandleClosers ??= [];
+globalThis.tandleClosers.push(() => db.destroy());

@@ -5,7 +5,7 @@ test("el HTML inicial aplica el tema antes del body", async ({ request }) => {
   const res = await request.get("/");
   expect(res.status()).toBe(200);
   const html = await res.text();
-  const themeScript = html.indexOf("tandem.theme");
+  const themeScript = html.indexOf("tandle.theme");
   expect(themeScript).toBeGreaterThan(-1);
   expect(themeScript).toBeLessThan(html.indexOf("<body"));
 });
@@ -20,7 +20,7 @@ test.describe("con el sistema en modo oscuro", () => {
 
   test("la preferencia guardada light gana sobre el sistema", async ({ page }) => {
     await page.addInitScript(() => {
-      window.localStorage.setItem("tandem.theme", "light");
+      window.localStorage.setItem("tandle.theme", "light");
     });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");

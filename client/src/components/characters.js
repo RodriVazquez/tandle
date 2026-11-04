@@ -7,28 +7,12 @@ import rue from "../assets/personajes/rue.svg";
 import vex from "../assets/personajes/vex.svg";
 import zeli from "../assets/personajes/zeli.svg";
 
-// Los ocho personajes de Tandle (SVG vectoriales con fondo transparente).
+// Los ocho personajes de Tandle (SVG vectoriales con fondo transparente). La clave es la misma que
+// guarda la base en users.avatar_preset (catálogo avatar_presets, migración 005).
 export const CHARACTERS = { zeli, auri, ceri, fenn, vex, rue, ode, eden };
 
-// Código del catálogo del servidor → personaje. Los cuatro últimos códigos ya no se ofrecen en el
-// selector; si alguien los tenía, se ve uno de los ocho.
-const PRESET_CHARACTER = {
-  fox: "zeli",
-  owl: "ode",
-  cat: "vex",
-  dog: "auri",
-  panda: "fenn",
-  koala: "rue",
-  penguin: "ceri",
-  rabbit: "eden",
-  bear: "zeli",
-  tiger: "rue",
-  frog: "vex",
-  whale: "fenn",
-};
-
-// Los ocho códigos que se muestran en el selector de avatar, en orden.
-export const AVATAR_KEYS = ["fox", "owl", "cat", "dog", "panda", "koala", "penguin", "rabbit"];
+// Los ocho avatares en el orden del selector.
+export const AVATAR_KEYS = ["zeli", "ode", "vex", "auri", "fenn", "rue", "ceri", "eden"];
 
 // Color pastel de la tarjeta grande de cada personaje (contrasta con el color del personaje).
 const CARD_BG = {
@@ -42,8 +26,9 @@ const CARD_BG = {
   eden: "bg-sky",
 };
 
+// Personaje de un avatar; uno desconocido (o ninguno) se ve como Zeli.
 export function characterOf(preset) {
-  return PRESET_CHARACTER[preset] ?? "zeli";
+  return Object.hasOwn(CHARACTERS, preset ?? "") ? preset : "zeli";
 }
 
 export function characterImage(preset) {

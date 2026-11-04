@@ -38,7 +38,16 @@ export function useStreamVideo(stream) {
 // píldora de escritorio). Abajo, `children` (botones y sugerencia). `desktop`: vista previa apaisada;
 // la vista previa y el personaje se miden con el escenario (cqw/cqh) para no superponerse nunca.
 // El menú "…" no va acá: en escritorio está en la tarjeta del chat y en celular se cuelga primero.
-export default function CallStage({ call, partner, info, desktop = false, children }) {
+// `compact` (celular con el chat abierto): el escenario es más bajo, así que la tarjeta de `info` se
+// guarda y la vista previa y el personaje se achican.
+export default function CallStage({
+  call,
+  partner,
+  info,
+  desktop = false,
+  compact = false,
+  children,
+}) {
   const { t } = useI18n();
   const { data: me } = useMe();
   const remote = useStreamVideo(call.remoteStream);
@@ -68,7 +77,11 @@ export default function CallStage({ call, partner, info, desktop = false, childr
         >
           <div
             className={`flex aspect-square items-center justify-center rounded-[22%] border border-cream/12 bg-cream/10 ${
-              desktop ? "w-[min(30cqw,40cqh,26rem)] p-[4%]" : "w-[min(56vw,17rem)] p-[7%]"
+              desktop
+                ? "w-[min(30cqw,40cqh,26rem)] p-[4%]"
+                : compact
+                  ? "w-[min(32vw,8rem)] p-[7%]"
+                  : "w-[min(56vw,17rem)] p-[7%]"
             }`}
           >
             <CallFace person={partner && { ...partner, id: partner.userId }} className="w-full" />
@@ -86,7 +99,7 @@ export default function CallStage({ call, partner, info, desktop = false, childr
           desktop ? "p-6" : "px-4 pt-[max(1.5rem,env(safe-area-inset-top))]"
         }`}
       >
-        <div className="min-w-0 animate-page-in">{info}</div>
+        <div className="min-w-0 animate-page-in">{compact ? null : info}</div>
         <div className="flex shrink-0 flex-col items-end gap-3">
           <div
             // Celular: arena en modo claro y oscuro. Escritorio: sigue el modo (violeta en oscuro).
@@ -94,7 +107,9 @@ export default function CallStage({ call, partner, info, desktop = false, childr
             className={`relative shrink-0 animate-pop-in overflow-hidden border-4 border-cream bg-surface shadow-lift ${
               desktop
                 ? "aspect-[3/2] w-[min(26cqw,36cqh,19rem)] rounded-3xl dark:bg-tile"
-                : "h-32 w-24 rounded-3xl"
+                : compact
+                  ? "h-24 w-18 rounded-2xl"
+                  : "h-32 w-24 rounded-3xl"
             }`}
           >
             <video
@@ -118,7 +133,11 @@ export default function CallStage({ call, partner, info, desktop = false, childr
 
       <div
         className={`relative mt-auto flex flex-col gap-3 ${
-          desktop ? "p-6 pb-8" : "px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))]"
+          desktop
+            ? "p-6 pb-8"
+            : compact
+              ? "px-4 pb-4"
+              : "px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))]"
         }`}
       >
         {remote.blocked && (

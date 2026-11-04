@@ -1,7 +1,10 @@
 import { CHARACTERS } from "../../components/characters.js";
 import { useI18n } from "../../i18n/index.jsx";
+import { MockSuggestion } from "./MockCards.jsx";
+import { MockBubble } from "./MockChat.jsx";
 
-// "Nunca te quedas sin tema": una idea de conversación y la respuesta del otro.
+// "Nunca te quedas sin tema": la tarjeta "Sugerencias para la charla" de la sesión y, debajo, la
+// respuesta del compañero en el chat. La idea le llega a quien habla en su idioma nativo.
 export default function LandingTopics() {
   const { t } = useI18n();
   return (
@@ -17,14 +20,15 @@ export default function LandingTopics() {
         </p>
       </div>
       <div className="relative order-2 h-125 w-full max-w-140 min-w-0 tm-fit tm-scroll-in lg:flex-1">
-        <div className="absolute top-10 left-2.5 w-[min(360px,90%)] -rotate-3 rounded-[40px_40px_40px_8px] bg-lilac px-7.5 py-6.5 text-ink tm-float-soft-a">
-          <p className="mb-2 text-xs font-extrabold tracking-[0.14em] text-ink/75 uppercase">
-            {t("landing.topics.label")}
-          </p>
-          <p className="font-display text-title font-extrabold">{t("landing.topics.question")}</p>
-        </div>
-        <div className="absolute top-62.5 left-0 max-w-72.5 rotate-2 rounded-[30px_30px_8px_30px] bg-primary px-6.5 py-4 text-on-primary tm-float-soft-b">
-          <p className="font-display text-2xl font-extrabold">{t("landing.topics.answer")}</p>
+        <MockSuggestion className="absolute top-16 left-2.5 w-[min(450px,96%)] -rotate-3 tm-float-soft-a" />
+        <div className="absolute top-86 left-0 flex w-[min(330px,64%)] rotate-2 flex-col tm-float-soft-b">
+          <MockBubble
+            onSurface
+            bubbleClass="shadow-card"
+            translatable={false}
+            text={t("landing.topics.answer")}
+            lang={t("landing.mock.nativeCode")}
+          />
         </div>
         <img
           src={CHARACTERS.auri}

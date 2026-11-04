@@ -4,14 +4,17 @@ import PokeImage from "../../components/PokeImage.jsx";
 import SiteFooter from "../../components/SiteFooter.jsx";
 import SiteHeader from "../../components/SiteHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import BackToTop from "../landing/BackToTop.jsx";
 import useScrollIn from "../landing/useScrollIn.js";
-import AboutTeam from "./AboutTeam.jsx";
+import AboutJourney from "./AboutJourney.jsx";
+import AboutMission from "./AboutMission.jsx";
+import AboutPeople from "./AboutPeople.jsx";
 
 export const route = { path: "/sobre-nosotros", layout: "bare", guard: "public" };
 
 // "Sobre nosotros", con el estilo de la landing: títulos grandes con una palabra destacada y bloques
-// que aparecen al hacer scroll (useScrollIn). Arriba, el origen del proyecto y el equipo; después,
-// la misión y un cierre que lleva a Contacto.
+// que aparecen al hacer scroll (useScrollIn). Arriba, de dónde nace Tandle; después, las personas detrás del proyecto, el camino de la idea a la app, la misión y la
+// visión, y un cierre con atajos a las preguntas frecuentes y a Contacto.
 export default function AboutPage() {
   const { t } = useI18n();
   const root = useScrollIn();
@@ -19,57 +22,62 @@ export default function AboutPage() {
     <div ref={root} className="min-h-dvh overflow-x-clip bg-bg text-lg text-text">
       <SiteHeader />
       <main>
-        <section className="mx-auto flex max-w-330 flex-col items-center gap-14 px-5 pt-10 pb-20 sm:px-8 lg:flex-row lg:pt-16 lg:pb-28">
-          <div className="flex min-w-0 flex-col gap-6 tm-scroll-in lg:flex-1">
-            <h1 className="font-display text-showcase font-black">
+        {/* Inicio: el texto a la izquierda, en capas (la idea en grande y el porqué más chico), y a
+            la derecha dos personajes que se saludan, cada uno en su idioma, con la frase clave en un
+            globito entre los dos: la "conexión" del título. */}
+        <section className="mx-auto flex max-w-330 flex-col items-center gap-10 px-5 pt-8 pb-12 sm:px-8 lg:flex-row lg:gap-12 lg:pt-10 lg:pb-16">
+          <div className="flex min-w-0 flex-col items-start gap-5 tm-scroll-in lg:flex-[1.15]">
+            <p className="tm-chip border-text">{t("about.hero.eyebrow")}</p>
+            <h1 className="font-display text-[clamp(44px,5vw,76px)] leading-[0.93] font-black tracking-[-0.045em] text-balance">
               {t("about.hero.titleBefore")}
               <span className="text-hl-moss">{t("about.hero.titleHighlight")}</span>
-              {t("about.hero.titleAfter")}
             </h1>
-            <p className="max-w-135 text-2xl leading-snug text-text-muted">
-              {t("about.hero.text")}
-            </p>
-            {/* Globito como el de la portada de la landing, apenas inclinado y flotando muy suave. */}
-            <p className="mt-2 max-w-105 self-start rounded-3xl rounded-bl-md bg-raised px-4.5 py-3 font-display text-xl leading-tight font-extrabold text-balance shadow-card -rotate-3 tm-float-soft-a">
+            <p className="max-w-150 text-[22px] leading-snug font-semibold">{t("about.hero.lead")}</p>
+            <p className="max-w-140 text-lg leading-snug text-text-muted">{t("about.hero.text")}</p>
+          </div>
+
+          <div aria-hidden="true" className="relative h-110 w-full max-w-130 min-w-0 tm-fit tm-scroll-in lg:flex-1">
+            <span className="absolute top-6 left-4 rounded-3xl rounded-bl-md bg-mustard px-6 py-3 font-display text-4xl font-black text-ink shadow-card -rotate-6 tm-float-soft-a">
+              ¡Hola!
+            </span>
+            <span className="absolute top-14 right-4 rounded-3xl rounded-br-md bg-sky px-6 py-3 font-display text-4xl font-black text-ink shadow-card rotate-5 tm-float-soft-b">
+              Hello!
+            </span>
+            <p className="absolute top-34 left-1/2 w-[min(320px,78%)] -translate-x-1/2 rounded-3xl bg-raised px-5 py-4 text-center font-display text-xl leading-tight font-extrabold text-balance text-text shadow-card -rotate-2">
               {t("about.hero.bubble")}
             </p>
-          </div>
-          <AboutTeam />
-        </section>
-
-        {/* La misión en una tarjeta pastel grande, como las de Practicar: Rue y Fenn se asoman desde
-            adentro, abajo a la derecha, recortados por el borde de la tarjeta. data-theme="light":
-            se ve igual en modo oscuro, como las demás tarjetas pastel. */}
-        <section aria-labelledby="about-mission" className="mx-auto max-w-330 px-5 py-12 sm:px-8 lg:py-16">
-          <div
-            data-theme="light"
-            className="tm-card flex min-h-110 flex-col items-start gap-6 bg-mustard px-7 pt-9 pb-52 tm-scroll-in sm:px-10 md:pb-44 lg:min-h-120 lg:px-16 lg:py-16 lg:pr-[38%]"
-          >
-            <h2 id="about-mission" className="tm-chip relative z-10 border-ink">
-              {t("about.mission.title")}
-            </h2>
-            <p className="relative z-10 font-display text-mid font-black text-balance sm:text-hero lg:text-[clamp(52px,4.4vw,72px)]">
-              {t("about.mission.textBefore")}
-              <span className="text-hl-plum">{t("about.mission.textHighlight")}</span>
-              {t("about.mission.textAfter")}
-            </p>
             <PokeImage
-              src={CHARACTERS.fenn}
-              className="absolute right-44 -bottom-10 h-auto w-32 rotate-8 tm-float-soft-b lg:right-[25%] lg:-bottom-14 lg:w-48"
+              src={CHARACTERS.ode}
+              className="absolute bottom-0 left-0 h-auto w-44 -rotate-6 tm-float-soft-a sm:w-52"
             />
-            <PokeImage
-              src={CHARACTERS.rue}
-              className="absolute -right-6 -bottom-16 h-auto w-48 -rotate-6 tm-float-soft-a lg:right-[3%] lg:-bottom-24 lg:w-80"
-            />
+            {/* Vex espejado para que mire a Ode. El espejo va en un contenedor aparte: el rebote al
+                pasar el cursor (poke) también usa `scale` y, si estuvieran en la misma imagen, lo
+                desarmaría. La flotación va en el de afuera, así no se reinicia con el rebote. */}
+            <div className="absolute -right-2 bottom-0 w-36 rotate-8 tm-float-soft-b sm:w-44">
+              <div className="-scale-x-100">
+                <PokeImage src={CHARACTERS.vex} className="block h-auto w-full [--tm-float:none]" />
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="mx-auto flex max-w-330 flex-col items-center gap-5 px-5 pt-8 pb-24 text-center tm-scroll-in sm:flex-row sm:justify-center sm:gap-8 sm:px-8 sm:text-left">
+        <AboutPeople />
+        <AboutJourney />
+        <AboutMission />
+
+        {/* Cierre: la pregunta centrada y, debajo, los dos atajos (preguntas frecuentes y contacto). */}
+        <section className="mx-auto flex max-w-330 flex-col items-center gap-6 px-5 pt-8 pb-24 text-center tm-scroll-in sm:px-8">
           <h2 className="tm-title">{t("about.cta.text")}</h2>
-          <Link to="/contacto" className="tm-btn min-h-12 bg-mustard px-6 text-base text-ink">
-            {t("about.cta.button")}
-          </Link>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link to="/faq" className="tm-btn min-h-12 bg-orange px-6 text-base text-ink">
+              {t("about.cta.faq")}
+            </Link>
+            <Link to="/contacto" className="tm-btn min-h-12 bg-mustard px-6 text-base text-ink">
+              {t("about.cta.button")}
+            </Link>
+          </div>
         </section>
+        <BackToTop />
       </main>
       <SiteFooter />
     </div>

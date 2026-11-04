@@ -4,6 +4,7 @@ import PokeImage from "../../components/PokeImage.jsx";
 import SiteFooter from "../../components/SiteFooter.jsx";
 import SiteHeader from "../../components/SiteHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import BackToTop from "../landing/BackToTop.jsx";
 import useScrollIn from "../landing/useScrollIn.js";
 import LanguageRow from "./LanguageRow.jsx";
 import PlanCompare from "./PlanCompare.jsx";
@@ -50,6 +51,7 @@ export default function PlansPage() {
         <LanguageRow />
         <PlanCompare onWantPlus={() => setAsking(true)} />
         <PlusPerks />
+        <BackToTop />
       </main>
       <SiteFooter />
       {asking && <PlusRequestDialog onClose={() => setAsking(false)} />}
