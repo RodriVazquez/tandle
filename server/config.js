@@ -22,7 +22,7 @@ const schema = z.object({
   SMTP_PORT: positiveInt(587),
   SMTP_USER: optionalText,
   SMTP_PASS: optionalText,
-  CONTACT_TO_EMAIL: z.email().default("tandle@gmail.com"),
+  CONTACT_TO_EMAIL: z.email().default("tandle.match@gmail.com"),
   CONTACT_RATE_LIMIT_MAX: positiveInt(5),
   UPLOAD_DIR: z.string().default("tmp/uploads"),
   ANTHROPIC_API_KEY: optionalText,

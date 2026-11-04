@@ -49,6 +49,9 @@ describe("headers de seguridad", () => {
     expect(csp["connect-src"]).toEqual(["'self'"]);
     expect(csp["object-src"]).toEqual(["'none'"]);
     expect(csp["frame-ancestors"]).toEqual(["'none'"]);
+    // Google Fonts (hoja y archivos).
+    expect(csp["style-src"]).toEqual(["'self'", "https://fonts.googleapis.com"]);
+    expect(csp["font-src"]).toContain("https://fonts.gstatic.com");
     expect(csp).not.toHaveProperty("upgrade-insecure-requests");
     expect(res.headers["x-content-type-options"]).toBe("nosniff");
     expect(res.headers["x-powered-by"]).toBeUndefined();

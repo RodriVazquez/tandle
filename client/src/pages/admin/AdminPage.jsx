@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import BackLink from "../../components/BackLink.jsx";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
+import ContactMessages from "./ContactMessages.jsx";
 import DeleteAccounts from "./DeleteAccounts.jsx";
 import PlanSearch from "./PlanSearch.jsx";
 import ReportDetail from "./ReportDetail.jsx";
@@ -69,7 +70,7 @@ export default function AdminPage() {
 
   // Tablet y escritorio: título con la ruta "Perfil › Administración". Escritorio: a la izquierda
   // los reportes abiertos (y el detalle del que se revisa) y a la derecha "Asignar plan" y
-  // "Eliminar cuentas".
+  // "Eliminar cuentas"; debajo, a todo el ancho, los mensajes de Contacto.
   // Tablet: las tres tarjetas una debajo de la otra, a todo el ancho (así entra la tabla). Celular:
   // flecha para volver a Perfil y las tarjetas apiladas.
   return (
@@ -132,6 +133,7 @@ export default function AdminPage() {
           <PlanSearch />
           <DeleteAccounts />
         </div>
+        <ContactMessages />
       </div>
     </div>
   );

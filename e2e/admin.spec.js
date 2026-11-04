@@ -71,6 +71,44 @@ test("un admin busca por parte del nombre y elimina una cuenta desde el panel", 
   await context.close();
 });
 
+test("una consulta de Contacto se guarda y el admin la busca y la marca como respondida", async ({
+  browser,
+}) => {
+  const tag = `Consulta${Date.now()}`;
+  const visitor = await browser.newContext();
+  const form = await visitor.newPage();
+  await form.goto("/contacto");
+  await form.getByLabel("Nombre").fill("Vera Visita");
+  await form.getByLabel("Email").fill("vera@example.test");
+  await form.getByLabel("Motivo").fill(`Pregunta ${tag}`);
+  await form.getByLabel("Mensaje").fill("¿Van a sumar francés?");
+  await form.getByRole("button", { name: "Enviar mensaje" }).click();
+  await expect(form.getByText("¡Gracias! Recibimos tu mensaje")).toBeVisible();
+  await visitor.close();
+
+  const admin = await createReadyUser({ role: "admin", displayName: "Ada Admin" });
+  const context = await loginContext(browser, admin);
+  const page = await context.newPage();
+  await page.goto("/admin");
+  const panel = page.getByTestId("admin-contacts");
+  await panel.getByLabel("Buscar por nombre, email, motivo o mensaje").fill(tag);
+  await panel.getByRole("button", { name: "Buscar" }).click();
+  const item = panel.getByRole("listitem").filter({ hasText: tag });
+  await expect(item).toContainText("Vera Visita");
+  await expect(item).toContainText("¿Van a sumar francés?");
+  await expect(item.getByRole("link", { name: "Responder por mail" })).toHaveAttribute(
+    "href",
+    `mailto:vera@example.test?subject=${encodeURIComponent(`Re: Pregunta ${tag}`)}`,
+  );
+  await item.getByRole("button", { name: "Marcar como respondido" }).click();
+  await expect(item).toHaveCount(0);
+  await panel.getByRole("button", { name: "Respondidos" }).click();
+  const answered = panel.getByRole("listitem").filter({ hasText: tag });
+  await expect(answered).toHaveAttribute("data-status", "answered");
+  await expect(answered).toContainText("Respondido por Ada Admin");
+  await context.close();
+});
+
 test("un usuario común que abre /admin vuelve a /descubrir", async ({ browser }) => {
   const user = await createReadyUser();
   const context = await loginContext(browser, user);

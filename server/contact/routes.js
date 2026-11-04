@@ -2,6 +2,7 @@ import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { config } from "../config.js";
+import { db } from "../db.js";
 import { AppError, validate } from "../lib/http.js";
 import { sendMail } from "../lib/mailer.js";
 
@@ -33,8 +34,9 @@ function contactMail({ name, email, reason, message }) {
   return { subject, text, html };
 }
 
-// Formulario público de Contacto: no pide sesión. Cada mensaje llega por mail a
-// config.contact.toEmail con la dirección de quien escribe como "Responder a".
+// Formulario público de Contacto: no pide sesión. Cada mensaje se guarda en la tabla contacts (con
+// la cuenta de quien escribe si tenía la sesión iniciada; el admin las ve en el panel) y llega por
+// mail a config.contact.toEmail con la dirección de quien escribe como "Responder a".
 export function createContactRouter(deps = {}) {
   const router = Router();
 
@@ -52,6 +54,13 @@ export function createContactRouter(deps = {}) {
     const body = validate(contactSchema, req.body);
     // Al bot se le responde igual que a una persona, así no se entera de que lo descartamos.
     if (!body.website) {
+      await db("contacts").insert({
+        user_id: req.user?.id ?? null,
+        name: body.name,
+        email: body.email,
+        reason: body.reason,
+        message: body.message,
+      });
       await sendMail({ to: config.contact.toEmail, replyTo: body.email, ...contactMail(body) });
     }
     res.status(202).json({ data: { sent: true } });
