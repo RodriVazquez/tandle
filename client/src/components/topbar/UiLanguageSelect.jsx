@@ -111,7 +111,7 @@ export default function UiLanguageSelect({ value, local = false }) {
         <path d="M6 9l6 6 6-6" />
       </svg>
       {open && (
-        <ul
+        <div
           ref={list}
           id={listId}
           role="listbox"
@@ -123,10 +123,11 @@ export default function UiLanguageSelect({ value, local = false }) {
         >
           {LANGS.map((item, index) => (
             // biome-ignore lint/a11y/useKeyWithClickEvents: el teclado lo maneja la lista (onListKey).
-            <li
+            <div
               key={item.code}
               id={`${listId}-${item.code}`}
               role="option"
+              tabIndex={-1}
               lang={item.code}
               aria-selected={item.code === current}
               aria-label={item.name}
@@ -137,9 +138,9 @@ export default function UiLanguageSelect({ value, local = false }) {
               }`}
             >
               {item.short}
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

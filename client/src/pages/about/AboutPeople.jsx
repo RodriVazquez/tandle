@@ -21,7 +21,10 @@ function TeamPhoto({ member }) {
     );
   }
   return (
-    <span data-theme="light" className={`relative h-20 w-20 shrink-0 rounded-2xl ${PHOTO_BG[member.id]}`}>
+    <span
+      data-theme="light"
+      className={`relative h-20 w-20 shrink-0 rounded-2xl ${PHOTO_BG[member.id]}`}
+    >
       <GradCharacter
         character={member.character}
         float=""
@@ -37,9 +40,15 @@ function TeamPhoto({ member }) {
 export default function AboutPeople() {
   const { t } = useI18n();
   return (
-    <section aria-labelledby="about-people" className="mx-auto max-w-330 px-5 py-12 sm:px-8 lg:py-16">
+    <section
+      aria-labelledby="about-people"
+      className="mx-auto max-w-330 px-5 py-12 sm:px-8 lg:py-16"
+    >
       <div className="mx-auto mb-12 flex max-w-200 flex-col items-center gap-4 text-center tm-scroll-in">
-        <h2 id="about-people" className="font-display text-mid font-black text-balance sm:text-hero">
+        <h2
+          id="about-people"
+          className="font-display text-mid font-black text-balance sm:text-hero"
+        >
           {t("about.people.titleBefore")}
           <span className="text-hl-blue">{t("about.people.titleHighlight")}</span>
         </h2>

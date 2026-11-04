@@ -30,13 +30,13 @@ export default function ContactPage() {
           <ContactPanel />
           {/* Fuera de la fila del formulario: así la tarjeta de color termina donde termina el botón. */}
           <p className="mx-auto w-full max-w-[480px] px-4 pb-8 text-center text-base text-text-muted lg:col-start-1 lg:px-0 lg:pb-0">
-              {t("contact.orEmail")}{" "}
-              <a
-                href={`mailto:${t("contact.emailAddress")}`}
-                className="font-bold text-text underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
-              >
-                {t("contact.emailAddress")}
-              </a>
+            {t("contact.orEmail")}{" "}
+            <a
+              href={`mailto:${t("contact.emailAddress")}`}
+              className="font-bold text-text underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
+            >
+              {t("contact.emailAddress")}
+            </a>
           </p>
         </div>
       </div>

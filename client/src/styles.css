@@ -1305,15 +1305,15 @@
    sigue funcionando) y lo que titila o late se queda quieto. Las transiciones y los efectos de hover
    no se tocan. */
 [data-pause-ambient="true"]
-  :is(
-    .tm-float-soft-a,
-    .tm-float-soft-b,
-    .tm-float-a,
-    .tm-float-b,
-    .tm-float-c,
-    .tm-float-hello,
-    .tm-float-ode
-  ) {
+:is(
+  .tm-float-soft-a,
+  .tm-float-soft-b,
+  .tm-float-a,
+  .tm-float-b,
+  .tm-float-c,
+  .tm-float-hello,
+  .tm-float-ode
+) {
   --tm-float: none !important;
 }
 [data-pause-ambient="true"] :is(.tm-twinkle, .tm-caret, .animate-flame-dance) {

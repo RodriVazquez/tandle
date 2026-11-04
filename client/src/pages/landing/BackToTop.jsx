@@ -29,9 +29,7 @@ export default function BackToTop() {
           aria-label={t("landing.backToTop")}
           tabIndex={visible ? 0 : -1}
           aria-hidden={!visible}
-          onClick={() =>
-            window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" })
-          }
+          onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" })}
           className={`tm-press flex h-13 w-13 -translate-y-[calc(100%+20px)] items-center justify-center rounded-full bg-mustard text-ink shadow-modal transition-[opacity,scale] duration-300 ease-out ${
             visible ? "pointer-events-auto scale-100 opacity-100" : "scale-75 opacity-0"
           }`}

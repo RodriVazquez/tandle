@@ -27,6 +27,7 @@ export default function FaqItem({ id, question, answer }) {
             }`}
           >
             <svg
+              aria-hidden="true"
               viewBox="0 0 24 24"
               className="h-5 w-5"
               fill="none"
@@ -39,9 +40,8 @@ export default function FaqItem({ id, question, answer }) {
           </span>
         </button>
       </h3>
-      <div
+      <section
         id={panelId}
-        role="region"
         aria-labelledby={buttonId}
         data-open={open || undefined}
         inert={!open}
@@ -56,7 +56,7 @@ export default function FaqItem({ id, question, answer }) {
             {answer}
           </p>
         </div>
-      </div>
+      </section>
     </li>
   );
 }

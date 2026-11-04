@@ -31,7 +31,9 @@ export default function PlansPage() {
               <span className="text-hl-orange">{t("plans.hero.titleHighlight")}</span>
               {t("plans.hero.titleAfter")}
             </h1>
-            <p className="max-w-135 text-2xl leading-snug text-text-muted">{t("plans.hero.text")}</p>
+            <p className="max-w-135 text-2xl leading-snug text-text-muted">
+              {t("plans.hero.text")}
+            </p>
           </div>
           {/* El personaje va debajo del texto (no encima): asoma por el borde de abajo y nunca lo tapa. */}
           <div

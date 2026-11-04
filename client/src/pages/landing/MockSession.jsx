@@ -4,7 +4,6 @@ import { Spark } from "../session/SuggestionParts.jsx";
 import { MockBubble } from "./MockChat.jsx";
 
 const ICON = {
-  "aria-hidden": "true",
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
@@ -22,7 +21,7 @@ export default function MockSession() {
     <div className="flex h-full flex-col bg-raised text-text dark:bg-bg">
       <div className="flex items-center gap-3 border-b border-border px-4 pt-5 pb-3">
         <span className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center">
-          <svg {...ICON} className="h-6 w-6" strokeWidth="2.4">
+          <svg aria-hidden="true" {...ICON} className="h-6 w-6" strokeWidth="2.4">
             <path d="M19 12H5M11 6l-6 6 6 6" />
           </svg>
         </span>
@@ -31,10 +30,12 @@ export default function MockSession() {
           <p className="truncate font-display text-2xl leading-tight font-extrabold tracking-tight">
             {t("landing.mock.partner")}
           </p>
-          <p className="truncate text-sm font-bold text-text-muted">{t("landing.mock.partnerLangs")}</p>
+          <p className="truncate text-sm font-bold text-text-muted">
+            {t("landing.mock.partnerLangs")}
+          </p>
         </div>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-outline">
-          <svg {...ICON} className="h-5.5 w-5.5" strokeWidth="2.2">
+          <svg aria-hidden="true" {...ICON} className="h-5.5 w-5.5" strokeWidth="2.2">
             <rect x="2.5" y="6" width="13" height="12" rx="3" />
             <path d="M15.5 10.5 21.5 7v10l-6-3.5" />
           </svg>
@@ -85,7 +86,7 @@ export default function MockSession() {
             <Spark full className="h-6 w-6" />
           </span>
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-outline">
-            <svg {...ICON} className="h-6 w-6" strokeWidth="2.2">
+            <svg aria-hidden="true" {...ICON} className="h-6 w-6" strokeWidth="2.2">
               <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
             </svg>
           </span>

@@ -107,7 +107,11 @@ export default function PlusRequestDialog({ onClose }) {
               {t("plans.request.doneTitle")}
             </h2>
             <p className="text-text-muted">{t("plans.request.doneText")}</p>
-            <button type="button" onClick={onClose} className="tm-btn mt-2 bg-primary-strong px-8 text-on-primary">
+            <button
+              type="button"
+              onClick={onClose}
+              className="tm-btn mt-2 bg-primary-strong px-8 text-on-primary"
+            >
               {t("plans.request.close")}
             </button>
           </div>

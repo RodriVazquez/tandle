@@ -18,18 +18,29 @@ function TutorMock({ t }) {
   return (
     <div className={`flex flex-col gap-2.5 ${appWindow}`}>
       <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2">
-        <strong className="font-display text-xl font-extrabold">{t("plans.perks.tutor.badge")}</strong>
+        <strong className="font-display text-xl font-extrabold">
+          {t("plans.perks.tutor.badge")}
+        </strong>
         <span className="rounded-full bg-mustard/40 px-2.5 py-1 text-xs font-extrabold">
           {t("plans.perks.tutor.mockLeft")}
         </span>
       </div>
-      <p lang="en" className="max-w-[80%] self-start rounded-bubble rounded-bl-md bg-surface px-4 py-2.5 text-base">
+      <p
+        lang="en"
+        className="max-w-[80%] self-start rounded-bubble rounded-bl-md bg-surface px-4 py-2.5 text-base"
+      >
         {t("plans.perks.tutor.mockTutor")}
       </p>
-      <p lang="en" className="max-w-[80%] self-end rounded-bubble rounded-br-md bg-lilac px-4 py-2.5 text-base">
+      <p
+        lang="en"
+        className="max-w-[80%] self-end rounded-bubble rounded-br-md bg-lilac px-4 py-2.5 text-base"
+      >
         {t("plans.perks.tutor.mockMe")}
       </p>
-      <p lang="en" className="max-w-[86%] self-start rounded-bubble rounded-bl-md bg-surface px-4 py-2.5 text-base">
+      <p
+        lang="en"
+        className="max-w-[86%] self-start rounded-bubble rounded-bl-md bg-surface px-4 py-2.5 text-base"
+      >
         {t("plans.perks.tutor.mockFixBefore")}
         <strong>{t("plans.perks.tutor.mockFixBold")}</strong>
         {t("plans.perks.tutor.mockFixAfter")}
@@ -49,7 +60,16 @@ function TranslationMock({ t }) {
               {t("plans.perks.translations.mockOriginal")}
             </span>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink/20">
-              <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-4.5 w-4.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M4 5h8M8 3v2M10 5c-.8 3.6-3 6.4-6 8M6 9c1 1.8 2.6 3.2 4.5 4" />
                 <path d="m12.5 21 4-10 4 10M14 17.5h5" />
               </svg>
@@ -60,7 +80,10 @@ function TranslationMock({ t }) {
           </p>
         </div>
       </div>
-      <p lang="en" className="max-w-[80%] self-end rounded-bubble rounded-br-md bg-lilac px-4 py-2.5 text-base">
+      <p
+        lang="en"
+        className="max-w-[80%] self-end rounded-bubble rounded-br-md bg-lilac px-4 py-2.5 text-base"
+      >
         {t("plans.perks.translations.mockReply")}
       </p>
     </div>
@@ -99,8 +122,14 @@ const MOCKS = { tutor: TutorMock, translations: TranslationMock, suggestions: Su
 export default function PlusPerks() {
   const { t } = useI18n();
   return (
-    <section aria-labelledby="plans-perks" className="mx-auto max-w-330 px-5 pt-12 pb-20 sm:px-8 lg:pt-16 lg:pb-24">
-      <h2 id="plans-perks" className="mb-12 text-center font-display text-mid font-black tm-scroll-in">
+    <section
+      aria-labelledby="plans-perks"
+      className="mx-auto max-w-330 px-5 pt-12 pb-20 sm:px-8 lg:pt-16 lg:pb-24"
+    >
+      <h2
+        id="plans-perks"
+        className="mb-12 text-center font-display text-mid font-black tm-scroll-in"
+      >
         {t("plans.perks.title")}
       </h2>
       <div className="flex flex-col gap-14 lg:gap-20">
@@ -108,10 +137,17 @@ export default function PlusPerks() {
           const Mock = MOCKS[key];
           const right = side === "right";
           return (
-            <article key={key} className="grid items-center gap-8 tm-scroll-in lg:grid-cols-2 lg:gap-16">
+            <article
+              key={key}
+              className="grid items-center gap-8 tm-scroll-in lg:grid-cols-2 lg:gap-16"
+            >
               <div className={`flex flex-col gap-4 ${i % 2 ? "lg:order-2" : ""}`}>
-                <span className="tm-chip self-start border-text">{t(`plans.perks.${key}.badge`)}</span>
-                <h3 className="font-display text-hero font-black">{t(`plans.perks.${key}.title`)}</h3>
+                <span className="tm-chip self-start border-text">
+                  {t(`plans.perks.${key}.badge`)}
+                </span>
+                <h3 className="font-display text-hero font-black">
+                  {t(`plans.perks.${key}.title`)}
+                </h3>
                 <p className="max-w-120 text-xl leading-snug text-text-muted">
                   {t(`plans.perks.${key}.text`)}
                 </p>

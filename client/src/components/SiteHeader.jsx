@@ -40,7 +40,16 @@ const LINKS = [
 
 function SectionIcon({ name }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       {ICONS[name].map((d) => (
         <path key={d} d={d} />
       ))}
@@ -67,10 +76,16 @@ function AccountLinks({ className = "" }) {
   const { t } = useI18n();
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <Link to="/entrar" className="inline-flex min-h-11 flex-1 items-center justify-center px-2 text-[15px] font-bold whitespace-nowrap sm:flex-none">
+      <Link
+        to="/entrar"
+        className="inline-flex min-h-11 flex-1 items-center justify-center px-2 text-[15px] font-bold whitespace-nowrap sm:flex-none"
+      >
         {t("landing.login")}
       </Link>
-      <Link to="/registro" className="tm-btn min-h-11 flex-1 bg-mustard px-4 text-[15px] whitespace-nowrap text-ink sm:flex-none">
+      <Link
+        to="/registro"
+        className="tm-btn min-h-11 flex-1 bg-mustard px-4 text-[15px] whitespace-nowrap text-ink sm:flex-none"
+      >
         {t("landing.cta")}
       </Link>
     </div>
@@ -122,7 +137,11 @@ export default function SiteHeader() {
   return (
     <header ref={header} className="sticky top-0 z-50 border-b border-border bg-raised">
       <div className="mx-auto flex h-18 w-full max-w-350 items-center gap-3 px-4 md:px-6 lg:gap-4 lg:px-8">
-        <Link to="/" aria-label={t("siteNav.home")} className="mr-auto flex shrink-0 items-center gap-2.5 xl:mr-0">
+        <Link
+          to="/"
+          aria-label={t("siteNav.home")}
+          className="mr-auto flex shrink-0 items-center gap-2.5 xl:mr-0"
+        >
           <Logo size="h-10 w-10" />
           <span aria-hidden="true" className="font-display text-2xl font-extrabold tracking-tight">
             {t("app.name")}
@@ -168,7 +187,15 @@ export default function SiteHeader() {
           onClick={() => setOpen((current) => !current)}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-raised xl:hidden"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          >
             {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
         </button>
@@ -179,7 +206,10 @@ export default function SiteHeader() {
           id={menuId}
           className="absolute inset-x-0 top-full animate-page-in border-b border-border bg-raised shadow-card xl:hidden"
         >
-          <nav aria-label={t("siteNav.label")} className="mx-auto w-full max-w-350 px-4 pt-3 pb-4 md:px-6">
+          <nav
+            aria-label={t("siteNav.label")}
+            className="mx-auto w-full max-w-350 px-4 pt-3 pb-4 md:px-6"
+          >
             <ul className="flex flex-col gap-1">
               {LINKS.map(({ key, to }) => (
                 <li key={key}>

@@ -3,6 +3,7 @@ import { CHARACTERS } from "../../components/characters.js";
 import SiteFooter from "../../components/SiteFooter.jsx";
 import SiteHeader from "../../components/SiteHeader.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import BackToTop from "./BackToTop.jsx";
 import LandingFriends from "./LandingFriends.jsx";
 import LandingGreetings from "./LandingGreetings.jsx";
 import LandingHero from "./LandingHero.jsx";
@@ -12,7 +13,6 @@ import LandingSteps from "./LandingSteps.jsx";
 import LandingStreak from "./LandingStreak.jsx";
 import LandingTopics from "./LandingTopics.jsx";
 import LandingVideo from "./LandingVideo.jsx";
-import BackToTop from "./BackToTop.jsx";
 import useScrollIn from "./useScrollIn.js";
 
 export const route = { path: "/", layout: "bare", guard: "public" };

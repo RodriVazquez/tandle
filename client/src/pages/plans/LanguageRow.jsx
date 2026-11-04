@@ -82,7 +82,10 @@ export default function LanguageRow() {
   const { t } = useI18n();
   const row = useHolaWave();
   return (
-    <section aria-labelledby="plans-languages" className="mx-auto max-w-330 px-5 py-10 sm:px-8 lg:py-14">
+    <section
+      aria-labelledby="plans-languages"
+      className="mx-auto max-w-330 px-5 py-10 sm:px-8 lg:py-14"
+    >
       <h2 id="plans-languages" className="mb-8 text-center text-xl text-text-muted tm-scroll-in">
         {t("plans.languages.title")}
       </h2>

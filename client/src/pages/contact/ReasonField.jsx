@@ -36,13 +36,11 @@ export default function ReasonField({ inputProps, onSuggest, error }) {
       <label htmlFor={inputProps.id} className="font-semibold">
         {t("contact.reason")}
       </label>
-      <div
-        className="relative"
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-      >
+      <div className="relative">
         <input
           {...inputProps}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           type="text"
           autoComplete="off"
           maxLength={REASON_MAX}

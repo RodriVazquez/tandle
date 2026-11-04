@@ -32,11 +32,16 @@ export default function AboutPage() {
               {t("about.hero.titleBefore")}
               <span className="text-hl-moss">{t("about.hero.titleHighlight")}</span>
             </h1>
-            <p className="max-w-150 text-[22px] leading-snug font-semibold">{t("about.hero.lead")}</p>
+            <p className="max-w-150 text-[22px] leading-snug font-semibold">
+              {t("about.hero.lead")}
+            </p>
             <p className="max-w-140 text-lg leading-snug text-text-muted">{t("about.hero.text")}</p>
           </div>
 
-          <div aria-hidden="true" className="relative h-110 w-full max-w-130 min-w-0 tm-fit tm-scroll-in lg:flex-1">
+          <div
+            aria-hidden="true"
+            className="relative h-110 w-full max-w-130 min-w-0 tm-fit tm-scroll-in lg:flex-1"
+          >
             <span className="absolute top-6 left-4 rounded-3xl rounded-bl-md bg-mustard px-6 py-3 font-display text-4xl font-black text-ink shadow-card -rotate-6 tm-float-soft-a">
               ¡Hola!
             </span>

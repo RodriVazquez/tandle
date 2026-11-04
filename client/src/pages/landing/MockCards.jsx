@@ -11,7 +11,9 @@ import { CloseIcon, Spark } from "../session/SuggestionParts.jsx";
 export function MockSuggestion({ className = "" }) {
   const { t } = useI18n();
   return (
-    <div className={`flex flex-col gap-3 rounded-card bg-surface p-5 text-text shadow-card dark:bg-tile ${className}`}>
+    <div
+      className={`flex flex-col gap-3 rounded-card bg-surface p-5 text-text shadow-card dark:bg-tile ${className}`}
+    >
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-sm font-bold text-text-muted">
           <Spark className="h-4 w-4 text-orange" />
@@ -21,7 +23,10 @@ export function MockSuggestion({ className = "" }) {
           <CloseIcon />
         </span>
       </div>
-      <p lang={t("landing.mock.nativeCode")} className="font-display text-2xl leading-snug font-extrabold">
+      <p
+        lang={t("landing.mock.nativeCode")}
+        className="font-display text-2xl leading-snug font-extrabold"
+      >
         {t("landing.topics.question")}
       </p>
       <div className="grid grid-cols-2 gap-2.5">
@@ -30,7 +35,9 @@ export function MockSuggestion({ className = "" }) {
         </span>
         <span className="flex min-h-12 flex-col items-center justify-center rounded-2xl border-2 border-mustard bg-mustard px-3 text-center text-base leading-tight font-extrabold text-ink">
           {t("suggestion.another")}
-          <span className="text-xs font-semibold text-ink/70">{t("suggestion.leftMany", { count: 2 })}</span>
+          <span className="text-xs font-semibold text-ink/70">
+            {t("suggestion.leftMany", { count: 2 })}
+          </span>
         </span>
       </div>
     </div>
@@ -67,7 +74,11 @@ export function MockStreak({ className = "" }) {
       className={`flex flex-col items-end gap-2 transition-[scale] duration-300 ease-smooth hover:scale-105 ${className}`}
     >
       <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-raised py-2 pr-3.5 pl-2.5 font-display text-lg leading-none font-extrabold text-text shadow-card">
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5.5 w-5.5 origin-bottom animate-flame-dance fill-logo-orange">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="h-5.5 w-5.5 origin-bottom animate-flame-dance fill-logo-orange"
+        >
           <path d={FLAME} />
         </svg>
         {STREAK}
@@ -87,11 +98,9 @@ export function MockStreak({ className = "" }) {
               const animate = round > 0 && active;
               const delay = { animationDelay: `${i * CHAIN_STEP}ms` };
               return (
-                // biome-ignore lint/a11y/noNoninteractiveElementInteractions: sólo decorativo (arranca la animación).
                 <li
                   key={day.key}
                   onPointerEnter={startChain}
-                  onClick={startChain}
                   className="flex cursor-pointer flex-col items-center gap-1"
                 >
                   <span
@@ -114,7 +123,9 @@ export function MockStreak({ className = "" }) {
                       <path d={FLAME} />
                     </svg>
                   </span>
-                  <span className={`text-xs uppercase ${today ? "font-extrabold" : "font-semibold text-text-muted"}`}>
+                  <span
+                    className={`text-xs uppercase ${today ? "font-extrabold" : "font-semibold text-text-muted"}`}
+                  >
                     {day.label}
                   </span>
                 </li>

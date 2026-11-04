@@ -13,7 +13,10 @@ const CARDS = [
 export default function AboutMission() {
   const { t } = useI18n();
   return (
-    <section aria-labelledby="about-mission" className="mx-auto max-w-330 px-5 py-12 sm:px-8 lg:py-16">
+    <section
+      aria-labelledby="about-mission"
+      className="mx-auto max-w-330 px-5 py-12 sm:px-8 lg:py-16"
+    >
       <h2
         id="about-mission"
         className="mb-10 text-center font-display text-mid font-black tm-scroll-in sm:text-hero"

@@ -12,7 +12,15 @@ export default function MockDiscover() {
       <div className="flex min-h-11 items-center justify-between gap-3">
         <p className="tm-title">{t("nav.discover")}</p>
         <span className="flex min-h-11 items-center gap-2 rounded-2xl border-2 border-outline px-3.5 font-bold">
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          >
             <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
             <circle cx="15" cy="7" r="2" />
             <circle cx="9" cy="17" r="2" />
@@ -30,7 +38,9 @@ export default function MockDiscover() {
           <p className="font-display text-[44px] leading-none font-extrabold tracking-tight">
             {t("landing.mock.candidate")}
           </p>
-          <p className="pl-1 text-base font-semibold opacity-75">{t("landing.mock.candidateCity")}</p>
+          <p className="pl-1 text-base font-semibold opacity-75">
+            {t("landing.mock.candidateCity")}
+          </p>
         </div>
       </div>
       <DecisionButtons dark onPage />

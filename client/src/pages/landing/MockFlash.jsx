@@ -16,7 +16,11 @@ const DECKS = {
   en: [
     { word: "amigo", translation: "friend", example: "Mi mejor amigo vive en Madrid." },
     { word: "viaje", translation: "journey", example: "El viaje duró tres horas." },
-    { word: "amanecer", translation: "sunrise", example: "Nos levantamos temprano para ver el amanecer." },
+    {
+      word: "amanecer",
+      translation: "sunrise",
+      example: "Nos levantamos temprano para ver el amanecer.",
+    },
   ],
 };
 
@@ -67,7 +71,9 @@ export default function MockFlash({ className = "" }) {
             revealed ? "translate-x-0" : "-translate-x-14"
           }`}
         >
-          <span className={`transition-opacity duration-350 ease-smooth ${revealed ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+          <span
+            className={`transition-opacity duration-350 ease-smooth ${revealed ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          >
             <button
               type="button"
               aria-pressed={saved}
@@ -98,7 +104,9 @@ export default function MockFlash({ className = "" }) {
           <p
             lang={language}
             className={`font-display font-extrabold break-words ${
-              revealed ? "text-[26px] leading-tight" : "text-[clamp(44px,4.6vw,64px)] leading-none tracking-tight"
+              revealed
+                ? "text-[26px] leading-tight"
+                : "text-[clamp(44px,4.6vw,64px)] leading-none tracking-tight"
             }`}
           >
             {card.word}
@@ -107,7 +115,10 @@ export default function MockFlash({ className = "" }) {
 
         {revealed ? (
           <div className="flex max-w-[70%] animate-page-in flex-col">
-            <p lang={t("landing.mock.nativeCode")} className="mt-1 font-display text-[clamp(38px,3.8vw,52px)] leading-none font-black tracking-tight">
+            <p
+              lang={t("landing.mock.nativeCode")}
+              className="mt-1 font-display text-[clamp(38px,3.8vw,52px)] leading-none font-black tracking-tight"
+            >
               {card.translation}
             </p>
             <div className="mt-2.5 flex flex-col gap-0.5">

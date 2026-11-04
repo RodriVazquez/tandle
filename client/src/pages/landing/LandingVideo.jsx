@@ -12,7 +12,10 @@ export default function LandingVideo() {
         <MockPhone label={t("landing.video.alt")} className="top-2 left-2.5 -rotate-5">
           <MockCall name={t("landing.mock.partner")} partner="zeli" me="auri" />
         </MockPhone>
-        <MockPhone label={t("landing.video.altPartner")} className="top-14 left-42 rotate-4 sm:left-64">
+        <MockPhone
+          label={t("landing.video.altPartner")}
+          className="top-14 left-42 rotate-4 sm:left-64"
+        >
           <MockCall name={t("landing.mock.me")} partner="auri" me="zeli" micOff />
         </MockPhone>
       </div>

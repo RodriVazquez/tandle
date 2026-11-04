@@ -48,11 +48,13 @@ test("a 375px no hay scroll horizontal y los CTA miden 44px", async ({ page }) =
     return root.scrollWidth - root.clientWidth;
   });
   expect(overflow).toBe(0);
-  // En celular, "Crear cuenta" está en el inicio y el cierre, e "Iniciar sesión" debajo del botón del
-  // inicio (los del encabezado se ocultan).
+  // En celular, dentro del contenido principal "Crear cuenta" está en el inicio y el cierre, e
+  // "Iniciar sesión" debajo del botón del inicio (los del encabezado quedan dentro del menú, cerrado,
+  // y los del pie de página son links de texto, fuera de <main>).
+  const main = page.getByRole("main");
   const links = [
-    ...(await page.getByRole("link", { name: "Crear cuenta", exact: true }).all()),
-    ...(await page.getByRole("link", { name: "Iniciar sesión", exact: true }).all()),
+    ...(await main.getByRole("link", { name: "Crear cuenta", exact: true }).all()),
+    ...(await main.getByRole("link", { name: "Iniciar sesión", exact: true }).all()),
   ];
   expect(links).toHaveLength(3);
   for (const link of links) {
