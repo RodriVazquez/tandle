@@ -44,9 +44,11 @@ export function I18nProvider({ children }) {
     setLangState(next);
   }, []);
 
+  // Con `count` igual a 1 se usa la variante "<clave>.one" si existe ("1 conexión" y no "1 conexiones").
   const t = useCallback(
     (key, vars) => {
-      const template = dictionaries[lang][key];
+      const singular = vars?.count === 1 ? dictionaries[lang][`${key}.one`] : undefined;
+      const template = singular ?? dictionaries[lang][key];
       if (template === undefined) {
         if (import.meta.env.DEV) {
           console.warn(`i18n: falta la clave "${key}" en ${lang}`);

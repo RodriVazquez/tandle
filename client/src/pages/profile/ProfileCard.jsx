@@ -68,10 +68,10 @@ function Block({ title, action, children }) {
   );
 }
 
-// Tarjeta de la persona en escritorio: avatar, nombre, mail e idiomas arriba; sobre mí (completo);
-// nivel e intereses; y abajo "Repetir test" a todo el ancho. El lápiz de arriba a la derecha abre
-// el menú para editar el perfil y la foto. Si el contenido no entra, baja dentro de la tarjeta y el
-// botón queda siempre a la vista.
+// Tarjeta de la persona (en todas las pantallas; `fit` en escritorio): avatar, nombre, mail e
+// idiomas arriba; sobre mí (completo); nivel e intereses; y abajo "Repetir test" a todo el ancho.
+// El lápiz de arriba a la derecha abre el menú para editar el perfil y la foto. Si el contenido no
+// entra, baja dentro de la tarjeta y el botón queda siempre a la vista.
 export default function ProfileCard({ user, catalog, onEdit, fit = false }) {
   const { t, lang } = useI18n();
   const { area, bio, lines } = useBioLines(fit);

@@ -31,12 +31,14 @@ export function createSecurityMiddleware() {
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: hash ? ["'self'", hash] : ["'self'"],
-        styleSrc: ["'self'"],
+        // Las tipografías (Figtree, Gabarito y Noto Sans) vienen de Google Fonts: styles.css importa la
+        // hoja de fonts.googleapis.com y esa hoja baja los archivos de fonts.gstatic.com.
+        styleSrc: ["'self'", "https://fonts.googleapis.com"],
         imgSrc: ["'self'", "data:", "blob:"],
         mediaSrc: ["'self'", "blob:"],
         // Cubre el WebSocket de Socket.IO del mismo origen; WebRTC no pasa por connect-src.
         connectSrc: ["'self'"],
-        fontSrc: ["'self'", "data:"],
+        fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],

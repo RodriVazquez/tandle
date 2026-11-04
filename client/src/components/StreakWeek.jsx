@@ -3,13 +3,21 @@ import { useDialogFocus } from "../lib/useDialogFocus.js";
 import { currentWeek, FLAME } from "../lib/week.js";
 
 // Ventanita de la racha: días seguidos, la semana actual de lunes a domingo (con llama los días de
-// la racha actual, contados hacia atrás desde hoy; los que todavía no llegaron, más tenues) y la
-// mejor racha. Se cierra con Escape, tocando afuera o "Cerrar". `closing`: hace la animación de
+// la racha actual, contados hacia atrás desde hoy, o desde ayer si hoy todavía no practicó; los que
+// todavía no llegaron, más tenues) y la mejor racha. Se cierra con Escape, tocando afuera o "Cerrar". `closing`: hace la animación de
 // salida y al terminar avisa con `onClosed`.
-export default function StreakWeek({ current, best, closing = false, onClose, onClosed }) {
+export default function StreakWeek({
+  current,
+  best,
+  practicedToday,
+  closing = false,
+  onClose,
+  onClosed,
+}) {
   const { t, lang } = useI18n();
   const dialog = useDialogFocus(onClose);
   const days = currentWeek(lang);
+  const firstDay = practicedToday ? 0 : 1;
   let summary = t("streak.none");
   if (current === 1) {
     summary = t("streak.oneDay");
@@ -56,7 +64,7 @@ export default function StreakWeek({ current, best, closing = false, onClose, on
             {days.map((day) => {
               const isToday = day.daysAgo === 0;
               const upcoming = day.daysAgo < 0;
-              const active = !upcoming && day.daysAgo < current;
+              const active = day.daysAgo >= firstDay && day.daysAgo < current + firstDay;
               return (
                 <li key={day.key} className="flex flex-col items-center gap-1">
                   <span

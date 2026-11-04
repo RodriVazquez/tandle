@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { io } from "socket.io-client";
 import { useMe } from "./api.js";
@@ -75,6 +76,21 @@ let connectedUserId = null;
 export function useRealtime() {
   const { data: me } = useMe();
   const userId = me?.emailVerified ? me.id : null;
+  const queryClient = useQueryClient();
+
+  // El servidor corta los sockets cuando la cuenta queda suspendida o eliminada (o se cerró la
+  // sesión en otra pestaña): se vuelve a pedir "me" y, si ya no hay sesión, la guarda lleva a Entrar.
+  useEffect(() => {
+    const onDisconnect = (reason) => {
+      if (reason === "io server disconnect") {
+        queryClient.invalidateQueries({ queryKey: ["me"] });
+      }
+    };
+    socket.on("disconnect", onDisconnect);
+    return () => {
+      socket.off("disconnect", onDisconnect);
+    };
+  }, [queryClient]);
 
   useEffect(() => {
     if (userId === null) {

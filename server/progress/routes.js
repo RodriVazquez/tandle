@@ -12,7 +12,12 @@ export function createProgressRouter() {
       listAchievements(req.user.id),
     ]);
     res.json({
-      data: { currentStreak: streaks.current, bestStreak: streaks.best, achievements },
+      data: {
+        currentStreak: streaks.current,
+        bestStreak: streaks.best,
+        practicedToday: streaks.practicedToday,
+        achievements,
+      },
     });
   });
 

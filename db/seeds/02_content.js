@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
-// Contenido autorado en db/content/*.json. Se siembran sólo los archivos que existen: el banco de
-// preguntas y las tarjetas llegan en el paso 14 sin tocar este seed. Upsert por `key`.
+// Contenido autorado en db/content/*.json. Se siembran sólo los archivos que existen (sumar uno
+// nuevo no obliga a tocar este seed). Upsert por `key`.
 const BATCH_SIZE = 100;
 
 function readContent(file) {

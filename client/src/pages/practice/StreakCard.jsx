@@ -4,7 +4,8 @@ import { api } from "../../lib/api.js";
 import { currentWeek, FLAME } from "../../lib/week.js";
 
 // Tarjeta de racha de Practicar (tablet y escritorio): días seguidos y la semana de lunes a
-// domingo, con llama en los días de la racha actual. Los datos son los mismos de la píldora.
+// domingo, con llama en los días de la racha actual (hasta hoy, o hasta ayer si hoy todavía no
+// practicó). Los datos son los mismos de la píldora.
 export default function StreakCard() {
   const { t, lang } = useI18n();
   const progress = useQuery({
@@ -12,7 +13,15 @@ export default function StreakCard() {
     queryFn: () => api.get("/api/me/progress"),
   });
   const count = progress.data?.currentStreak ?? 0;
+  const practicedToday = progress.data?.practicedToday ?? false;
+  const firstDay = practicedToday ? 0 : 1;
   const days = currentWeek(lang);
+  let hint = "practice.streakKeep";
+  if (practicedToday) {
+    hint = "practice.streakDone";
+  } else if (count === 0) {
+    hint = "practice.streakStart";
+  }
   return (
     <section className="flex h-full flex-col gap-4 rounded-tile bg-raised p-5 shadow-soft">
       <h2 className="flex items-center gap-2 font-display text-xl font-extrabold">
@@ -23,7 +32,7 @@ export default function StreakCard() {
       </h2>
       <ol className="m-0 grid list-none grid-cols-7 gap-1.5 p-0">
         {days.map((day) => {
-          const active = day.daysAgo >= 0 && day.daysAgo < count;
+          const active = day.daysAgo >= firstDay && day.daysAgo < count + firstDay;
           const isToday = day.daysAgo === 0;
           return (
             <li key={day.key} className="flex flex-col items-center gap-1.5">
@@ -47,9 +56,7 @@ export default function StreakCard() {
           );
         })}
       </ol>
-      <p className="text-sm font-semibold text-text-muted">
-        {t(count === 0 ? "practice.streakStart" : "practice.streakKeep")}
-      </p>
+      <p className="text-sm font-semibold text-text-muted">{t(hint)}</p>
     </section>
   );
 }

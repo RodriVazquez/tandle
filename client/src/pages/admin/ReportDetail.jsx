@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import IntroAudioPlayer from "../../components/IntroAudioPlayer.jsx";
 import { useI18n } from "../../i18n/index.jsx";
-import { api } from "../../lib/api.js";
+import { api, useMe } from "../../lib/api.js";
 import ConfirmDialog from "./ConfirmDialog.jsx";
 
 const LOCALES = { es: "es-AR", en: "en-US" };
@@ -27,10 +27,12 @@ function Message({ message, reportedId }) {
 }
 
 // Detalle de un reporte: perfil del reportado, últimos mensajes del par y las tres acciones
-// (restaurar, suspender o eliminar la cuenta). A un administrador reportado no se lo elimina.
+// (restaurar, suspender o eliminar la cuenta). A un administrador reportado no se lo elimina, y si
+// el reporte es contra quien revisa, sólo puede restaurar (no se suspende a sí mismo).
 export default function ReportDetail({ reportId, onResolved }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const me = useMe();
   const [confirming, setConfirming] = useState(null);
   const detail = useQuery({
     queryKey: ["admin", "report", reportId],
@@ -120,13 +122,15 @@ export default function ReportDetail({ reportId, onResolved }) {
         >
           {t("admin.restore")}
         </button>
-        <button
-          type="button"
-          onClick={() => setConfirming("suspend")}
-          className="tm-btn flex-1 border-2 border-danger px-3 text-danger"
-        >
-          {t("admin.suspend")}
-        </button>
+        {reportedUser.id !== me.data?.id && (
+          <button
+            type="button"
+            onClick={() => setConfirming("suspend")}
+            className="tm-btn flex-1 border-2 border-danger px-3 text-danger"
+          >
+            {t("admin.suspend")}
+          </button>
+        )}
         {reportedUser.role !== "admin" && (
           <button
             type="button"

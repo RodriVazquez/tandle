@@ -62,6 +62,9 @@ test("se mandan notas de voz desde el inicio y siguen al extender", async ({ bro
   for (const page of [pageA, pageB]) {
     await expect(page.getByRole("dialog", { name: "¿Extender la sesión?" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Grabar nota de voz" })).toBeVisible();
+    // Extendida, la franja dice "Sin límite" en lugar de quedar en 00:00.
+    await expect(page.getByTestId("session-no-limit")).toHaveText("Sin límite");
+    await expect(page.getByTestId("session-countdown")).toHaveCount(0);
   }
 
   // Ya extendida, B sube otra: los dos ven las dos notas como <audio> sin recargar.

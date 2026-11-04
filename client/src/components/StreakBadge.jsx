@@ -75,6 +75,7 @@ export default function StreakBadge({ testId = "streak", flat = false }) {
         <StreakWeek
           current={count}
           best={progress.data?.bestStreak ?? 0}
+          practicedToday={progress.data?.practicedToday ?? false}
           closing={closing}
           onClose={close}
           onClosed={finishClose}

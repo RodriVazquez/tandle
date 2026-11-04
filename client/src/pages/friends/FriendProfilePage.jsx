@@ -53,6 +53,22 @@ export default function FriendProfilePage() {
   const myInterestIds = me?.interestIds ?? [];
   const onEnded = () => navigate("/amigos", { replace: true });
 
+  // Ya no es amigo (dejaron de ser amigos, lo bloquearon o eliminó su cuenta): un aviso en lugar de
+  // una ficha vacía.
+  if (friends.data && !friend) {
+    return (
+      <div className="flex flex-col items-start gap-4 rounded-card bg-raised p-6 shadow-soft">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight">
+          {t("history.notFriendTitle")}
+        </h1>
+        <p className="text-text-muted">{t("history.notFriendText")}</p>
+        <Link to="/amigos" className="tm-btn border-2 border-outline px-5 hover:bg-surface">
+          {t("history.back")}
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4 md:-mb-6 md:grid md:h-[calc(100dvh-4.5rem-1px-3.75rem)] md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:grid-rows-[auto_minmax(0,1fr)] md:gap-x-6 md:gap-y-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-x-8">
       <Link

@@ -69,11 +69,15 @@ function pairSessionIds(a, b) {
 // "%" y "_" de lo que escribe el admin se buscan como letras, no como comodines de ILIKE.
 const likePattern = (text) => `%${text.replace(/[\\%_]/g, "\\$&")}%`;
 
-// Bloquea la cuenta para cambiarla. Las borradas no existen y a un admin no se lo puede eliminar.
-async function lockAccount(trx, userId, action) {
+// Bloquea la cuenta para cambiarla. Las borradas no existen, a un admin no se lo puede eliminar y
+// nadie se suspende ni se elimina a sí mismo (quedaría afuera del panel).
+async function lockAccount(trx, userId, action, adminId) {
   const current = await trx("users").where({ id: userId }).forUpdate().first();
   if (!current || current.status === "deleted") {
     throw new AppError(404, "NOT_FOUND", "La cuenta ya no existe");
+  }
+  if (action !== "restore" && current.id === adminId) {
+    throw new AppError(403, "FORBIDDEN", "No puedes suspender ni eliminar tu propia cuenta");
   }
   if (action === "delete" && current.role === "admin") {
     throw new AppError(403, "FORBIDDEN", "No se puede eliminar la cuenta de un administrador");
@@ -183,7 +187,7 @@ export function createAdminRouter() {
     const report = await findReport(id);
 
     const [before, user] = await db.transaction(async (trx) => {
-      const current = await lockAccount(trx, report.reported_id, action);
+      const current = await lockAccount(trx, report.reported_id, action, req.user.id);
       const updated =
         action === "delete"
           ? await anonymizeAccount(trx, current.id)
@@ -226,7 +230,7 @@ export function createAdminRouter() {
   router.delete("/users/:id", async (req, res) => {
     const { id } = validate(idParams, req.params);
     const [before, user] = await db.transaction(async (trx) => {
-      const current = await lockAccount(trx, id, "delete");
+      const current = await lockAccount(trx, id, "delete", req.user.id);
       const updated = await anonymizeAccount(trx, current.id);
       await resolveOpenReports(trx, current.id, "delete", req.user.id);
       return [current, updated];

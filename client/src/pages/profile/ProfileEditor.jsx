@@ -9,9 +9,10 @@ import IntroAudioSection from "./IntroAudioSection.jsx";
 const MAX_BIO = 160;
 const input = "tm-field w-full border-outline";
 
-// Edición de nombre, bio, intereses y avatar. `wide` (ventana de escritorio): tres columnas (nombre y
-// sobre mí, intereses, avatar) con el título y los botones fijos; "Sobre mí" se estira hasta la
-// altura del último interés. Sigue el tema claro u oscuro de la app (fondo `bg-raised`).
+// Edición de nombre, bio, intereses, avatar y audio de presentación. `wide` (ventana de
+// escritorio): tres columnas (nombre y sobre mí, intereses, avatar) con el título y los botones
+// fijos; "Sobre mí" se estira hasta la altura del último interés. Sigue el tema claro u oscuro de
+// la app (fondo `bg-raised`).
 export default function ProfileEditor({ user, catalog, onDone, wide = false }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();

@@ -67,9 +67,11 @@ export default function AdminPage() {
     queryFn: () => api.get("/api/admin/reports?status=open"),
   });
 
-  // Escritorio y tablet: título con la ruta "Perfil › Administración"; a la izquierda los reportes
-  // abiertos (y el detalle del que se revisa) y a la derecha "Asignar plan" y "Eliminar cuentas".
-  // Celular: flecha para volver a Perfil y las tres tarjetas una debajo de la otra.
+  // Tablet y escritorio: título con la ruta "Perfil › Administración". Escritorio: a la izquierda
+  // los reportes abiertos (y el detalle del que se revisa) y a la derecha "Asignar plan" y
+  // "Eliminar cuentas".
+  // Tablet: las tres tarjetas una debajo de la otra, a todo el ancho (así entra la tabla). Celular:
+  // flecha para volver a Perfil y las tarjetas apiladas.
   return (
     <div className="flex flex-col gap-5 md:gap-6">
       <div className="flex items-center gap-1 md:items-baseline md:gap-5">
@@ -88,7 +90,7 @@ export default function AdminPage() {
           <span className="text-text">{t("admin.title")}</span>
         </nav>
       </div>
-      <div className="flex flex-col gap-5 md:grid md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] md:items-start md:gap-6">
+      <div className="flex flex-col gap-5 md:gap-6 lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
         <section className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-raised p-6 md:p-7">
           <h2 className="font-display text-2xl font-extrabold tracking-tight">
             {t("admin.openReports")}

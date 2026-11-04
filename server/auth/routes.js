@@ -65,9 +65,9 @@ async function sendVerificationMail(user) {
   const link = `${config.appUrl}/verificar?token=${token}`;
   await sendMail({
     to: user.email,
-    subject: "Verificá tu email",
-    text: `Abrí este enlace para verificar tu email: ${link}`,
-    html: `<p>Abrí este enlace para verificar tu email:</p><p><a href="${link}">${link}</a></p>`,
+    subject: "Verifica tu email",
+    text: `Abre este enlace para verificar tu email: ${link}`,
+    html: `<p>Abre este enlace para verificar tu email:</p><p><a href="${link}">${link}</a></p>`,
   });
 }
 
@@ -76,9 +76,9 @@ async function sendResetMail(user) {
   const link = `${config.appUrl}/restablecer?token=${token}`;
   await sendMail({
     to: user.email,
-    subject: "Restablecé tu contraseña",
-    text: `Abrí este enlace para elegir una contraseña nueva (vence en 1 hora): ${link}`,
-    html: `<p>Abrí este enlace para elegir una contraseña nueva (vence en 1 hora):</p><p><a href="${link}">${link}</a></p>`,
+    subject: "Restablece tu contraseña",
+    text: `Abre este enlace para elegir una contraseña nueva (vence en 1 hora): ${link}`,
+    html: `<p>Abre este enlace para elegir una contraseña nueva (vence en 1 hora):</p><p><a href="${link}">${link}</a></p>`,
   });
 }
 

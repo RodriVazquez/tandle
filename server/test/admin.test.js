@@ -332,4 +332,21 @@ describe("API del panel de administración", () => {
       .send({ email: reported.email, password: reported.password });
     expect(login.status).toBe(401);
   });
+
+  it("un admin no puede suspenderse a sí mismo desde un reporte en su contra", async () => {
+    const reportId = await insertReport(await createUser(), admin);
+    const res = await adminAgent
+      .post(`/api/admin/reports/${reportId}/actions`)
+      .set(CLIENT_HEADER)
+      .send({ action: "suspend" });
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe("FORBIDDEN");
+    expect(await statusOf(admin)).toBe("hidden");
+    const restore = await adminAgent
+      .post(`/api/admin/reports/${reportId}/actions`)
+      .set(CLIENT_HEADER)
+      .send({ action: "restore" });
+    expect(restore.status).toBe(200);
+    expect(await statusOf(admin)).toBe("active");
+  });
 });

@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 import { closeDb, createMatch, createReadyUser, db, loginContext } from "./helpers.js";
 
 // Contrato del paso 24: invitar desde Amigos, responder en un diálogo y entrar a la sesión.
-// Hasta el paso 27 /sesion/<id> muestra "Página no encontrada": el spec sólo verifica la URL.
 // Los specs comparten proceso y el pool de helpers.js: el closeDb de un spec anterior lo cierra.
 test.beforeAll(() => db.initialize());
 test.afterAll(closeDb);

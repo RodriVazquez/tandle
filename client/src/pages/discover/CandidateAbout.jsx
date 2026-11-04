@@ -38,8 +38,9 @@ export function LanguageCard({
   );
 }
 
-// Panel "Sobre …" de Descubrir: los intereses en común arriba, su frase sobre fondo crema y
-// dos tarjetas, qué idioma enseña (nativo) y cuál aprende (con su nivel y una barrita de 3 pasos).
+// Panel "Sobre …" de Descubrir: los intereses en común arriba, su frase (o un aviso si no escribió
+// nada) sobre fondo crema y dos tarjetas, qué idioma enseña (nativo) y cuál aprende (con su nivel
+// y una barrita de 3 pasos).
 // El servidor sólo manda los intereses en común, por eso se muestran sólo esos.
 // `compact` (celular): menos relleno. Si no (tablet y escritorio), ocupa todo el alto de su lugar y
 // la frase crece para llenar el espacio, grande y en negrita: toma el tamaño más grande con el que
@@ -50,7 +51,10 @@ export default function CandidateAbout({ candidate, catalog, compact = false }) 
   const nameOf = (item) => (lang === "en" ? item?.nameEn : item?.nameEs);
   const language = (code) => catalog.languages.find((item) => item.code === code);
   const shared = catalog.interests.filter((i) => candidate.sharedInterestIds.includes(i.id));
-  const bio = t("discover.quote", { text: candidate.bio || t("discover.decorativeBio") });
+  // Sin "Sobre mí" se dice eso, sin comillas: nunca se le atribuye un texto que no escribió.
+  const bio = candidate.bio
+    ? t("discover.quote", { text: candidate.bio })
+    : t("discover.noBio", { name: candidate.displayName });
   // Escritorio: la frase toma el tamaño más grande con el que entra entera en su caja (en tablet
   // vertical la caja crece con el texto).
   const fitted = useMediaQuery("(min-width: 1024px)") && !compact;

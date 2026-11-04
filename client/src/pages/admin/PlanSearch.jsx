@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 import UserSearch from "./UserSearch.jsx";
@@ -22,6 +22,11 @@ export default function PlanSearch() {
     },
   });
 
+  // Si la cuenta elegida ya no aparece (por ejemplo, la eliminaron desde el otro panel), se suelta.
+  const keepIfListed = useCallback((rows) => {
+    setUser((current) => (current && !rows.some((row) => row.id === current.id) ? null : current));
+  }, []);
+
   function choose(chosen) {
     setPlan.reset();
     setUser(chosen);
@@ -36,6 +41,7 @@ export default function PlanSearch() {
       <UserSearch
         inputId="admin-plan-search"
         selectedId={user?.id}
+        onResults={keepIfListed}
         renderActions={(row) => (
           <button
             type="button"

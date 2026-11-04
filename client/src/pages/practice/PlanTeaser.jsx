@@ -1,7 +1,8 @@
+import { Link } from "react-router";
 import { useI18n } from "../../i18n/index.jsx";
 
-// Aviso "Próximamente" del plan: borde punteado, candado y etiqueta "Muy pronto". No hay planes
-// pagos en la v1; sólo anticipa que se podrá mejorar el plan. No se muestra a quien ya es Plus.
+// Aviso del plan Plus: borde punteado, candado, qué amplía y un link a Planes, donde se pide (no hay
+// pagos: el equipo lo activa a mano). No se muestra a quien ya es Plus.
 export default function PlanTeaser({ plan }) {
   const { t } = useI18n();
   if (plan === "plus") {
@@ -25,10 +26,13 @@ export default function PlanTeaser({ plan }) {
         </svg>
         {t("practice.planTitle")}
       </h2>
-      <p className="text-text-muted">{t("practice.planSoon")}</p>
-      <span className="rounded-full bg-tile px-3.5 py-1.5 text-sm font-extrabold">
-        {t("practice.planBadge")}
-      </span>
+      <p className="text-text-muted">{t("practice.planPitch")}</p>
+      <Link
+        to="/planes"
+        className="tm-btn mt-auto min-h-11 border-2 border-outline px-4 text-sm hover:bg-surface"
+      >
+        {t("practice.planCta")}
+      </Link>
     </section>
   );
 }

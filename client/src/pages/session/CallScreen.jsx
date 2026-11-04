@@ -29,7 +29,7 @@ function CallInfo({ call, session, languageName, partnerName }) {
           {t("session.speakNow", { language: languageName ?? language })}
         </span>
         <span className="text-xl tabular-nums">
-          <Countdown deadline={deadline} />
+          {session.extended ? t("session.noLimit") : <Countdown deadline={deadline} />}
         </span>
       </div>
       <PhaseProgress from={start} to={deadline} track="h-1 bg-cream/15" fill="bg-sky" />

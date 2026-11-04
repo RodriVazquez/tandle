@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { BASE_URL, closeDb, createReadyUser, db, loginContext } from "./helpers.js";
 
-// Contrato del paso 44: panel de administración y borrado de cuenta desde el perfil.
+// Contrato del paso 44: panel de administración (reportes, búsqueda parcial y eliminar cuentas) y
+// borrado de cuenta desde el perfil.
 // Los specs comparten proceso y el pool de helpers.js: el closeDb de un spec anterior lo cierra.
 test.beforeAll(() => db.initialize());
 test.afterAll(closeDb);

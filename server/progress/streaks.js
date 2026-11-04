@@ -42,9 +42,11 @@ export function computeStreaks(days, today) {
   return { current, best };
 }
 
+// También dice si hoy ya hubo actividad: la racha puede venir hasta ayer y todavía no estar perdida.
 export async function streaksOf(userId, timezone, now = new Date()) {
   const days = await db("activity_days").where({ user_id: userId }).pluck("day");
-  return computeStreaks(days, localDay(now, timezone));
+  const today = localDay(now, timezone);
+  return { ...computeStreaks(days, today), practicedToday: days.includes(today) };
 }
 
 // Marca el día local como activo (una vez por día) y desbloquea los logros de racha.

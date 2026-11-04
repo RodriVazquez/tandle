@@ -210,8 +210,9 @@ describe("rachas y logros desde los eventos", () => {
     const agent = await loginAgent(app, a);
     const res = await agent.get("/api/me/progress");
     expect(res.status).toBe(200);
-    const { currentStreak, bestStreak, achievements } = res.body.data;
+    const { currentStreak, bestStreak, practicedToday, achievements } = res.body.data;
     expect(currentStreak).toBe(3);
+    expect(practicedToday).toBe(true);
     expect(bestStreak).toBe(3);
     expect(achievements).toHaveLength(8);
     const byKey = Object.fromEntries(achievements.map((item) => [item.key, item]));

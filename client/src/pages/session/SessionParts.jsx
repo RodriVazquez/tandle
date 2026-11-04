@@ -108,6 +108,7 @@ export function phaseInfo(session) {
 }
 
 // Franja celeste del idioma activo con la cuenta regresiva, la frase de ayuda y la barra de avance.
+// Extendida (los dos eligieron seguir), en lugar del reloj dice "Sin límite" y la barra queda llena.
 // En celular es más baja: el reloj chico y la frase en una línea aparte, más chica. `helper={false}`:
 // sin la frase (al lado de la videollamada en escritorio).
 export function PhaseBanner({ session, languageName, isHelper, mobile = false, helper = true }) {
@@ -135,19 +136,30 @@ export function PhaseBanner({ session, languageName, isHelper, mobile = false, h
             {isHelper ? t("session.youHelp") : t("session.youPractice")}
           </p>
         )}
-        <p>
-          <span className="sr-only">
-            {session.phase === 1 ? t("session.untilSwitch") : t("session.untilEnd")}
-          </span>
-          <span
-            data-testid="session-countdown"
-            className={`font-display leading-none font-black tracking-tight ${
-              mobile ? "text-lg tabular-nums" : "text-5xl tracking-tighter"
+        {session.extended ? (
+          <p
+            data-testid="session-no-limit"
+            className={`shrink-0 font-display leading-none font-black tracking-tight ${
+              mobile ? "text-lg" : "text-3xl"
             }`}
           >
-            <Countdown deadline={deadline} />
-          </span>
-        </p>
+            {t("session.noLimit")}
+          </p>
+        ) : (
+          <p>
+            <span className="sr-only">
+              {session.phase === 1 ? t("session.untilSwitch") : t("session.untilEnd")}
+            </span>
+            <span
+              data-testid="session-countdown"
+              className={`font-display leading-none font-black tracking-tight ${
+                mobile ? "text-lg tabular-nums" : "text-5xl tracking-tighter"
+              }`}
+            >
+              <Countdown deadline={deadline} />
+            </span>
+          </p>
+        )}
       </div>
       {mobile && helper && (
         <p className="-mt-1 text-xs leading-snug font-semibold">

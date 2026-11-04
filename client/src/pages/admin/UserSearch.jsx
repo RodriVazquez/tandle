@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n/index.jsx";
 import { api } from "../../lib/api.js";
 
@@ -7,7 +7,8 @@ import { api } from "../../lib/api.js";
 // Cada resultado muestra nombre, email, plan y rol, y a la derecha lo que pase `renderActions`
 // (en celular, debajo). Los dos paneles que lo usan (plan y eliminar) comparten la caché
 // ["admin", "users", texto]: al cambiar una cuenta se invalida y la lista se vuelve a pedir.
-export default function UserSearch({ inputId, renderActions, selectedId }) {
+// `onResults` recibe cada lista nueva (por ejemplo, para soltar una cuenta elegida que ya no está).
+export default function UserSearch({ inputId, renderActions, selectedId, onResults }) {
   const { t } = useI18n();
   const [text, setText] = useState("");
   const [term, setTerm] = useState("");
@@ -16,6 +17,12 @@ export default function UserSearch({ inputId, renderActions, selectedId }) {
     queryFn: () => api.get(`/api/admin/users?q=${encodeURIComponent(term)}`),
     enabled: term !== "",
   });
+  const rows = results.data;
+  useEffect(() => {
+    if (rows) {
+      onResults?.(rows);
+    }
+  }, [rows, onResults]);
 
   function submit(event) {
     event.preventDefault();

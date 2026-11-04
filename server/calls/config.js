@@ -1,9 +1,8 @@
 import { z } from "zod";
 import { config } from "../config.js";
 
-// Configuración de videollamadas. server/config.js es literal del paso 1 y no se edita, así que
-// este módulo es la única excepción a "sólo config.js lee process.env". Importar config.js ya cargó
-// .env. Nunca loguea el token de Cloudflare.
+// Configuración de videollamadas, aparte de server/config.js: es la excepción a "sólo config.js lee
+// process.env" (ver CLAUDE.md). Importar config.js ya cargó .env. Nunca loguea el token de Cloudflare.
 const emptyToUndefined = (value) => (value === "" ? undefined : value);
 const optionalText = z.preprocess(emptyToUndefined, z.string().optional());
 
