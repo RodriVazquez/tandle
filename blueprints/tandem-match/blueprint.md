@@ -1,10 +1,11 @@
-# Tandem Match — Blueprint
+# Tandle (Tandem Match) — Blueprint
 
 > Generado por The Architect el 2026-10-11
 > Shape: saas-webapp · `knowledge/shapes/saas-webapp.md` (single-tenant por usuario, sin organizaciones, sin pagos)
 > Runtime track: ts-node como respaldo · `knowledge/runtime-tracks/ts-node.md` — desvíos decididos: JavaScript ESM sin TypeScript, npm, SPA React + Vite con Express 5, Knex
 > Modo de emisión: bundle (`blueprints/tandem-match/`: `blueprint.md`, `tasks.json`, `epics/`, `workspace/`)
-> Versión del blueprint: 1
+> Versión del blueprint: 2 — actualizado el 2026-11-05 con lo que cambió después del build (ver §9.2).
+> El producto se llama **Tandle** desde noviembre de 2026; "Tandem Match" queda como nombre del proyecto y de este bundle.
 > Versiones verificadas: 2026-10-11 — ver §11 para la procedencia de cada paquete
 
 Shell de todos los comandos: **bash** (Git Bash en Windows 11, bash en Linux/macOS). Todos los
@@ -37,6 +38,12 @@ SM-2, tutor IA con Claude Haiku 5.5 con límites diarios) y gamificación (racha
 seguridad con desconocidos es parte del producto: 18+ declarado, bloqueo, reporte que oculta la
 cuenta al primer reporte hasta que un admin la revisa.
 
+Hacia afuera, Tandle tiene un **sitio público** con la misma estética de la app: una landing con
+mockups en código de las pantallas reales (que siguen el tema claro u oscuro), **Sobre nosotros**,
+**Planes** (comparación Free/Plus y un formulario "Quiero Plus" para pedirlo, porque no hay pagos),
+**Preguntas frecuentes** y **Contacto** (cada consulta se guarda en la base, llega por mail al equipo
+y el admin la responde desde su panel). Todas comparten una barra fija y un pie de página.
+
 ### Users
 
 | Persona | Qué viene a hacer | Frecuencia |
@@ -44,7 +51,8 @@ cuenta al primer reporte hasta que un admin la revisa.
 | Estudiante hispanohablante que aprende inglés | Encontrar con quién hablar inglés y devolver el favor en español | 3–5 veces por semana |
 | Angloparlante que aprende español | Lo mismo en sentido inverso | 3–5 veces por semana |
 | Persona sin compañero conectado | Practicar sola con tarjetas o con el tutor IA | Diaria (sesiones cortas) |
-| Admin del equipo | Revisar reportes, restaurar o suspender cuentas, asignar plan `plus` | Semanal y ante cada reporte |
+| Admin del equipo | Revisar reportes, restaurar, suspender o eliminar cuentas, asignar plan `plus` y responder consultas de Contacto | Semanal y ante cada reporte o consulta |
+| Visitante sin cuenta | Conocer Tandle, comparar planes, leer las preguntas frecuentes o escribirle al equipo | Antes de registrarse |
 
 ### Goals — v1 scope
 
@@ -56,12 +64,13 @@ cuenta al primer reporte hasta que un admin la revisa.
 6. Seguridad: bloqueo, unmatch, reporte con auto-ocultamiento, panel admin, eliminación de cuenta.
 7. Práctica individual: tarjetas SM-2 y tutor IA con límites por plan, por día y globales.
 8. Rachas y 8 logros con aviso en tiempo real.
+9. Sitio público (post-build): landing, Sobre nosotros, Planes con pedido de Plus, Preguntas frecuentes y Contacto guardado en la base y enviado por mail, con barra y pie compartidos.
 
 ### Non-Goals — explicitly out of scope for v1
 
 | No se construye | Por qué no ahora | Se revisa cuando |
 |---|---|---|
-| Pagos reales / checkout de `plus` | Sin proveedor ni necesidad para la entrega; el admin asigna `plus` a mano | Haya usuarios fuera del curso dispuestos a pagar |
+| Pagos reales / checkout de `plus` | Sin proveedor ni necesidad para la entrega. Quien quiere Plus lo pide con el formulario "Quiero Plus" de `/planes` (llega como consulta de Contacto con motivo "Quiero Plus") y un admin lo asigna a mano | Haya usuarios fuera del curso dispuestos a pagar |
 | Reportes o feedback de sesiones IA | Duplica costo de IA y no es parte de la evaluación | El tutor tenga uso diario sostenido |
 | Contenido en idiomas fuera de ES/EN | El esquema lo soporta, pero el contenido sembrado es sólo ES/EN | Haya demanda de un tercer idioma |
 | Apps nativas y notificaciones push | La web responsive alcanza para la demo con dos teléfonos | La retención web se mida y sea el cuello de botella |
@@ -303,11 +312,13 @@ Bootstrap; todo lo demás lo escribe el paso indicado (aparece en su **Do** y en
 | name_es / name_en | text | not null | nombre bilingüe |
 | emoji | text | not null | icono en chips |
 
-**avatar_presets** — los 12 avatares predefinidos (los SVG viven en `client/src/components/Avatar.jsx`).
+**avatar_presets** — los 8 personajes de Tandle (desde la migración `005`; antes eran 12 animales).
+Los dibujos son SVG en `client/src/assets/personajes/` y `client/src/components/characters.js` los
+nombra y les asigna su color de tarjeta.
 
 | Field | Type | Constraints | Notes |
 |---|---|---|---|
-| key | text | PK | `fox`, `owl`… |
+| key | text | PK | `zeli`, `ode`, `vex`, `auri`, `fenn`, `rue`, `ceri`, `eden` |
 | label_es / label_en | text | not null | texto alternativo accesible |
 | sort_order | integer | not null | orden en el selector |
 
@@ -327,11 +338,12 @@ Bootstrap; todo lo demás lo escribe el paso indicado (aparece en su **Do** y en
 | native_language / learning_language | varchar(5) | FK languages, distintos | null hasta el onboarding |
 | level | text | `beginner`/`intermediate`/`advanced` | nivel en el idioma que aprende (test) |
 | bio | text | ≤ 160 chars | opcional |
-| avatar_preset | text | FK avatar_presets | o foto en `avatar_path` |
+| avatar_preset | text | FK avatar_presets | una cuenta nueva arranca con un personaje al azar; la foto (`avatar_path`) se muestra encima y al quitarla vuelve el personaje |
 | avatar_path | text | nullable | ruta relativa a `UPLOAD_DIR` |
 | timezone | text | default `UTC` | IANA del navegador; define el "día" de rachas y límites |
 | theme | text | `system`/`light`/`dark` | persistido por usuario |
-| ui_language | varchar(5) | `es`/`en` | idioma de la interfaz |
+| ui_language | varchar(5) | `es`/`en` | idioma de la interfaz; al registrarse arranca en el idioma nativo |
+| intro_audio_path / intro_audio_mime / intro_audio_duration_ms | text / text / integer | duración 1–30 000 ms | audio de presentación opcional del perfil (migración `003`) |
 | onboarding_completed_at / placement_completed_at | timestamptz | nullable | habilitan el feed |
 | last_active_at | timestamptz | default now() | desempate del feed |
 | deleted_at, created_at, updated_at | timestamptz | | auditoría y borrado |
@@ -380,6 +392,29 @@ Bootstrap; todo lo demás lo escribe el paso indicado (aparece en su **Do** y en
 `failed`). Nunca se guarda audio ni video. Una sola llamada pendiente o activa por sesión (índice único
 parcial). La `002` también agrega `recorded_without_consent` a los motivos de `reports`.
 
+**ai_usage** (migración `004`, post-build) — una fila por traducción o sugerencia de IA dentro de
+una sesión tándem que salió bien: `user_id`, `session_id` (null si la sesión se borra), `kind`
+(`translation`/`suggestion`), `local_day`, `input_tokens`, `output_tokens`, `created_at`. Sirve para
+los cupos diarios y por sesión y para medir el gasto; no guarda el texto.
+
+**reports.resolution** (migración `006`, post-build) — además de `restored` y `suspended`, un
+reporte puede resolverse con `deleted` (el admin elimina la cuenta reportada).
+
+**contacts** (migración `007`, post-build) — consultas del formulario de Contacto y pedidos de Plus.
+
+| Field | Type | Constraints | Notes |
+|---|---|---|---|
+| id | bigserial | PK | |
+| user_id | bigint | FK users, `ON DELETE SET NULL`, nullable | cuenta de quien escribe si tenía la sesión iniciada |
+| name | text | 1–60 chars | se anonimiza si la cuenta se borra |
+| email | text | 3–254 chars | dirección a la que se responde (va como `Reply-To` del mail) |
+| reason | text | 1–100 chars | motivo libre; los pedidos de Plus llegan con "Quiero Plus" |
+| message | text | 1–1000 chars | |
+| status | text | `new`/`answered`, default `new` | |
+| answered_by | bigint | FK users, `ON DELETE SET NULL` | admin que la marcó como respondida |
+| answered_at | timestamptz | not null sii `status = 'answered'` | |
+| created_at | timestamptz | default now() | |
+
 ### Relationships
 
 - `users` —(1:N)→ `user_interests`, `auth_tokens`, `placement_attempts`, `flashcard_states`, `flashcard_reviews`, `ai_sessions`, `user_achievements`, `activity_days`: `ON DELETE CASCADE` (nunca se dispara en la app: los usuarios no se borran; existe para `truncate ... cascade` en tests).
@@ -389,6 +424,8 @@ parcial). La `002` también agrega `recorded_without_consent` a los motivos de `
 - `topic_questions` —(1:N)→ `session_suggestions`: sin cascade (no se borran preguntas usadas).
 - `ai_sessions` —(1:N)→ `ai_messages`: cascade.
 - `achievements` —(1:N)→ `user_achievements`: sin cascade.
+- `users` —(1:N)→ `ai_usage`: cascade; `ai_usage.session_id` → `tandem_sessions`: `SET NULL`.
+- `contacts.user_id` / `answered_by` → `users`: `SET NULL` (la consulta queda para el historial del equipo).
 
 ### Indexes
 
@@ -410,6 +447,8 @@ parcial). La `002` también agrega `recorded_without_consent` a los motivos de `
 | ai_sessions | `(user_id, local_day)` y `(started_at)` | límite diario por usuario y tope global |
 | ai_messages | `(ai_session_id, id)` | historial del tutor |
 | session | `(expire)` | limpieza de sesiones vencidas |
+| ai_usage | `(user_id, kind, local_day)`, `(kind, created_at)` y `(session_id, user_id, kind)` | cupos por persona, topes globales y cupo de sugerencias por sesión |
+| contacts | `(status, created_at)` y `(user_id)` | bandeja del admin (nuevas primero) y consultas de una cuenta |
 
 ### Schema
 
@@ -777,17 +816,21 @@ export async function down(knex) {
   `knex migrate:rollback --all`). `knexfile.js` carga `.env` con `import "dotenv/config"`.
 - Las migraciones se **escriben a mano** como `db/migrations/NNN_<nombre>.js` (3 dígitos; knex las
   ordena por nombre). Nunca `knex migrate:make`: su nombre con timestamp no es predecible.
-- En v1 hay dos migraciones: `001_schema.js` (paso 3, todo el esquema base) y `002_video_calls.js`
-  (paso 34, videollamadas y motivo de reporte nuevo). La `001` nunca se edita; cualquier cambio
-  posterior es una migración nueva `003_...`.
+- Migraciones actuales: `001_schema.js` (paso 3, todo el esquema base), `002_video_calls.js`
+  (paso 34, videollamadas y motivo de reporte nuevo) y, después del build, `003_intro_audio.js`
+  (audio de presentación), `004_ai_usage.js` (uso de IA en sesiones), `005_avatar_characters.js`
+  (los 12 animales pasan a los 8 personajes; quien no tenía avatar recibe uno al azar),
+  `006_report_deleted_resolution.js` (resolución `deleted` en reportes) y `007_contacts.js`
+  (consultas de Contacto). Ninguna migración ya aplicada se edita; cada cambio es una nueva
+  `NNN_...`.
 - Producción: expandir-y-contraer. Una migración destructiva nunca sale en el mismo deploy que el
   código que deja de usar la columna. Las migraciones corren como comando previo al deploy (§12),
   nunca al arrancar el servidor.
 
 ### Seed data
 
-- `db/seeds/01_catalog.js` (paso 3): 2 idiomas, 12 intereses, 12 avatares (contenido literal en el
-  paso 3 de §9). Upsert por clave estable. Antes de insertar comprueba que la base sea UTF8 y, si no,
+- `db/seeds/01_catalog.js` (paso 3): 2 idiomas, 12 intereses y avatares (desde la migración `005`,
+  los 8 personajes; el contenido literal del paso 3 de §9 es el original con 12 animales). Upsert por clave estable. Antes de insertar comprueba que la base sea UTF8 y, si no,
   aborta nombrando la codificación encontrada (las banderas y los emojis no existen en WIN1252).
 - `db/seeds/02_content.js` (paso 13): lee los `db/content/*.json` que existan (placement y logros desde el
   paso 13, preguntas y tarjetas desde el 14) y hace upsert por `key`:
@@ -804,7 +847,9 @@ export async function down(knex) {
   `example` en inglés y `translation` en español (la estudian quienes aprenden inglés).
 - `scripts/seed-demo.js` (paso 18, `npm run db:seed:demo`): 6 usuarios demo verificados, con
   onboarding y test hechos (3 nativos de español, 3 de inglés, intereses solapados), emails
-  `demo1@tandem.demo` … `demo6@tandem.demo`, contraseña `DEMO_PASSWORD`. Upsert por email.
+  `demo1@tandle.demo` … `demo6@tandle.demo` (las bases viejas con `@tandem.demo` se renombran),
+  contraseña `DEMO_PASSWORD`. Upsert por email. Desde post-build también crea `admin@tandle.test`
+  (rol admin) y `plus@tandle.test` (plan plus) con la misma contraseña.
 - Admin: `npm run admin:promote -- <email>` sobre una cuenta ya registrada (paso 41).
 
 ---
@@ -873,6 +918,10 @@ export async function down(knex) {
 | GET | /api/catalog | idiomas, intereses, avatares | público | — |
 | PATCH | /api/me/profile | perfil/onboarding/tema/idioma de UI | verificado | — |
 | POST | /api/me/avatar | sube foto (multipart `avatar`) | verificado | — |
+| DELETE | /api/me/avatar | quita la foto; vuelve a verse el personaje (post-build) | verificado | — |
+| POST | /api/me/intro-audio | sube el audio de presentación (≤ 30 s) (post-build) | verificado | — |
+| DELETE | /api/me/intro-audio | borra el audio de presentación (post-build) | verificado | — |
+| GET | /api/users/:id/intro-audio | audio de presentación de esa persona (post-build) | usuario | — |
 | DELETE | /api/me | borra y anonimiza la cuenta (body `{ password }`) | usuario | — |
 | GET | /api/users/:id/avatar | foto de perfil | usuario | — |
 | GET | /api/placement | 10 preguntas del idioma que aprende | onboarding | — |
@@ -895,12 +944,20 @@ export async function down(knex) {
 | POST | /api/ai/sessions | inicia sesión de tutor | onboarding | — |
 | POST | /api/ai/sessions/:id/messages | `{ content }` → respuesta del tutor | dueño | — |
 | POST | /api/ai/sessions/:id/end | cierra la sesión (`end_reason = 'user'`) | dueño | — |
+| POST | /api/ai/translations | `{ sessionId, messageId, text? }` → traducción en contexto; sólo para quien aprende ese idioma y también desde el historial de sesiones pasadas (post-build) | onboarding + participante | cupo diario por plan + tope global |
+| GET | /api/ai/suggestions | `?sessionId=` → cuántas sugerencias le quedan en esa sesión (post-build) | onboarding + participante | — |
+| POST | /api/ai/suggestions | `{ sessionId }` → pregunta armada con IA y palabras clave traducidas; sin IA, una del banco (post-build) | onboarding + participante | cupo por sesión y plan + tope global |
 | GET | /api/me/progress | rachas y logros | onboarding | — |
 | GET | /api/admin/reports | reportes (`?status=open`) | admin | — |
 | GET | /api/admin/reports/:id | reporte + usuario reportado + últimos 20 mensajes del par | admin | — |
-| POST | /api/admin/reports/:id/actions | `{ action: restore\|suspend }` | admin | — |
-| GET | /api/admin/users | búsqueda exacta por `?email=` (para asignar plan) | admin | — |
+| POST | /api/admin/reports/:id/actions | `{ action: restore\|suspend\|delete }` (`delete` post-build) | admin | — |
+| GET | /api/admin/users | búsqueda parcial `?q=` en email o nombre, sin distinguir mayúsculas (post-build; antes, exacta por `?email=`) | admin | — |
+| DELETE | /api/admin/users/:id | elimina y anonimiza una cuenta sin reporte de por medio; nunca a un admin ni a sí mismo (post-build) | admin | — |
 | POST | /api/admin/users/:id/plan | `{ plan: free\|plus }` | admin | — |
+| GET | /api/admin/contacts | consultas de Contacto `?status=new\|answered&q=` (post-build) | admin | — |
+| POST | /api/admin/contacts/:id/answered | marca la consulta como respondida (post-build) | admin | — |
+| DELETE | /api/admin/contacts/:id | borra una consulta (post-build) | admin | — |
+| POST | /api/contact | `{ name, email, reason, message, website? }` → 202; se guarda en `contacts` (con `user_id` si hay sesión) y se manda por mail a `CONTACT_TO_EMAIL` con `Reply-To` de quien escribe. `website` es un campo trampa: si viene lleno, responde 202 sin guardar ni mandar (post-build) | público | `CONTACT_RATE_LIMIT_MAX` por IP por hora |
 
 "onboarding" = `requireAuth` + `requireVerified` + `requireOnboarded`; "nivel hecho" agrega
 `requirePlaced`. Toda ruta autenticada rechaza cuentas `suspended`/`deleted` (la sesión se destruye).
@@ -926,7 +983,7 @@ o `${APP_URL}/restablecer?token=<token>` (token base64url de 32 bytes).
 
 ### Contrato realtime (Socket.IO)
 
-Conexión autenticada por la cookie `tandem.sid` (middleware de sesión compartido). Rechazo:
+Conexión autenticada por la cookie `tandle.sid` (`tandem.sid` hasta noviembre de 2026) (middleware de sesión compartido). Rechazo:
 `connect_error` con `message === "UNAUTHENTICATED"`. Cada socket entra a `user:<id>`.
 
 | Dirección | Evento | Payload | Desde el paso |
@@ -962,6 +1019,7 @@ Conexión autenticada por la cookie `tandem.sid` (middleware de sesión comparti
 | C→S / S→C | `call:ready` | `{ callId }` (sólo del invitado, reenviado sólo a quien propuso; recién ahí quien propuso envía `call:offer`) | 34 |
 | C→S | `call:hangup` | `{ callId, reason? }` (`reason` sólo `"failed"`) → ack | 34 |
 | S→C | `call:ended` | `{ callId, reason }` (`hangup`, `session_ended`, `reported`, `disconnected`, `failed`) | 34 |
+| C→S / S→C | `session:activity` | `{ sessionId, activity: "typing"\|"recording"\|"idle" }` → ack; el servidor lo reenvía sólo al otro participante como `{ sessionId, userId, activity }` ("está escribiendo" / "está grabando"); no se guarda | post-build |
 | S→C | `friend:removed` | `{ userId }` (bloqueo o unmatch) | 38 |
 | S→C | `achievement:unlocked` | `{ key }` | 52 |
 
@@ -1054,7 +1112,11 @@ Respuesta: `{ data: [{ id, displayName, age, nativeLanguage, learningLanguage, l
 
 | Route | Page | Data source | Auth |
 |---|---|---|---|
-| `/` | `LandingPage` | estático | público |
+| `/` | `LandingPage` | estático (mockups de la app armados en código) | público |
+| `/sobre-nosotros` | `AboutPage` | estático (post-build) | público |
+| `/planes` | `PlansPage` | `POST /api/contact` desde el formulario "Quiero Plus" (post-build) | público |
+| `/faq` | `FaqPage` | estático (post-build) | público |
+| `/contacto` | `ContactPage` | `POST /api/contact` (post-build) | público |
 | `/registro` | `RegisterPage` | `POST /api/auth/register` | público |
 | `/entrar` | `LoginPage` | `POST /api/auth/login` | público |
 | `/verifica-tu-email` | `CheckEmailPage` | `POST /api/auth/resend-verification` | usuario sin verificar |
@@ -1064,14 +1126,25 @@ Respuesta: `{ data: [{ id, displayName, age, nativeLanguage, learningLanguage, l
 | `/bienvenida` | `OnboardingPage` | `GET /api/catalog`, `PATCH /api/me/profile`, `POST /api/me/avatar` | verificado |
 | `/nivel` | `PlacementPage` | `GET/POST /api/placement` | onboarding |
 | `/descubrir` | `DiscoverPage` | `GET /api/discover`, like/pass | nivel hecho |
-| `/amigos` | `FriendsPage` | `GET /api/friends` + presencia por socket | onboarding |
-| `/amigos/:userId` | `FriendProfilePage` | `GET /api/friends/:userId/sessions` | onboarding |
-| `/sesion/:id` | `SessionPage` | socket `session:*` + `GET /api/sessions/:id` | participante |
-| `/practicar` | `PracticePage` | `GET /api/ai/status` | onboarding |
-| `/practicar/tarjetas` | `FlashcardsPage` | `GET /api/flashcards/queue`, review | onboarding |
-| `/practicar/tutor` | `TutorPage` | `/api/ai/*` | onboarding |
-| `/perfil` | `ProfilePage` | `GET /api/auth/me`, `PATCH /api/me/profile`, `GET /api/me/progress` | onboarding |
-| `/admin` | `AdminPage` | `/api/admin/*` | admin |
+| `/amigos` | `FriendsPage` | `GET /api/friends` + presencia por socket | nivel hecho |
+| `/amigos/:userId` | `FriendProfilePage` | `GET /api/friends/:userId/sessions` | nivel hecho |
+| `/sesion/:id` | `SessionPage` | socket `session:*` + `GET /api/sessions/:id` | participante (nivel hecho) |
+| `/practicar` | `PracticePage` | `GET /api/ai/status` | nivel hecho |
+| `/practicar/tarjetas` | `FlashcardsPage` | `GET /api/flashcards/queue`, review | nivel hecho |
+| `/practicar/tutor` | `TutorPage` | `/api/ai/*` | nivel hecho |
+| `/perfil` | `ProfilePage` | `GET /api/auth/me`, `PATCH /api/me/profile`, `GET /api/me/progress` | nivel hecho |
+| `/admin` | `AdminPage` | `/api/admin/*` (reportes, cuentas y consultas de Contacto) | admin |
+
+Post-build, el test de nivel pasó a ser obligatorio para toda la app: las rutas `app` y la sesión
+usan la guarda `placed` (antes sólo `/descubrir`).
+
+**Páginas públicas (post-build).** La landing, Sobre nosotros, Planes, FAQ y Contacto usan
+`SiteHeader` (fija arriba; logo, secciones con ícono, detener animaciones, idioma, claro/oscuro,
+entrar y crear cuenta; desde 1280 px todo en una fila, más angosto las secciones pasan a un menú
+hamburguesa) y `SiteFooter` (columnas de links, redes y línea legal). Las páginas largas suman
+`BackToTop`, que aparece tras 560 px y se frena encima del pie. `ScrollToTop` (en `main.jsx`) lleva
+cada navegación al inicio de la página, salvo "atrás"/"adelante" y anclas. En escritorio, la app
+logueada usa `TopBar` (barra superior) en lugar de la barra inferior de celular.
 
 Redirecciones de `RequireAuth` (en este orden): sin sesión → `/entrar?next=<ruta>`; sin verificar →
 `/verifica-tu-email`; sin onboarding → `/bienvenida`; para `/descubrir`, sin test → `/nivel`; para
@@ -1192,74 +1265,97 @@ Los specs de Playwright dependen de estos ganchos; todo componente que los muest
 
 ## 7. Design System
 
-Sistema decidido en la entrevista (línea HelloTalk: limpio, centrado en el chat, tarjetas
-redondeadas, banderas y badges de nivel, barra inferior) con identidad propia. Los valores literales
-viven en `client/src/styles.css` (emitido en §19.6).
+> **Actualizado post-build (noviembre de 2026).** El sistema original de la entrevista (verde
+> azulado, Plus Jakarta Sans, tarjetas de 16 px, línea HelloTalk) se reemplazó por la identidad de
+> **Tandle**: fondo crema, texto tinta, acentos pastel, ocho personajes ilustrados y tipografías
+> Gabarito + Figtree. La fuente de verdad sigue siendo `client/src/styles.css`; el archivo emitido en
+> §19.6 es el del build original.
 
 ### Colors
 
+Tokens semánticos (`--tm-*`, expuestos a Tailwind como `--color-*` en `@theme inline`):
+
 | Token | Light | Dark | Usage |
 |---|---|---|---|
-| `--primary` (`--tm-primary`) | `#0E9384` | `#2BC4B0` | bordes activos, iconos, links grandes, anillo de foco |
-| `--primary-strong` (`--tm-primary-strong`) | `#0B7A6E` | `#2BC4B0` | relleno de botones y burbuja propia (lleva texto) |
-| `--primary-fg` (`--tm-on-primary`) | `#FFFFFF` | `#0F1216` | texto sobre `primary-strong` |
-| `--background` (`--tm-bg`) | `#F6F7F9` | `#0F1216` | página |
-| `--surface` (`--tm-surface`) | `#FFFFFF` | `#181C22` | tarjetas, burbuja ajena, modales |
-| `--border` (`--tm-border`) | `#E3E6EB` | `#2A3038` | divisores, inputs |
-| `--fg` (`--tm-text`) | `#1A1D23` | `#E8EAED` | texto |
-| `--fg-muted` (`--tm-text-muted`) | `#5F6673` | `#9AA3AF` | texto secundario |
-| `--destructive` (`--tm-danger`) | `#B42318` | `#F87171` | errores, borrar, bloquear |
-| `--success` (`--tm-success`) | `#067647` | `#4ADE80` | confirmaciones |
-| `--accent` (`--tm-accent`) | `#F26B4F` | `#FF8A70` | like, llama de racha (sólo gráfico) |
-| `--status-available` | `#22C55E` | `#22C55E` | punto verde |
-| `--status-busy` | `#EF4444` | `#F87171` | punto rojo |
-| `--status-offline` | `#9CA3AF` | `#6B7280` | punto gris |
+| `--tm-bg` | `#FFF7EE` (crema) | `#1D1725` (violeta oscuro) | página |
+| `--tm-surface` | `#F5E6D8` | `#281D32` | superficies suaves, pestaña activa |
+| `--tm-raised` | `#FFFFFF` | `#281D32` | tarjetas, barra, modales |
+| `--tm-tile` | `#F3E3D3` | `#382C44` | recuadros internos, burbuja ajena |
+| `--tm-text` | `#1C0C1D` (tinta) | `#FFF1E3` | texto |
+| `--tm-text-muted` | `#5C4A5A` | `#BBA9B8` | texto secundario |
+| `--tm-border` | `#E6D9CC` | `#3A2D46` | divisores, inputs |
+| `--tm-primary` / `--tm-primary-strong` | `#1C0C1D` | `#EBB84F` (mostaza) | botón principal |
+| `--tm-on-primary` | `#FFF7EE` | `#1C0C1D` | texto sobre el botón principal |
+| `--tm-accent` | `#E5985E` | `#E5985E` | naranja: enviar, llamas, marcas |
+| `--tm-danger` | `#B4432C` | `#F08A72` | errores, borrar |
+| `--tm-success` | `#2F7A4B` | `#6FD39A` | confirmaciones |
+| `--tm-nav-active` | `#C14E2C` | `#E5985E` | marca de la pestaña actual |
+| `--tm-session-head` | `#A8C8E0` | `#281D32` | franja del idioma en la sesión |
+| `--tm-footer` | `#F3EEE8` | `#16111D` | pie de las páginas públicas |
+| `--tm-hl-blue` / `-plum` / `-moss` / `-orange` | `#5C8FB5` / `#7A4A78` / `#7A9070` / `#C2702F` | `#A8C8E0` / `#C9B8E8` / `#A3B899` / `#E5985E` | palabra destacada en los títulos grandes |
+| `--tm-status-available` / `-busy` / `-offline` | `#2F9E5B` / `#D4654A` / `#A2929F` | `#4ADE80` / `#F08A72` / `#8D7D8A` | puntos de presencia |
 
-**Contraste (WCAG 2.2 AA)**, los tres pares más riesgosos medidos:
-- Blanco sobre `#0E9384` = **3,8:1** → no alcanza 4,5:1 para texto normal. Por eso existe
-  `primary-strong` `#0B7A6E`: blanco sobre él = **5,2:1** ✓. Todo texto sobre relleno primario usa
-  `bg-primary-strong`; `#0E9384` queda para bordes, iconos y foco (≥ 3:1 contra el fondo ✓).
-- `#5F6673` sobre `#F6F7F9` = **5,4:1** ✓ (texto secundario claro).
-- `#F26B4F` contra blanco = **3,0:1** → sólo para iconos/rellenos sin texto (requisito 3:1 de
-  gráficos ✓); nunca texto sobre acento.
-- Puntos de estado: el color va siempre acompañado del texto del estado (no se depende sólo del color).
+Pasteles fijos (iguales en claro y oscuro; sobre ellos el texto es siempre `ink` `#1C0C1D`): mostaza
+`#EBB84F`, naranja `#E5985E`, terracota `#D4654A`, celeste `#A8C8E0`, lila `#C9B8E8`, salvia
+`#A3B899`, crema `#FFF7EE`. Las tarjetas pastel llevan `data-theme="light"` para verse igual en modo
+oscuro. Colores del logo: violeta `#6A3BB8` y naranja `#F28A1E`.
+
+**Contraste (WCAG 2.2 AA)**, pares medidos:
+- Tinta sobre crema = **17,7:1** ✓; texto secundario `#5C4A5A` sobre crema = **7,7:1** ✓.
+- Crema sobre tinta (botón principal claro) = **17,7:1** ✓; tinta sobre mostaza (botón principal
+  oscuro) = **10,3:1** ✓; tinta sobre naranja = **8,0:1** ✓; tinta sobre celeste = **10,7:1** ✓.
+- Texto `#FFF1E3` sobre `#1D1725` = **15,8:1** ✓; secundario oscuro `#BBA9B8` = **7,9:1** ✓.
+- Destacados de título sobre crema: ciruela **6,4:1** ✓; naranja `#C2702F` **3,5:1**, salvia
+  `#7A9070` y azul `#5C8FB5` **3,3:1**: sólo válidos para texto grande (los títulos de 40 px o más
+  donde se usan). El naranja pastel `#E5985E` sobre crema da **2,2:1**: nunca como color de texto.
+- Puntos de estado: el color va siempre acompañado del texto del estado.
 
 ### Typography
 
 | Role | Family | Size / line-height | Weight | Tracking |
 |---|---|---|---|---|
-| Display | Plus Jakarta Sans Variable | 32px / 40px | 700 | -0.01em |
-| Heading | Plus Jakarta Sans Variable | 24px/32px (h1) · 20px/28px (h2) | 700 · 600 | 0 |
-| Body | Plus Jakarta Sans Variable | 16px / 24px (secundario 14px / 20px) | 400 | 0 |
-| Mono | `ui-monospace, SFMono-Regular, Menlo, monospace` | 14px / 20px (cuenta regresiva) | 600 | 0 |
+| Display (títulos de la landing y páginas públicas) | Gabarito | `--text-showcase` `clamp(48px, 6vw, 92px)` / 0,95; `--text-closing` hasta 128 px | 900 | -0,04 a -0,05 em |
+| Título de pantalla / sección | Gabarito | 30 px (`tm-title`) · 26 px (`tm-section`) | 800 | -0,03 em |
+| Body | Figtree | 18 px en páginas públicas, 16–17 px en la app; secundario 14 px | 400–800 | 0 |
+| Idiomas no latinos (saludos de la landing) | Noto Sans SC / KR / JP | según el globo | 800–900 | 0,02 em |
 
-**Font loading:** autoalojada con `@fontsource-variable/plus-jakarta-sans` importada en
-`client/src/main.jsx`; Vite la empaqueta en `client/dist/assets`. Fallback
-`ui-sans-serif, system-ui, sans-serif` (definido en `--font-sans`).
+**Font loading:** Google Fonts, importadas al principio de `client/src/styles.css`
+(`fonts.googleapis.com` + archivos de `fonts.gstatic.com`; la CSP lo permite, ver §14).
+`--font-sans` = Figtree y `--font-display` = Gabarito, con fallback `ui-sans-serif, system-ui,
+sans-serif`. `@fontsource-variable/plus-jakarta-sans` sigue en `package.json` pero ya no se usa.
 
 ### Spacing, radius, elevation
 
-- Espaciado: escala de Tailwind, base 4px — 4, 8, 12, 16, 20, 24, 32, 48. Gutter lateral 16px.
-- Radios: tarjetas 16px (`rounded-card`), inputs 12px (`rounded-input`), botones pill
-  (`rounded-full`), avatares círculo, burbujas 16px con la esquina del lado del autor en 4px.
-- Sombras: `--tm-shadow-card` (`0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.1)`),
-  `--tm-shadow-modal` (`0 12px 32px rgb(16 24 40 / 0.18)`); en oscuro, sombras negras con más opacidad.
-- Ancho máximo de contenido: 480px centrado (`max-w-[480px] mx-auto`). Breakpoints: base móvil
-  (≥ 320px), `sm` 640px sólo para centrar y agregar márgenes. Objetivos táctiles ≥ 44px (`min-h-11`).
+- Espaciado: escala de Tailwind, base 4 px. Gutter lateral 16–20 px en celular, 32 px en escritorio.
+- Radios: tarjetas 32 px (`rounded-card`), recuadros 22 px (`rounded-tile`), inputs y botones 18 px,
+  chips 10 px, burbujas 18 px con la esquina del autor chica, teléfono de los mockups 46 px. Campos
+  de formulario en píldora (`tm-field`, `rounded-full`).
+- Sombras: `--tm-shadow-soft` (tinta + violeta del logo) para tarjetas, `--tm-shadow-lift` al pasar
+  el cursor, `--tm-shadow-modal` para diálogos; en oscuro las tarjetas van sin sombra.
+- Ancho: la app logueada mantiene una columna de 480 px en celular y se abre en escritorio (barra
+  superior `TopBar`, máximo 1400 px); las páginas públicas usan hasta 1320–1400 px. Objetivos
+  táctiles ≥ 44 px (`min-h-11`).
 
 ### Motion
 
-- Toques (botones, like/pass): 150ms `ease-out`, `transform: scale(0.97)`.
-- Entrada de tarjeta del feed y de modales: 200ms `ease-out` (opacity + translateY 8px).
-- Toast de logro: entra 200ms, se queda 4s, sale 150ms.
-- Todo respeta `prefers-reduced-motion: reduce` (bloque global en `styles.css`).
+- Botones: `tm-press` (sube al pasar el cursor, se achica al apretar). Tarjetas: `tm-lift` o crecer
+  un poco con rebote (`cubic-bezier(.34, 1.56, .64, 1)`).
+- Flotación ambiente: `tm-float-*` (personajes, globos, tarjetas de la landing); rebote de personaje
+  al pasar el cursor (`tm-poke`); entradas al hacer scroll (`tm-scroll-in`); ola de los saludos con
+  el cursor (`useHolaWave`).
+- **Reducir animaciones** (Perfil → Preferencias, `data-reduce-motion`): apaga animaciones y
+  transiciones, igual que `prefers-reduced-motion: reduce` del sistema.
+- **Detener animaciones** (botón de la barra pública, `data-pause-ambient`): frena sólo lo que se
+  mueve solo (flotaciones, titileos); los efectos al pasar el cursor siguen. Ambos se guardan en el
+  navegador (`lib/motion.js`).
 
 ### Component style
 
-Limpio y centrado en la conversación: superficies blancas (o `#181C22`) sobre fondo gris claro,
-tarjetas de 16px con sombra mínima, una sola acción primaria por pantalla en verde azulado, chips de
-interés redondeados, bandera + badge de nivel en cada persona. Un componente nuevo pertenece si usa
-sólo tokens, tiene un único botón primario y se lee bien a 375px de ancho.
+Cálido y lúdico: superficies blancas o crema, tarjetas grandes muy redondeadas, una palabra
+destacada en color en cada título grande, acentos pastel con texto tinta y los ocho personajes
+(Zeli, Ode, Vex, Auri, Fenn, Rue, Ceri y Eden) asomando o flotando alrededor del contenido. Un
+componente nuevo pertenece si usa sólo tokens, tiene una única acción principal, se lee bien a
+375 px y en los dos temas.
 
 ---
 
@@ -1287,9 +1383,14 @@ sin tokens adicionales ni proveedor externo.
 - **Reset:** `/olvide` → siempre 202 (no revela si el email existe) → mail con link de 1 h →
   `/restablecer?token=` → nueva clave → todas las sesiones del usuario borradas → `/entrar`.
 - **Expiración de sesión:** cookie de 30 días con `rolling: true`; vencida → 401 → `/entrar`.
-- **Logout:** `POST /api/auth/logout` → sesión destruida, cookie borrada, socket desconectado.
+- **Logout:** `POST /api/auth/logout` → sesión destruida, cookie borrada y se desconectan los sockets
+  de esa sesión (post-build).
 - **Borrado de cuenta:** Perfil → "Eliminar cuenta" → confirma con contraseña → anonimización
-  (§9 pasos 43–44) → logout. Login posterior → 401.
+  (§9 pasos 43–44) → logout. Login posterior → 401. Post-build la lógica vive en
+  `server/auth/account.js` (la usan el perfil y el admin) y también anonimiza sus consultas de
+  `contacts` (`user_id` → null).
+- **Idioma de la interfaz (post-build):** al registrarse empieza en el idioma nativo elegido en el
+  onboarding; se cambia desde la barra o Perfil.
 
 ### Route protection
 
@@ -1300,11 +1401,12 @@ sin tokens adicionales ni proveedor externo.
 | `/api/placement`, `/api/friends/*`, `/api/sessions/*`, `/api/blocks/*`, `/api/reports`, `/api/flashcards/*`, `/api/ai/*`, `/api/me/progress` | + onboarding completo | `requireOnboarded` en cada router |
 | `/api/discover/*` | + test de nivel | `requirePlaced` en `server/matching/routes.js` |
 | `/api/admin/*` | rol `admin` | `requireAdmin` en `server/admin/routes.js` |
+| `POST /api/contact` | público; rate limit por IP + honeypot `website` | `server/contact/routes.js` |
 | `/api/sessions/:id/*` | participante de la sesión | chequeo en `server/sessions/routes.js` |
 | `/api/calls/ice-servers` | participante de una sesión tándem abierta | `server/calls/routes.js` |
 | eventos `call:*` | participante de esa sesión activa; reenvío sólo al otro | `server/realtime/calls.js` |
 | Socket.IO | sesión válida, verificado, `status` no `suspended`/`deleted` | middleware `io.use` en `server/realtime/io.js` |
-| Rutas del SPA | redirecciones cosméticas | `client/src/components/RequireAuth.jsx` |
+| Rutas del SPA | redirecciones cosméticas; post-build todas las rutas de la app usan `guard: "placed"` y las páginas públicas (`/`, `/sobre-nosotros`, `/planes`, `/faq`, `/contacto`) no tienen guarda | `client/src/components/RequireAuth.jsx` |
 
 **Regla de aplicación:** la autorización se chequea en el servidor en cada request y cada evento de
 socket. Las guardas del cliente son cosméticas y nunca la única barrera.
@@ -1315,15 +1417,17 @@ socket. Las guardas del cliente son cosméticas y nunca la única barrera.
 |---|---|---|
 | `user` (free) | todo el producto; 2 sesiones de tutor IA por día local | panel admin, cambiar su plan, ver reportes |
 | `user` (plus) | lo mismo con 10 sesiones de tutor IA por día local | igual que free |
-| `admin` | todo lo anterior + ver reportes, restaurar/suspender cuentas, asignar plan | promoverse o promover a otros desde la web (sólo CLI), borrar mensajes |
+| `admin` | todo lo anterior + ver reportes, restaurar/suspender/eliminar cuentas (resolución `deleted`), buscar usuarios por email o nombre parcial, asignar plan, ver los mensajes de contacto y marcarlos respondidos o borrarlos | promoverse o promover a otros desde la web (sólo CLI), borrar mensajes de chat, eliminar su propia cuenta desde el panel |
+| visitante sin cuenta | ver las páginas públicas y mandar el formulario de contacto (incluido el pedido de Plus) | todo lo demás |
 
 ### Sessions
 
-Cookie `tandem.sid`: `HttpOnly`, `SameSite=Lax`, `Secure` en producción (`app.set("trust proxy", 1)`
+Cookie `tandle.sid` (se llamaba `tandem.sid` hasta el cambio de nombre a Tandle; cambiarla cerró las sesiones abiertas una vez): `HttpOnly`, `SameSite=Lax`, `Secure` en producción (`app.set("trust proxy", 1)`
 detrás del proxy de Railway), `maxAge` 30 días, `rolling: true`, `saveUninitialized: false`,
 `resave: false`. Store: Postgres (`connect-pg-simple`, `pruneSessionInterval` por defecto). Se
 regenera el id en login y registro. CSRF: `SameSite=Lax` + header `X-Tandem-Client: 1` obligatorio
-en métodos no seguros.
+en métodos no seguros (el header conserva el nombre viejo a propósito: cambiarlo no aporta seguridad y
+rompería clientes abiertos).
 
 ### Multi-tenancy / row-level isolation
 
@@ -6063,6 +6167,28 @@ git rev-parse -q --verify refs/tags/step-56-tutor-client   # expect: exit 0 (só
 
 NOT APPLICABLE — greenfield build, no system is being replaced.
 
+### 9.2 Cambios posteriores al build
+
+Los 56 pasos de arriba quedan como registro histórico del build (sus archivos literales y criterios
+reflejan ese momento). Lo que cambió después, en orden, con el commit donde entró (rama `main` de
+`RodriVazquez/tandle`). Si un paso viejo contradice esta sección, manda esta sección y el código.
+
+| Commit | Área | Cambio |
+|---|---|---|
+| hasta `b126be9` | IA, perfil, sesiones | nota de voz de presentación (migración 003, ≤ 30 s); tabla `ai_usage` (004) con traducciones a pedido y sugerencias contextuales con Haiku; variables `AI_DAILY_TRANSLATIONS_*` y `AI_SESSION_SUGGESTIONS_*` (§10) |
+| `a344a47` | App | versión de escritorio con barra superior (`TopBar`), modo oscuro violeta, rediseño de Practicar, sesión, Amigos, Descubrir y Perfil; vocabulario guardado; animaciones y opción "Reducir animaciones" |
+| `a8a40ef`, `fa66d53` | Landing | portada reemplazada por la landing de Tandle y adaptada al sistema de diseño |
+| `afcffc8` | Producto | nombre **Tandle** (cookie `tandle.sid`, tema `tandle.theme`, `MAIL_FROM`, seed `@tandle.demo`); presencia en vivo al entrar y salir; test de nivel obligatorio para toda la app; evento `session:activity` (escribiendo / grabando); `admin@tandle.test` y `plus@tandle.test` en el seed |
+| `ff59bcf` | Perfil, sesiones | interfaz en el idioma nativo desde el registro; traducción sólo para quien aprende (también en sesiones pasadas); foto editable y `DELETE /api/me/avatar`; avatar al azar; 8 personajes en la base (migración 005); chat dentro de la videollamada; barra de progreso en el test |
+| `6601ec6`, `d2d449e`, `cfb68d0`, `cd76dc0` | Sitio público | Sobre nosotros (tarjetas del equipo con personaje y links, línea de tiempo horizontal, misión y visión), Planes (botón "Quiero Plus" que abre Contacto con el motivo elegido), FAQ y Contacto; `SiteHeader`/`SiteFooter` compartidos; mockups de la landing hechos en código (`components/landing/Mock*`); botón "Detener animaciones" (`data-pause-ambient`), `BackToTop` y `ScrollToTop`; arreglos de lint/accesibilidad para el CI |
+| `2268f99` | Admin | búsqueda parcial por email o nombre; eliminación de cuentas (`DELETE /api/admin/users/:id`, acción `delete` en reportes, migración 006) |
+| `517f424` | Varios | arreglos de la prueba manual: fuentes de Google (Figtree + Gabarito, CSP), bio, plan Plus, sesión extendida, admin, racha (`practicedToday`) y textos |
+| `b4002e1` | Contacto | `POST /api/contact` guarda en `contacts` (migración 007) y manda mail a `CONTACT_TO_EMAIL` (`tandle.match@gmail.com`); panel "Mensajes" en el admin |
+
+**Cómo seguir agregando:** cada cambio de esquema es una migración nueva (008, …), nunca editar las
+existentes; cada endpoint nuevo se agrega a §5, cada página a §6, cada variable a §10 y cada decisión
+que reemplace otra a §20.3.
+
 ---
 
 ## 10. Environment Setup
@@ -6125,12 +6251,12 @@ Todas están en `.env.example` (emitido en §19.6) con valores locales; el Boots
 | `LOG_LEVEL` | nivel de log | — | 47 (default `info`) | no |
 | `DATABASE_URL` | Postgres de desarrollo/producción; local `postgres://tandem:tandem@localhost:5432/tandem` | `.env.example` / Railway (referencia al plugin Postgres) | 3 | sí en producción |
 | `DATABASE_URL_TEST` | Postgres de tests; local `postgres://tandem:tandem@localhost:5432/tandem_test` | `.env.example` | 3 | no |
-| `SESSION_SECRET` | firma de la cookie `tandem.sid`; 32+ caracteres en producción | generar: `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` | 4 | sí |
+| `SESSION_SECRET` | firma de la cookie `tandle.sid`; 32+ caracteres en producción | generar: `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` | 4 | sí |
 | `BCRYPT_COST` | costo de bcrypt (12; tests 4) | — | 5 | no |
 | `AUTH_RATE_LIMIT_MAX` | intentos de auth por IP cada 15 min (10; tests 1000) | — | 5 | no |
 | `MAIL_TRANSPORT` | `file` (dev/test) o `smtp` (producción) | — | 4 | no |
 | `MAIL_DIR` | carpeta del transporte `file` (`tmp/mail`; tests `tmp/mail-test`, E2E `tmp/mail-e2e`) | — | 4 | no |
-| `MAIL_FROM` | remitente (`"Tandem Match <no-reply@example.com>"`; en producción, el remitente verificado en Brevo) | panel de Brevo → Senders | 4 | no |
+| `MAIL_FROM` | remitente (`"Tandle <no-reply@example.com>"`; en producción, el remitente verificado en Brevo) | panel de Brevo → Senders | 4 | no |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | relay SMTP de Brevo (host y puerto: verificar en el panel de Brevo, SMTP & API) | panel de Brevo → SMTP & API | 4 (obligatorias sólo con `MAIL_TRANSPORT=smtp`) | `SMTP_PASS` sí |
 | `UPLOAD_DIR` | avatares y notas de voz (`tmp/uploads`; producción `/data/uploads`) | — | 10 | no |
 | `ANTHROPIC_API_KEY` | clave del tutor IA; vacía en dev → 503 `AI_UNAVAILABLE` | Anthropic Console → API Keys | 54 (obligatoria sólo en producción; si se recorta el tutor, valor de relleno — ver abajo) | sí |
@@ -6145,7 +6271,9 @@ Todas están en `.env.example` (emitido en §19.6) con valores locales; el Boots
 | `AI_SESSION_SUGGESTIONS_FREE` / `AI_SESSION_SUGGESTIONS_PLUS` / `AI_GLOBAL_DAILY_SUGGESTION_CAP` | sugerencias por persona y sesión, y tope global por día UTC (1 / 3 / 300) | — | post-build | no |
 | `AI_DAILY_TRANSLATIONS_FREE` / `AI_DAILY_TRANSLATIONS_PLUS` / `AI_GLOBAL_DAILY_TRANSLATION_CAP` | traducciones por día local y tope global por día UTC (10 / 50 / 2000) | — | post-build | no |
 | `STREAK_MIN_PEER_SESSION_SEC` / `STREAK_MIN_AI_USER_MSGS` / `STREAK_MIN_FLASHCARD_REVIEWS` | umbrales de día activo (600 / 5 / 10) | — | 51 | no |
-| `DEMO_PASSWORD` | contraseña de los 6 usuarios demo (`npm run db:seed:demo`) | `.env.example` (valor de demo) | 18 | no (sólo demo) |
+| `DEMO_PASSWORD` | contraseña de los 6 usuarios demo y de `admin@tandle.test` / `plus@tandle.test` (`npm run db:seed:demo`; en `.env.example` `demo-tandle-2026`) | `.env.example` (valor de demo) | 18 | no (sólo demo) |
+| `CONTACT_TO_EMAIL` | casilla que recibe el formulario de contacto (default `tandle.match@gmail.com`) | — | post-build | no |
+| `CONTACT_RATE_LIMIT_MAX` | envíos de contacto por IP por hora (5) | — | post-build | no |
 | `SMOKE_PORT` | puerto de `npm run smoke` (opcional, default 3199); lo lee `scripts/smoke.js` de la shell, no de `.env` (en `.env.example` figura comentado) | — (ej.: `SMOKE_PORT=3299 npm run smoke`) | 1 | no |
 | `CLOUDFLARE_TURN_KEY_ID` | id de la key de TURN de Cloudflare Realtime; vacío en dev/test → sólo STUN público | panel de Cloudflare → Realtime → TURN keys | 34 (obligatorias sólo en producción) | no |
 | `CLOUDFLARE_TURN_API_TOKEN` | API token de esa key; sólo lo usa el servidor para pedir credenciales (nunca llega al navegador ni a los logs) | panel de Cloudflare → Realtime → TURN keys | 34 (obligatorias sólo en producción) | sí |
@@ -6419,14 +6547,14 @@ Los tests existen para que los "Done when" de §9 sean decidibles.
 | SQL injection | sólo knex y `db.raw` con bindings | `.claude/rules/database.md` |
 | AuthN / AuthZ | §8 — guardas del servidor en cada request y cada evento de socket | `server/auth/guards.js`, `server/realtime/io.js` |
 | CSRF | cookie `SameSite=Lax` + header obligatorio `X-Tandem-Client: 1` en métodos no seguros | `server/lib/http.js` |
-| Rate limiting / abuse | 10 intentos de auth por IP cada 15 min (429 `RATE_LIMITED`); topes del tutor por usuario, por día y globales | `server/auth/routes.js`, `server/ai/tutor.js` |
+| Rate limiting / abuse | 10 intentos de auth por IP cada 15 min (429 `RATE_LIMITED`); topes del tutor, traducciones y sugerencias por usuario, por día y globales; contacto: `CONTACT_RATE_LIMIT_MAX` por IP por hora + campo trampa `website` (si viene lleno responde 202 sin guardar ni mandar) | `server/auth/routes.js`, `server/ai/*`, `server/contact/routes.js` |
 | Webhook verification | NOT APPLICABLE — el proyecto no recibe webhooks | — |
 | Dependency audit | `npm audit --omit=dev` una vez por semana; el equipo corrige altas/críticas | manual (no es gate: depende de la red) |
-| Security headers | helmet: CSP `default-src 'self'; script-src 'self' 'sha256-<script de tema>'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` (+ `upgrade-insecure-requests` en producción), HSTS 180 días en producción, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` (defaults de helmet) y, a mano porque helmet 8.3.0 no lo envía, `Permissions-Policy: camera=(self), microphone=(self), geolocation=()`. Los servidores ICE salen de nuestro backend y los medios WebRTC no los gobierna `connect-src`: ningún origen de Cloudflare en la CSP | `server/lib/security.js` |
+| Security headers | helmet: CSP `default-src 'self'; script-src 'self' 'sha256-<script de tema>'; style-src 'self' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` (+ `upgrade-insecure-requests` en producción; los dos orígenes de Google Fonts se agregaron post-build), HSTS 180 días en producción, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` (defaults de helmet) y, a mano porque helmet 8.3.0 no lo envía, `Permissions-Policy: camera=(self), microphone=(self), geolocation=()`. Los servidores ICE salen de nuestro backend y los medios WebRTC no los gobierna `connect-src`: ningún origen de Cloudflare en la CSP | `server/lib/security.js` |
 | Capturas y grabaciones de la videollamada | **No se pueden bloquear ni detectar en la web** (sólo las apps nativas reciben esas señales): riesgo aceptado. Mitigaciones: aviso obligatorio antes de unirse ("Grabar o capturar sin consentimiento está prohibido y es motivo de suspensión."), motivo de reporte `recorded_without_consent`, el reporte corta la llamada y oculta la cuenta, y el admin puede suspender | `client/src/pages/session/CallNoticeDialog.jsx`, `server/safety/routes.js` |
 | Medios de la videollamada | P2P cifrado por WebRTC (DTLS-SRTP); si pasa por TURN, el relay no puede descifrarlo. El servidor sólo reenvía señalización entre los dos participantes de la sesión activa y guarda metadatos en `video_calls`, nunca audio ni video | `server/realtime/calls.js` |
 | Token de TURN | `CLOUDFLARE_TURN_API_TOKEN` sólo en el servidor; el navegador recibe credenciales TURN temporales (ttl 86400); el token nunca se loguea (un test lo verifica) | `server/calls/ice.js` |
-| PII handling | email, fecha de nacimiento, mensajes, voz y avatar en Postgres y `UPLOAD_DIR`; borrado de cuenta anonimiza email/nombre/bio/avatar (los mensajes quedan como "Usuario eliminado"); mensajes al tutor IA salen a Anthropic | `server/profile/routes.js`, §17 |
+| PII handling | email, fecha de nacimiento, mensajes, voz y avatar en Postgres y `UPLOAD_DIR`; borrado de cuenta anonimiza email/nombre/bio/avatar (los mensajes quedan como "Usuario eliminado"); mensajes al tutor IA y textos a traducir salen a Anthropic; el formulario de contacto guarda nombre, email y mensaje en `contacts` y los manda por mail a `CONTACT_TO_EMAIL` (se desvinculan del usuario al borrar la cuenta; el admin puede borrarlos) | `server/auth/account.js`, `server/contact/routes.js`, §17 |
 | Allowlist del agente | `.claude/settings.json` permite sin preguntar `npm run …`, `npm test …`, `node scripts/…`, `test …` y `grep …` (los comandos de los gates) y sólo git de lectura. Riesgo aceptado: el repo sólo contiene valores de desarrollo, la lectura de `.env` está denegada y todo git de escritura (`add`, `commit`, `push`, `tag`, `reset`, `checkout`, …), `gh`, `npm run db:reset` y `docker compose down -v` están denegados; commits, tags y pushes los hace el equipo; el Bootstrap (con `git init`/`git config`/`node -e`) lo corre una persona | `.claude/settings.json`, §19.3 |
 | Logging hygiene | logs JSON con redacción de `password`, `token`, `sessionSecret`, `cookie`, `authorization`; nunca se loguea el cuerpo de mensajes | `server/lib/logger.js` |
 | Uploads | tipo por bytes mágicos (imágenes) o tipo declarado en lista cerrada (audio), ≤ 2 MB, nombres UUID, servidos sólo por rutas con guarda | `server/lib/uploads.js`, `server/profile/routes.js`, `server/sessions/routes.js` |
@@ -6456,10 +6584,10 @@ teléfono ni documento), borrado de cuenta por la propia persona y transparencia
 | Semantic HTML | `header`/`nav`/`main`; un `h1` por pantalla; títulos en orden; listas para listas |
 | Keyboard | todo operable con teclado, orden lógico, sin trampas; link "Saltar al contenido" en `AppShell` |
 | Focus visible | `:focus-visible` con borde de 3px `--tm-primary` (≥ 3:1 contra fondo y superficie) en `styles.css` |
-| Contrast | texto 4,5:1, texto grande y bordes de UI 3:1 — pares medidos en §7 (`primary-strong` para texto sobre relleno) |
+| Contrast | texto 4,5:1, texto grande y bordes de UI 3:1 — pares medidos en §7 (texto siempre tinta sobre pasteles) |
 | Forms | cada input con `<label>`; errores en texto junto al campo con `aria-describedby` y `aria-invalid`; resumen en región `aria-live` |
 | Images | avatares con `aria-label`/`alt`; iconos decorativos `aria-hidden` |
-| Motion | todo respeta `prefers-reduced-motion: reduce` (bloque global de `styles.css`) |
+| Motion | todo respeta `prefers-reduced-motion: reduce` y la opción "Reducir animaciones" (`data-reduce-motion`); en las páginas públicas el botón "Detener animaciones" (`data-pause-ambient`) frena lo que se mueve solo (WCAG 2.2.2) — ver §7 |
 | Zoom / reflow | usable a 320px y al 200 % sin scroll horizontal (layout de 480px máximo) |
 | Live regions | presencia, "escribiendo…", toasts de logros (`role="status"`), cuenta regresiva de gracia (`aria-live="polite"`) |
 
@@ -8406,8 +8534,8 @@ nombre (`"express"`, `"react-router"`), sin alias (`@/`) ni barrels. `"type": "m
 | Vencimiento de la propuesta de videollamada | `.env.example` `VIDEO_INVITE_TTL_SEC=30` | `30` (E2E `15`) | default de `server/calls/config.js` (paso 34) · `playwright.config.js` `webServer.env` (`15`) · `server/test/video-calls.test.js` (`2` con `vi.hoisted`) · §10 | yes |
 | STUN de fallback | `server/calls/config.js` — `videoConfig.stunOnly` (paso 34) | `stun:stun.cloudflare.com:3478` | `server/test/ice-servers.test.js` (paso 35) · §11 · §14 | yes |
 | Etiquetas de calidad y números de tiers | `client/src/call/quality.js` — `TIERS` (paso 36) | `HD 1080p`/`HD 720p`/`SD 480p`; escalas 1/1.5/2.25; bitrates 3 500 000/1 800 000/800 000 | `client/test/quality.test.js` · `e2e/video-call.spec.js` (insignia) · §6 contrato de UI · §2 | yes |
-| Cookie de sesión | `server/auth/session.js` — `name` (paso 4) | `tandem.sid` | §5, §8 · pasos 5 y 20 (criterios) | yes |
-| Clave de tema | `client/index.html` — `localStorage.getItem("tandem.theme")` | `tandem.theme` | `e2e/shell.spec.js` · `client/src/lib/theme.js` (paso 12) · `.claude/rules/frontend.md` | yes |
+| Cookie de sesión | `server/auth/session.js` — `name` (paso 4) | `tandem.sid` (hoy `tandle.sid`, §9.2) | §5, §8 · pasos 5 y 20 (criterios) | yes |
+| Clave de tema | `client/index.html` — `localStorage.getItem("tandem.theme")` | `tandem.theme` (hoy `tandle.theme`, §9.2) | `e2e/shell.spec.js` · `client/src/lib/theme.js` (paso 12) · `.claude/rules/frontend.md` | yes |
 | Header anti-CSRF | `server/lib/http.js` — `requireClientHeader` (paso 4) | `X-Tandem-Client: 1` | `server/test/helpers.js` (`CLIENT_HEADER`) · `client/src/lib/api.js` · `e2e/helpers.js` · §5 · `.claude/rules/api.md` | yes |
 | Ruta del bundle | estructura del proyecto | `blueprints` | `biome.json` (`!!blueprints`) · `vitest.config.js` (`blueprints/**`) · `playwright.config.js` (`**/blueprints/**`) · `vite.config.js` (`**/blueprints/**`) · Bootstrap (`blueprints/tandem-match/workspace`) | yes |
 | Migraciones / seeds | `knexfile.js` — `migrations.directory`, `seeds.directory` | `./db/migrations`, `./db/seeds` | `scripts/db-test-prepare.js` (vía `knexConfig`) · §3 · §4 | yes |
@@ -8533,7 +8661,7 @@ y `node -e`):
 | 9 | Primera mitad en el idioma que aprende el invitado | primera mitad en el idioma de quien invita | quien acepta empieza practicando lo que vino a practicar | testers prefieren lo contrario |
 | 10 | Reporte oculta al primer reporte | umbral de N reportes | seguridad primero con desconocidos | abuso de reportes falsos |
 | 11 | Claude Haiku 5.5 sin streaming | modelo mayor o streaming SSE | respuestas cortas, costo mínimo, implementación simple | la calidad de corrección no alcanza en nivel avanzado |
-| 12 | `primary-strong` `#0B7A6E` para texto sobre relleno primario | usar `#0E9384` con texto blanco | blanco sobre `#0E9384` da 3,8:1 (falla AA); `#0B7A6E` da 5,2:1 | el equipo de diseño cambia la paleta base |
+| 12 | *(reemplazada por la 27)* `primary-strong` `#0B7A6E` para texto sobre relleno primario | usar `#0E9384` con texto blanco | blanco sobre `#0E9384` da 3,8:1 (falla AA); `#0B7A6E` da 5,2:1 | el equipo de diseño cambia la paleta base |
 | 13 | Todo el esquema en una migración en el paso 3 | una migración por feature | un solo gate de datos temprano; los pasos siguientes no tocan el esquema | el esquema cambia después del primer deploy (entonces: migraciones nuevas) |
 | 14 | Contenido sembrado desde JSON en el repo | CMS de contenido | revisable por PR, cero infraestructura | personas no técnicas necesitan editarlo seguido |
 | 15 | Seis épicas por dominio (decisión de la entrevista) con 56 pasos de una sentada | 2–3 épicas de 5–9 pasos (regla de la plantilla); 18 pasos grandes | cada épica es un dominio que un integrante puede tomar; los pasos chicos (≤ 5 archivos, servidor y cliente separados) son los que un builder termina en una sentada | el equipo prefiere menos archivos de épica o pasos más grandes |
@@ -8547,6 +8675,16 @@ y `node -e`):
 | 23 | No detectar capturas ni grabaciones (aceptado) | intentar bloquearlas o marcarlas con marca de agua | la web no expone esas señales; el aviso + reporte + suspensión es lo honesto | exista una app nativa (idea v2) |
 | 24 | Épica 06 ordenada: tarjetas → hardening/CI/deploy → rachas (p2) → tutor IA (p2, último) | tutor y rachas antes del hardening | lo `p2` se puede recortar sin tocar ningún paso `p1` y `npm run ci` ya pasa en el paso 50 | el tutor pasa a ser imprescindible |
 | 25 | El agente nunca ejecuta git ni GitHub de escritura (`add`, `commit`, `push`, `tag`, `reset`, `checkout`, …, `gh`): cada Checkpoint es humano (el agente marca la tarea `done`, imprime el commit y el tag sugeridos y espera), el rollback se lo pide al equipo, en un bloqueo (pasos 48 y 49) imprime la línea `BLOQUEADO …` y se detiene y el equipo commitea, y el workflow de CI (paso 50) lo escribe pero lo pushea el equipo | Checkpoints que commitea y taggea el propio agente (versión anterior) | requisito del equipo: el historial de git y GitHub lo opera sólo una persona; `.claude/settings.json` deniega esos comandos | el equipo decide automatizar los commits del builder |
+| 26 | Nombre **Tandle**; se renombran cookie, clave de tema, remitente y dominio del seed, pero no el header `X-Tandem-Client` ni los nombres de bases o carpetas | dejar "Tandem Match"; renombrar todo | identidad propia; cambiar el header o las bases no aporta nada y rompe entornos | se registra la marca con otro nombre |
+| 27 | Paleta crema + tinta con pasteles y tema oscuro violeta; texto siempre tinta sobre pastel | verde azulado de la entrevista (fila 12) | identidad más cálida y lúdica; los pares miden ≥ 7:1 (§7) | pruebas con usuarios muestran problemas de lectura |
+| 28 | Figtree + Gabarito desde Google Fonts, con la CSP abierta sólo a esos dos orígenes | Plus Jakarta autoalojada (`@fontsource`) | son las fuentes del diseño y no hay paquete con ese par | la privacidad o la CSP exigen autoalojar (bajar los woff2 a `client/public`) |
+| 29 | 8 personajes propios como avatares predefinidos | 8 animales | identidad de marca; la migración 005 reasigna | — |
+| 30 | Plus se pide con el formulario de contacto ("Quiero Plus") y el admin asigna el plan a mano | checkout con pagos | sigue fuera de alcance cobrar (§1) | aparecen usuarios dispuestos a pagar (backlog 1) |
+| 31 | Contacto se guarda en la base **y** se manda por mail | sólo mail | no se pierde una consulta si falla el SMTP y el admin la ve en el panel | el volumen justifica un helpdesk |
+| 32 | El admin puede eliminar cuentas (misma anonimización que el borrado propio, resolución `deleted`) | sólo suspender | pedido de la prueba manual; reutiliza `server/auth/account.js` | requisito legal de conservar datos |
+| 33 | "Detener animaciones" (pausa sólo lo automático) separado de "Reducir animaciones" (apaga todo) | un único interruptor | WCAG 2.2.2 en el sitio público sin perder los efectos al pasar el cursor | los usuarios confunden las dos opciones |
+| 34 | La interfaz arranca en el idioma nativo y la traducción es sólo para quien aprende | interfaz siempre en español; traducción para los dos | quien enseña no necesita traducir su propio idioma; ahorra cupo de IA | — |
+| 35 | Mockups de la landing hechos en código | capturas de pantalla | se ven bien en ambos temas, pesan menos y no se desactualizan con cada rediseño | el diseño de la app se congela |
 
 ### 20.4 What to build next
 
@@ -8556,12 +8694,16 @@ que una persona inserte en `tasks.json`). Al emitir este blueprint no hay ningun
 
 **Backlog v2**, ordenado:
 
-1. **Pagos para `plus`** (no-objetivo de §1) — cuando haya usuarios fuera del curso dispuestos a pagar.
+1. **Pagos para `plus`** (no-objetivo de §1) — hoy Plus se pide con el formulario de contacto y lo
+   asigna el admin (§20.3 fila 30); integrar un checkout cuando haya usuarios fuera del curso dispuestos a pagar.
 2. **Feedback del tutor IA al final de cada sesión** — cuando el tutor tenga uso diario sostenido.
 3. **Escalado horizontal con adaptador Redis + sticky sessions** — cuando una instancia no alcance
    (~500 conectados).
 4. **Volver a mostrar perfiles descartados tras N días** — cuando los usuarios reporten feed vacío.
 5. **Verificación de edad con documento** — ante exigencia legal o un incidente con menores.
+6. **Responder los mensajes de contacto desde el panel admin** (hoy se contesta por mail y se marca
+   "respondido") — cuando el volumen lo justifique.
+7. **Autoalojar Figtree y Gabarito** — si se quiere sacar Google Fonts de la CSP.
 
 ---
 
